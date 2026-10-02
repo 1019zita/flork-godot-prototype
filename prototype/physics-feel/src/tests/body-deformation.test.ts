@@ -7,19 +7,19 @@ import {
 import { PHYSICS_PRESETS } from "../tuning/physics-presets";
 
 describe("BodyDeformationSystem", () => {
-  it("keeps torso deformation subtle and leaves its head-side pivot fixed", () => {
+  it("bounds springy torso extension and leaves its head-side pivot fixed", () => {
     const system = new BodyDeformationSystem({ ...PHYSICS_PRESETS.Soft });
-    system.setBodyVelocity({ x: 100_000, y: -100_000 });
+    system.setBodyVelocity({ x: 100_000, y: 0 });
 
     for (let index = 0; index < 180; index += 1) system.step(1 / 120);
     const pose = system.pose();
     const transformedPivot = deformBodyPoint(TORSO_PIVOT, pose);
 
-    expect(Math.abs(pose.bendDegrees)).toBeLessThanOrEqual(3.5);
-    expect(pose.scaleX).toBeGreaterThanOrEqual(0.98);
-    expect(pose.scaleX).toBeLessThanOrEqual(1.02);
-    expect(pose.scaleY).toBeGreaterThanOrEqual(0.972);
-    expect(pose.scaleY).toBeLessThanOrEqual(1.028);
+    expect(Math.abs(pose.bendDegrees)).toBeLessThanOrEqual(8);
+    expect(pose.scaleX).toBeGreaterThanOrEqual(0.964);
+    expect(pose.scaleX).toBeLessThanOrEqual(1.011);
+    expect(pose.scaleY).toBeGreaterThan(1.04);
+    expect(pose.scaleY).toBeLessThanOrEqual(1.12);
     expect(transformedPivot.x).toBeCloseTo(TORSO_PIVOT.x);
     expect(transformedPivot.y).toBeCloseTo(TORSO_PIVOT.y);
   });

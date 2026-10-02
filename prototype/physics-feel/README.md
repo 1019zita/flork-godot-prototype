@@ -34,15 +34,15 @@ Grab the white body area. Pointer capture keeps the drag session alive during fa
 
 ## Presets
 
-| Preset | limb Hz | limb damping | gravity | stretch | max speed | time | torso Hz | torso damping | torso flex |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Soft (default) | 2.2 | 0.92 | 1050 | 1.32 | 210 | 0.95 | 5.4 | 0.84 | 0.22 |
-| Medium | 3.6 | 0.72 | 900 | 1.30 | 280 | 1.00 | 6.2 | 0.88 | 0.18 |
-| Wild | 4.8 | 0.36 | 760 | 1.42 | 420 | 1.05 | 5.2 | 0.72 | 0.28 |
+| Preset | limb Hz | limb damping | gravity | stretch | max speed | time | torso Hz | torso damping | torso flex | torso stretch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Soft (default) | 2.2 | 0.92 | 1050 | 1.32 | 210 | 0.95 | 3.2 | 0.68 | 0.55 | 0.65 |
+| Medium | 3.6 | 0.72 | 900 | 1.30 | 280 | 1.00 | 4.5 | 0.78 | 0.38 | 0.45 |
+| Wild | 4.8 | 0.36 | 760 | 1.42 | 420 | 1.05 | 2.6 | 0.42 | 0.90 | 1.00 |
 
 `Reset` restores Soft and the starting pose. `Calibrate` makes the cyan shoulder/hip points draggable. `Save anchors` writes only an override manifest to the app config directory.
 
-The runtime SVG duplicates the original `01_BODY` path behind two overlapping clips. `flork-head-shell` stays rigid with the face, while `flork-torso-shell` receives a tightly bounded spring transform around the shoulder line. This split exists only in the generated runtime asset; the source SVG remains byte-for-byte unchanged.
+The runtime SVG duplicates the original `01_BODY` path behind two overlapping clips. `flork-head-shell` stays rigid with the face, while `flork-torso-shell` receives a bounded spring transform around the shoulder line. Horizontal lag now creates both bend and lengthening; `torsoFlex` controls lag/bend while `torsoStretch` controls elongation. This split exists only in the generated runtime asset; the source SVG remains byte-for-byte unchanged.
 
 ## Manual feel pass
 

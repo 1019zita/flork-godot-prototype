@@ -6,9 +6,10 @@ import type {
 } from "./types";
 
 const ZERO: Vec2 = { x: 0, y: 0 };
-const MAX_BEND_DEGREES = 3.5;
-const MAX_VERTICAL_DEFORMATION = 0.028;
-const MAX_STATE_SPEED = 36;
+const MAX_BEND_DEGREES = 8;
+const MAX_VERTICAL_STRETCH = 0.12;
+const MAX_VERTICAL_COMPRESSION = -0.035;
+const MAX_STATE_SPEED = 52;
 const SLEEP_SPEED = 0.025;
 const SLEEP_ERROR = 0.018;
 const SLEEP_DELAY_SECONDS = 0.5;
@@ -33,8 +34,8 @@ export class BodyDeformationSystem {
 
     const flex = this.parameters.torsoFlex;
     this.target = {
-      x: Math.max(-3.2, Math.min(3.2, -bodyVelocity.x * 0.014 * flex)),
-      y: Math.max(-2.2, Math.min(2.2, -bodyVelocity.y * 0.01 * flex)),
+      x: Math.max(-6, Math.min(6, -bodyVelocity.x * 0.016 * flex)),
+      y: Math.max(-4.5, Math.min(4.5, -bodyVelocity.y * 0.012 * flex)),
     };
     if (length(bodyVelocity) > 0.1 || length(this.target) > SLEEP_ERROR) {
       this.wake();
@@ -95,15 +96,19 @@ export class BodyDeformationSystem {
   pose(): BodyDeformationPose {
     const bendDegrees = Math.max(
       -MAX_BEND_DEGREES,
-      Math.min(MAX_BEND_DEGREES, this.displacement.x * 1.05),
+      Math.min(MAX_BEND_DEGREES, this.displacement.x * 1.4),
     );
+    const stretchStrength = this.parameters.torsoStretch;
+    const lagStretch =
+      Math.min(1, length(this.displacement) / 6) * 0.105 * stretchStrength;
+    const directionalStretch = this.displacement.y * 0.015 * stretchStrength;
     const vertical = Math.max(
-      -MAX_VERTICAL_DEFORMATION,
-      Math.min(MAX_VERTICAL_DEFORMATION, this.displacement.y * 0.012),
+      MAX_VERTICAL_COMPRESSION,
+      Math.min(MAX_VERTICAL_STRETCH, lagStretch + directionalStretch),
     );
     return {
       bendDegrees,
-      scaleX: 1 - vertical * 0.36,
+      scaleX: 1 - vertical * 0.3,
       scaleY: 1 + vertical,
     };
   }

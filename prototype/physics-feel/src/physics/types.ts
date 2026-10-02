@@ -20,6 +20,7 @@ export interface PhysicsParameters {
   torsoSpringHz: number;
   torsoDampingRatio: number;
   torsoFlex: number;
+  torsoStretch: number;
 }
 
 export interface BodyDeformationPose {
