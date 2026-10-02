@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlorkPet Physics Feel</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <header id="titlebar" data-tauri-drag-region>
+      <span data-tauri-drag-region>FlorkPet · Physics Feel</span>
+      <button id="close-window" type="button" aria-label="退出原型">×</button>
+    </header>
+
+    <main id="pet-surface" aria-label="Flork physics playground">
+      <div id="rig-host"></div>
+    </main>
+
+    <aside id="dev-panel" aria-label="Physics tuning panel">
+      <h1>Physics Tuning</h1>
+      <div class="preset-row">
+        <button type="button" data-preset="Soft">Soft</button>
+        <button type="button" data-preset="Medium">Medium</button>
+        <button type="button" data-preset="Wild">Wild</button>
+      </div>
+
+      <section class="parameter-list">
+        <label>springHz <output id="value-springHz"></output><input id="param-springHz" type="range" /></label>
+        <label>dampingRatio <output id="value-dampingRatio"></output><input id="param-dampingRatio" type="range" /></label>
+        <label>gravity <output id="value-gravity"></output><input id="param-gravity" type="range" /></label>
+        <label>maxStretch <output id="value-maxStretch"></output><input id="param-maxStretch" type="range" /></label>
+        <label>maxSpeed <output id="value-maxSpeed"></output><input id="param-maxSpeed" type="range" /></label>
+        <label>timeScale <output id="value-timeScale"></output><input id="param-timeScale" type="range" /></label>
+      </section>
+
+      <div class="action-row">
+        <button id="reset-physics" type="button">Reset</button>
+        <label class="toggle"><input id="calibration-mode" type="checkbox" /> Calibrate</label>
+        <button id="save-anchors" type="button">Save anchors</button>
+      </div>
+
+      <dl class="metrics">
+        <div><dt>pointer</dt><dd id="metric-pointer">0, 0 u/s</dd></div>
+        <div><dt>body</dt><dd id="metric-body">0, 0 u/s</dd></div>
+        <div><dt>FPS</dt><dd id="metric-fps">—</dd></div>
+        <div><dt>physics</dt><dd id="metric-state">ACTIVE</dd></div>
+        <div><dt>steps</dt><dd id="metric-steps">0</dd></div>
+        <div><dt>max length</dt><dd id="metric-length">—</dd></div>
+        <div><dt>tip speed</dt><dd id="metric-tip-speed">—</dd></div>
+      </dl>
+      <p id="panel-status" role="status">Starting…</p>
+    </aside>
+
+    <p id="fatal-error" hidden></p>
+  </body>
+</html>

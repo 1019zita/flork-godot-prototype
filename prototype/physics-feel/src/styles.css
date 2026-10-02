@@ -1,0 +1,211 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #10202b;
+  background: transparent;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body { position: relative; }
+button, input { font: inherit; }
+
+#titlebar {
+  position: fixed;
+  inset: 8px 8px auto 8px;
+  z-index: 30;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 11px;
+  border: 1px solid rgb(20 38 48 / 18%);
+  border-radius: 10px;
+  color: rgb(20 38 48 / 68%);
+  background: rgb(255 255 255 / 74%);
+  box-shadow: 0 3px 14px rgb(0 0 0 / 10%);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+#close-window {
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 9px 9px 0;
+  color: #33434d;
+  background: transparent;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+#close-window:hover { color: #fff; background: #d94a4a; }
+
+#pet-surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+}
+
+#rig-host,
+#rig-host > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#rig-host > svg { overflow: visible; }
+#flork-body, #flork-face { cursor: grab; }
+#pet-surface:active #flork-body,
+#pet-surface:active #flork-face { cursor: grabbing; }
+#flork-debug-overlay { pointer-events: none; }
+
+.debug-body-bounds {
+  fill: rgb(39 172 230 / 4%);
+  stroke: #25a9e0;
+  stroke-width: 0.7;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.debug-rest-vector {
+  stroke: #ca8b00;
+  stroke-width: 0.75;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.debug-current-vector {
+  stroke: #00a87a;
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+}
+
+.debug-anchor {
+  fill: #1dd9f4;
+  stroke: #06384c;
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.debug-anchor.is-calibrating {
+  pointer-events: all;
+  cursor: move;
+  filter: drop-shadow(0 0 2px #fff);
+}
+
+.debug-tip {
+  fill: #ff3b74;
+  stroke: #6f0926;
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.debug-length-label,
+.debug-anchor-label {
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 90%);
+  stroke-width: 1.6;
+  fill: #16323f;
+  font: 3.4px "Segoe UI", sans-serif;
+}
+
+.debug-anchor-label { fill: #007a9a; font-size: 3px; }
+#dev-panel { display: none; }
+
+body.dev-mode #dev-panel {
+  position: fixed;
+  z-index: 40;
+  top: 48px;
+  right: 10px;
+  display: block;
+  width: 238px;
+  max-height: calc(100vh - 60px);
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid rgb(20 38 48 / 22%);
+  border-radius: 12px;
+  background: rgb(248 252 253 / 90%);
+  box-shadow: 0 7px 24px rgb(0 0 0 / 18%);
+  backdrop-filter: blur(10px);
+  font-size: 11px;
+}
+
+#dev-panel h1 { margin: 0 0 9px; font-size: 14px; }
+.preset-row, .action-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+#dev-panel button {
+  padding: 4px 7px;
+  border: 1px solid #94a8b3;
+  border-radius: 6px;
+  color: #17313e;
+  background: #fff;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+#dev-panel button:hover { border-color: #008fb6; background: #eafaff; }
+.parameter-list { display: grid; gap: 7px; margin: 11px 0; }
+
+.parameter-list label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.parameter-list output { color: #006e8b; font-variant-numeric: tabular-nums; }
+
+.parameter-list input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #0099bf;
+}
+
+.toggle { display: inline-flex; align-items: center; gap: 3px; padding: 4px 3px; }
+
+.metrics {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #cbd7dd;
+}
+
+.metrics div { display: grid; grid-template-columns: 72px 1fr; gap: 5px; }
+.metrics dt, .metrics dd { margin: 0; }
+.metrics dd { text-align: right; font-variant-numeric: tabular-nums; }
+
+#panel-status {
+  min-height: 2.5em;
+  margin: 8px 0 0;
+  color: #31505f;
+  line-height: 1.25;
+}
+
+#fatal-error {
+  position: fixed;
+  inset: 45px 20px auto;
+  z-index: 100;
+  padding: 12px;
+  border: 1px solid #d74949;
+  border-radius: 8px;
+  color: #7d1414;
+  background: #fff0f0;
+  white-space: pre-wrap;
+}
