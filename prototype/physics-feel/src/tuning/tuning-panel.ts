@@ -10,6 +10,7 @@ export interface PrototypeMetrics {
   physicsSteps: number;
   maxLimbLength: number;
   maxTipSpeed: number;
+  torsoBendDegrees: number;
 }
 
 interface TuningCallbacks {
@@ -62,9 +63,9 @@ export class TuningPanel {
     this.requireElement<HTMLButtonElement>(root, "reset-physics").addEventListener(
       "click",
       () => {
-        this.setValues(PHYSICS_PRESETS.Medium);
+        this.setValues(PHYSICS_PRESETS.Soft);
         this.callbacks.onReset({ ...this.values });
-        this.setStatus("Pose and parameters reset to Medium");
+        this.setStatus("Pose and parameters reset to Soft");
       },
     );
 
@@ -133,6 +134,7 @@ export class TuningPanel {
     this.setMetric("metric-steps", String(metrics.physicsSteps));
     this.setMetric("metric-length", metrics.maxLimbLength.toFixed(1));
     this.setMetric("metric-tip-speed", metrics.maxTipSpeed.toFixed(1));
+    this.setMetric("metric-torso-bend", `${metrics.torsoBendDegrees.toFixed(2)}°`);
   }
 
   private setMetric(id: string, value: string): void {

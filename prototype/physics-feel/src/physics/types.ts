@@ -17,6 +17,15 @@ export interface PhysicsParameters {
   maxStretch: number;
   maxSpeed: number;
   timeScale: number;
+  torsoSpringHz: number;
+  torsoDampingRatio: number;
+  torsoFlex: number;
+}
+
+export interface BodyDeformationPose {
+  bendDegrees: number;
+  scaleX: number;
+  scaleY: number;
 }
 
 export interface LimbConfig {

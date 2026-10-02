@@ -1,6 +1,6 @@
 # Prototype P — Physics Feel Vertical Slice
 
-This directory is the disposable-or-adoptable physics-feel prototype. It validates one complete path: a transparent Tauri window, an inline runtime SVG rig, body pointer capture, four independent damped-spring limbs, live tuning, and sleep/guard behavior.
+This directory is the disposable-or-adoptable physics-feel prototype. It validates one complete path: a transparent Tauri window, an inline runtime SVG rig, body pointer capture, four independent damped-spring limbs, a restrained torso spring with a rigid head, live tuning, and sleep/guard behavior.
 
 It is deliberately not the production Phase 1–4 implementation. There is no behavior state machine, gesture vocabulary, autonomous behavior, stall flow, particles, AI, updater, installer, or network feature here.
 
@@ -34,13 +34,15 @@ Grab the white body area. Pointer capture keeps the drag session alive during fa
 
 ## Presets
 
-| Preset | springHz | dampingRatio | gravity | maxStretch | maxSpeed | timeScale |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Soft | 2.2 | 0.92 | 1050 | 1.32 | 210 | 0.95 |
-| Medium (default) | 3.6 | 0.72 | 900 | 1.30 | 280 | 1.00 |
-| Wild | 4.8 | 0.36 | 760 | 1.42 | 420 | 1.05 |
+| Preset | limb Hz | limb damping | gravity | stretch | max speed | time | torso Hz | torso damping | torso flex |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Soft (default) | 2.2 | 0.92 | 1050 | 1.32 | 210 | 0.95 | 5.4 | 0.84 | 0.22 |
+| Medium | 3.6 | 0.72 | 900 | 1.30 | 280 | 1.00 | 6.2 | 0.88 | 0.18 |
+| Wild | 4.8 | 0.36 | 760 | 1.42 | 420 | 1.05 | 5.2 | 0.72 | 0.28 |
 
-`Reset` restores Medium and the starting pose. `Calibrate` makes the cyan shoulder/hip points draggable. `Save anchors` writes only an override manifest to the app config directory.
+`Reset` restores Soft and the starting pose. `Calibrate` makes the cyan shoulder/hip points draggable. `Save anchors` writes only an override manifest to the app config directory.
+
+The runtime SVG duplicates the original `01_BODY` path behind two overlapping clips. `flork-head-shell` stays rigid with the face, while `flork-torso-shell` receives a tightly bounded spring transform around the shoulder line. This split exists only in the generated runtime asset; the source SVG remains byte-for-byte unchanged.
 
 ## Manual feel pass
 

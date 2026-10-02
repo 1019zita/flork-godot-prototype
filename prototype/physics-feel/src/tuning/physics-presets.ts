@@ -10,6 +10,9 @@ export const PHYSICS_PRESETS: Record<PresetName, PhysicsParameters> = {
     maxStretch: 1.32,
     maxSpeed: 210,
     timeScale: 0.95,
+    torsoSpringHz: 5.4,
+    torsoDampingRatio: 0.84,
+    torsoFlex: 0.22,
   },
   Medium: {
     springHz: 3.6,
@@ -18,6 +21,9 @@ export const PHYSICS_PRESETS: Record<PresetName, PhysicsParameters> = {
     maxStretch: 1.3,
     maxSpeed: 280,
     timeScale: 1,
+    torsoSpringHz: 6.2,
+    torsoDampingRatio: 0.88,
+    torsoFlex: 0.18,
   },
   Wild: {
     springHz: 4.8,
@@ -26,7 +32,10 @@ export const PHYSICS_PRESETS: Record<PresetName, PhysicsParameters> = {
     maxStretch: 1.42,
     maxSpeed: 420,
     timeScale: 1.05,
+    torsoSpringHz: 5.2,
+    torsoDampingRatio: 0.72,
+    torsoFlex: 0.28,
   },
 };
 
-export const DEFAULT_PARAMETERS: PhysicsParameters = { ...PHYSICS_PRESETS.Medium };
+export const DEFAULT_PARAMETERS: PhysicsParameters = { ...PHYSICS_PRESETS.Soft };

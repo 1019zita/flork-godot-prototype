@@ -1,6 +1,7 @@
 import { DragInput } from "./input/drag-input";
 import { FixedStepLoop, type FrameInfo } from "./physics/fixed-step-loop";
 import { LimbPhysicsSystem } from "./physics/limb-physics";
+import { BodyDeformationSystem } from "./physics/body-deformation";
 import { scale } from "./physics/physics-guards";
 import type { PhysicsParameters, Vec2 } from "./physics/types";
 import { FlorkRig } from "./rig/flork-rig";
@@ -22,6 +23,7 @@ const ZERO: Vec2 = { x: 0, y: 0 };
 export class PhysicsFeelPrototype {
   private rig!: FlorkRig;
   private physics!: LimbPhysicsSystem;
+  private bodyDeformation!: BodyDeformationSystem;
   private panel: TuningPanel | null = null;
   private parameters: PhysicsParameters = { ...DEFAULT_PARAMETERS };
   private bodyOffset: Vec2 = { ...ZERO };
@@ -45,6 +47,7 @@ export class PhysicsFeelPrototype {
     this.rig = new FlorkRig(rigHost, manifest);
     await this.rig.load();
     this.physics = new LimbPhysicsSystem(manifest, this.parameters);
+    this.bodyDeformation = new BodyDeformationSystem(this.parameters);
 
     if (import.meta.env.DEV) {
       document.body.classList.add("dev-mode");
@@ -68,6 +71,7 @@ export class PhysicsFeelPrototype {
         this.bodyVelocity = { ...ZERO };
         this.pointerVelocity = { ...ZERO };
         this.physics.setBodyMotion(this.bodyOffset, this.bodyVelocity, true);
+        this.bodyDeformation.setBodyVelocity(this.bodyVelocity);
         this.panel?.setStatus("Dragging body");
       },
       onDragMove: (bodyOffset, velocity) => {
@@ -76,6 +80,7 @@ export class PhysicsFeelPrototype {
         this.pointerVelocity = velocity;
         this.lastPointerMoveAt = performance.now();
         this.physics.setBodyMotion(this.bodyOffset, velocity, true);
+        this.bodyDeformation.setBodyVelocity(velocity);
       },
       onDragEnd: (bodyOffset, releaseVelocity) => {
         this.dragging = false;
@@ -83,6 +88,7 @@ export class PhysicsFeelPrototype {
         this.pointerVelocity = releaseVelocity;
         this.bodyVelocity = { ...ZERO };
         this.physics.releaseBody(this.bodyOffset);
+        this.bodyDeformation.release();
         this.panel?.setStatus(
           `Released at ${Math.hypot(releaseVelocity.x, releaseVelocity.y).toFixed(0)} u/s`,
         );
@@ -103,17 +109,23 @@ export class PhysicsFeelPrototype {
 
     new FixedStepLoop(
       () => this.parameters.timeScale,
-      () => !this.physics.isSleeping(),
-      (dt) => this.physics.step(dt),
+      () =>
+        !this.physics.isSleeping() || !this.bodyDeformation.isSleeping(),
+      (dt) => {
+        this.bodyDeformation.step(dt);
+        this.physics.setBodyDeformation(this.bodyDeformation.pose());
+        this.physics.step(dt);
+      },
       (frame) => this.render(frame),
     ).start();
 
-    this.panel?.setStatus("Medium preset ready; drag the Flork body");
+    this.panel?.setStatus("Soft preset ready; drag the Flork body");
   }
 
   private updateParameters(parameters: PhysicsParameters): void {
     this.parameters = { ...parameters };
     this.physics.setParameters(parameters);
+    this.bodyDeformation.setParameters(parameters);
   }
 
   private resetPrototype(parameters: PhysicsParameters): void {
@@ -124,6 +136,8 @@ export class PhysicsFeelPrototype {
     this.dragging = false;
     this.physics.setParameters(parameters);
     this.physics.reset(this.bodyOffset);
+    this.bodyDeformation.setParameters(parameters);
+    this.bodyDeformation.reset();
   }
 
   private async saveAnchors(): Promise<string> {
@@ -138,10 +152,12 @@ export class PhysicsFeelPrototype {
     ) {
       this.bodyVelocity = scale(this.bodyVelocity, 0.72);
       this.physics.setBodyMotion(this.bodyOffset, this.bodyVelocity, true);
+      this.bodyDeformation.setBodyVelocity(this.bodyVelocity);
     }
 
     const snapshots = this.physics.snapshots();
-    this.rig.render(this.bodyOffset, snapshots);
+    const bodyPose = this.bodyDeformation.pose();
+    this.rig.render(this.bodyOffset, snapshots, bodyPose);
 
     const now = performance.now();
     if (this.panel && now - this.lastMetricUpdate >= 80) {
@@ -150,10 +166,14 @@ export class PhysicsFeelPrototype {
         pointerVelocity: this.pointerVelocity,
         bodyVelocity: this.bodyVelocity,
         fps: frame.fps,
-        physicsState: this.physics.isSleeping() ? "SLEEP" : "ACTIVE",
+        physicsState:
+          this.physics.isSleeping() && this.bodyDeformation.isSleeping()
+            ? "SLEEP"
+            : "ACTIVE",
         physicsSteps: frame.physicsSteps,
         maxLimbLength: this.rig.maxCurrentLength(snapshots),
         maxTipSpeed: this.rig.currentTipSpeed(snapshots),
+        torsoBendDegrees: bodyPose.bendDegrees,
       });
     }
   }

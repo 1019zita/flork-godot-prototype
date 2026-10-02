@@ -5,6 +5,18 @@
   id="flork-prototype-svg"
   aria-label="Flork physics-feel prototype rig"
 >
+  <defs>
+    <path
+      id="flork-body-shape"
+      d="m 40.633664,92.227724 c 0,0 -0.225239,-39.005568 6.683169,-55.871288 2.93874,-7.174443 9.88836,-13.834436 17.376239,-16.841584 8.600135,-3.453832 19.172133,-3.646235 27.80198,-0.267327 3.991457,1.562805 6.801574,5.070658 8.287128,8.821783 1.18118,2.982545 0,9.623761 0,9.623761 l -5.881187,-0.267324 2.673266,55.60396 z"
+    />
+    <clipPath id="flork-head-clip" clipPathUnits="userSpaceOnUse">
+      <rect x="34" y="10" width="75" height="39" />
+    </clipPath>
+    <clipPath id="flork-torso-clip" clipPathUnits="userSpaceOnUse">
+      <rect x="34" y="43" width="75" height="58" />
+    </clipPath>
+  </defs>
   <g id="flork-character">
     <g id="flork-leg-right" data-source-label="06_LEG_R">
       <path
@@ -31,10 +43,18 @@
       />
     </g>
     <g id="flork-body" data-source-label="01_BODY">
-      <path
-        style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
-        d="m 40.633664,92.227724 c 0,0 -0.225239,-39.005568 6.683169,-55.871288 2.93874,-7.174443 9.88836,-13.834436 17.376239,-16.841584 8.600135,-3.453832 19.172133,-3.646235 27.80198,-0.267327 3.991457,1.562805 6.801574,5.070658 8.287128,8.821783 1.18118,2.982545 0,9.623761 0,9.623761 l -5.881187,-0.267324 2.673266,55.60396 z"
-      />
+      <g id="flork-torso-shell" clip-path="url(#flork-torso-clip)">
+        <use
+          href="#flork-body-shape"
+          style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+        />
+      </g>
+      <g id="flork-head-shell" clip-path="url(#flork-head-clip)">
+        <use
+          href="#flork-body-shape"
+          style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+        />
+      </g>
     </g>
     <g id="flork-face" data-source-label="02_FACE">
       <ellipse

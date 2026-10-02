@@ -9,6 +9,7 @@ import {
   subtract,
 } from "./physics-guards";
 import type {
+  BodyDeformationPose,
   LimbConfig,
   LimbId,
   LimbSnapshot,
@@ -16,6 +17,7 @@ import type {
   RigManifest,
   Vec2,
 } from "./types";
+import { deformBodyPoint, deformRestVector } from "./body-deformation";
 
 interface LimbState {
   config: LimbConfig;
@@ -24,6 +26,11 @@ interface LimbState {
 }
 
 const ZERO: Vec2 = { x: 0, y: 0 };
+const NEUTRAL_BODY_POSE: BodyDeformationPose = {
+  bendDegrees: 0,
+  scaleX: 1,
+  scaleY: 1,
+};
 const SLEEP_SPEED = 0.28;
 const SLEEP_ERROR = 0.22;
 const SLEEP_DELAY_SECONDS = 0.65;
@@ -35,6 +42,7 @@ export class LimbPhysicsSystem {
   private dragging = false;
   private sleeping = false;
   private quietSeconds = 0;
+  private bodyPose: BodyDeformationPose = { ...NEUTRAL_BODY_POSE };
 
   constructor(
     private manifest: RigManifest,
@@ -89,6 +97,23 @@ export class LimbPhysicsSystem {
     this.wake();
   }
 
+  setBodyDeformation(pose: BodyDeformationPose): void {
+    const values = [pose.bendDegrees, pose.scaleX, pose.scaleY];
+    if (!values.every(Number.isFinite)) {
+      console.warn("[physics] Ignored non-finite body deformation pose");
+      this.bodyPose = { ...NEUTRAL_BODY_POSE };
+      return;
+    }
+    this.bodyPose = { ...pose };
+    if (
+      Math.abs(pose.bendDegrees) > 0.01 ||
+      Math.abs(pose.scaleX - 1) > 0.001 ||
+      Math.abs(pose.scaleY - 1) > 0.001
+    ) {
+      this.wake();
+    }
+  }
+
   setManifest(manifest: RigManifest): void {
     this.manifest = structuredClone(manifest);
     this.limbs = this.createStates(manifest);
@@ -124,8 +149,14 @@ export class LimbPhysicsSystem {
     let allQuiet = !this.dragging && length(this.bodyVelocity) < SLEEP_SPEED;
 
     for (const state of Object.values(this.limbs)) {
-      const anchor = add(state.config.anchor, this.bodyOffset);
-      const restVector = subtract(state.config.restTip, state.config.anchor);
+      const anchor = add(
+        deformBodyPoint(state.config.anchor, this.bodyPose),
+        this.bodyOffset,
+      );
+      const restVector = deformRestVector(
+        subtract(state.config.restTip, state.config.anchor),
+        this.bodyPose,
+      );
       const restTarget = add(anchor, restVector);
       const displacement = subtract(restTarget, state.tip);
       const relativeVelocity = subtract(state.velocity, this.bodyVelocity);
@@ -197,8 +228,14 @@ export class LimbPhysicsSystem {
   snapshots(): Record<LimbId, LimbSnapshot> {
     return Object.fromEntries(
       Object.values(this.limbs).map((state) => {
-        const anchor = add(state.config.anchor, this.bodyOffset);
-        const restVector = subtract(state.config.restTip, state.config.anchor);
+        const anchor = add(
+          deformBodyPoint(state.config.anchor, this.bodyPose),
+          this.bodyOffset,
+        );
+        const restVector = deformRestVector(
+          subtract(state.config.restTip, state.config.anchor),
+          this.bodyPose,
+        );
         const current = subtract(state.tip, anchor);
         return [
           state.config.id,

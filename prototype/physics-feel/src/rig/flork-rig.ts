@@ -1,6 +1,8 @@
 import { length, subtract } from "../physics/physics-guards";
+import { TORSO_PIVOT } from "../physics/body-deformation";
 import type {
   AnchorId,
+  BodyDeformationPose,
   LimbId,
   LimbSnapshot,
   RigManifest,
@@ -21,6 +23,7 @@ interface DebugNodes {
 export class FlorkRig {
   private svg!: SVGSVGElement;
   private character!: SVGGElement;
+  private torsoShell!: SVGGElement;
   private debugLayer!: SVGGElement;
   private bodyBoundsRect!: SVGRectElement;
   private limbGroups = {} as Record<LimbId, SVGGElement>;
@@ -41,6 +44,7 @@ export class FlorkRig {
 
     this.svg = this.requireElement<SVGSVGElement>("flork-prototype-svg");
     this.character = this.requireElement<SVGGElement>("flork-character");
+    this.torsoShell = this.requireElement<SVGGElement>("flork-torso-shell");
     this.debugLayer = this.requireElement<SVGGElement>("flork-debug-overlay");
     this.requireElement<SVGGElement>(this.manifest.parts.body);
     this.requireElement<SVGGElement>(this.manifest.parts.face);
@@ -160,6 +164,7 @@ export class FlorkRig {
   render(
     bodyOffset: Vec2,
     snapshots: Record<LimbId, LimbSnapshot>,
+    bodyPose: BodyDeformationPose,
   ): void {
     this.character.setAttribute(
       "transform",
@@ -169,9 +174,19 @@ export class FlorkRig {
       "transform",
       `translate(${bodyOffset.x} ${bodyOffset.y})`,
     );
+    this.torsoShell.setAttribute(
+      "transform",
+      [
+        `translate(${TORSO_PIVOT.x} ${TORSO_PIVOT.y})`,
+        `rotate(${bodyPose.bendDegrees})`,
+        `scale(${bodyPose.scaleX} ${bodyPose.scaleY})`,
+        `translate(${-TORSO_PIVOT.x} ${-TORSO_PIVOT.y})`,
+      ].join(" "),
+    );
 
     for (const snapshot of Object.values(snapshots)) {
       const config = this.manifest.limbs[snapshot.id];
+      const localAnchor = subtract(snapshot.anchor, bodyOffset);
       const currentVector = subtract(snapshot.tip, snapshot.anchor);
       const restAngle = Math.atan2(snapshot.restVector.y, snapshot.restVector.x);
       const currentAngle = Math.atan2(currentVector.y, currentVector.x);
@@ -180,7 +195,7 @@ export class FlorkRig {
       this.limbGroups[snapshot.id].setAttribute(
         "transform",
         [
-          `translate(${config.anchor.x} ${config.anchor.y})`,
+          `translate(${localAnchor.x} ${localAnchor.y})`,
           `rotate(${deltaDegrees})`,
           `scale(${stretch})`,
           `translate(${-config.anchor.x} ${-config.anchor.y})`,
