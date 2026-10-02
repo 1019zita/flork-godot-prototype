@@ -12,6 +12,22 @@
 - 随机和时间可注入，使测试可重现。
 - 无 AI、断网或外部 adapter 失败时，本地状态机完整运行。
 
+### 1.1 Prototype P 的状态机例外
+
+Prototype P 是正式状态机之前的体验验证路径，不要求引入 XState、behavior registry、intent arbiter 或完整 gesture actor。它可以用最小控制器完成：
+
+```text
+pointer.down  → drag.start  → physics.wake
+pointer.move  → drag.target
+pointer.up    → drag.release
+settled       → physics.sleep
+parameter UI  → physics.parameters.changed / reset / preset
+```
+
+例外不允许跨越模块边界：drag input 只产生目标与 release samples，limb physics 只消费连续输入并输出 transform/sleep 状态，rig 只解析和应用 SVG 部件，shell 只管理窗口。`main.ts` 仅装配这些模块，不承载手势或物理算法。
+
+Prototype P 的最小事件名不是正式协议，也不宣称 Phase 3 已完成。Phase 4 必须把获认可的模型和参数接入本文件定义的 gesture actor、orchestrator、channel owner 与错误恢复；临时控制器按收编记录重写或丢弃。
+
 ## 2. 事件流
 
 ```mermaid

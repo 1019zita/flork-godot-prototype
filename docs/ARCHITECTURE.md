@@ -2,7 +2,7 @@
 
 > 状态：Phase 0 规划基线  
 > 日期：2026-10-02  
-> 范围：Windows 桌面宠物；本文件不代表 Phase 1 已开始实施。
+> 范围：Windows 桌面宠物；本文件不代表 Prototype P 或 Phase 1 已开始实施。
 
 ## 1. 结论
 
@@ -13,6 +13,14 @@ FlorkPet 选择 **Tauri 2 + Windows WebView2 + TypeScript/Vite + XState v5 + 内
 - 第一版不用 React/Vue，不引入通用刚体引擎；保持 renderer 为普通 TypeScript 模块。
 - 肢体拖拽采用自写的阻尼弹簧求解器。只有出现可靠碰撞、关节限位或多动态物体需求时，才评估 Verlet 或 Matter.js/Planck.js。
 - Electron 是 Phase 1 的明确回退方案。如果 Tauri 在 Windows 11 主目标环境及拟支持的 Windows 10 候选环境上，无法稳定同时满足透明、置顶和动态鼠标穿透，先用验收证据决定切换，不在后续阶段反复补丁化。Windows 10 是否进入正式支持范围由 Phase 1 实测决定。
+
+### 1.1 Prototype P：体验验证例外路径
+
+正式 Phase 之前允许建立隔离的 `prototype/physics-feel/` 纵切原型，优先验证 Flork 被慢拖、猛甩、急停、反向和松开时的实际玩偶手感。该例外只放宽工程完整度，不推翻本文件的技术和边界决策：仍使用 Tauri 2/WebView2/TypeScript/Vite、inline SVG、独立 body/face/四肢、damped spring，以及 `shell / rig / drag input / limb physics` 分层。
+
+Prototype P 可以使用简化 manifest、最小事件控制和开发调参面板，不要求 XState、behavior registry、正式资源 pipeline 或发布级穿透/压力矩阵。原型源文件必须与正式目录隔离，不能覆盖原始 SVG；`main.ts` 只装配模块。完成后逐模块标记 `收编 / 重写 / 丢弃`，Phase 1–4 只提取通过验证的接口、模型和参数，不把原型整体直接升级为产品代码。
+
+这一路径改变的是验证顺序，不改变正式架构：Phase 1 仍决定窗口壳能否成为生产基线，Phase 2 仍建立正式 rig/asset pipeline，Phase 3 仍建立事件和状态机，Phase 4 再把获认可的物理正式接入。
 
 ## 2. AI-Live-Overflow 的证据边界
 
@@ -225,6 +233,8 @@ flork/
 │  └─ STATE_MACHINE.md
 ├─ references/
 │  └─ AI-Live-Overflow/          # 只作研究证据，不参与构建
+├─ prototype/
+│  └─ physics-feel/              # 体验验证例外路径；不等于正式 src
 ├─ assets-source/                # Phase 2 建立；美术原稿，保留 Inkscape 信息
 │  ├─ flork/
 │  ├─ stall/
@@ -289,12 +299,13 @@ flork/
 
 | 风险 | 何时解决 | 通过标准 |
 |---|---|---|
+| 实时四肢物理僵硬、缺少玩偶感 | Prototype P | 用户亲手测试并认可至少一组模型/参数，或明确判定需改模 |
 | Tauri 透明 + 置顶 + 动态穿透在特定 Win10/GPU 黑底 | Phase 1 | 目标矩阵稳定运行并记录证据 |
 | 高 DPI/多显示器坐标错误 | Phase 1/4 | 100/125/150% 缩放拖拽和命中正确 |
 | 当前 SVG ID/图层不完全规范 | Phase 2 | runtime manifest 校验通过 |
 | 动画与物理抢写同一 transform | Phase 2/4 | 分层 transform/channel 所有权测试通过 |
 | 状态组合爆炸 | Phase 3 | 状态图、优先级和事件契约测试通过 |
-| 通用物理库过重 | Phase 4 | 自写 spring 达到视觉与性能验收后保持现状 |
+| 通用物理库过重 | Prototype P / Phase 4 | 原型先验证自写 spring；通过则正式化，失败才比较替代模型 |
 | 外部 AI 让本地宠物失效 | Phase 10 | 断网/未配置时全部本地行为仍可运行 |
 
 ## 12. 参考资料

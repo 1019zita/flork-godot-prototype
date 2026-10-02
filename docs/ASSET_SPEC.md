@@ -62,6 +62,23 @@ public/assets/                       # 构建输入，由导出/校验流程产�
 - 构建产物可重建，不在转换中加入手工不可追溯修改。
 - 文件名只使用小写 ASCII、数字和下划线；语义 ID 使用 `snake_case`。
 
+### 3.1 Prototype P 的临时映射例外
+
+Prototype P 可以在 `prototype/physics-feel/public/runtime/flork.prototype.svg` 保存 `老板本体/flork.svg` 的原型副本，并用简化 manifest 建立以下映射：
+
+```text
+01_BODY  → body
+02_FACE  → face
+03_ARM_L → arm_left
+04_ARM_R → arm_right
+05_LEG_L → leg_left
+06_LEG_R → leg_right
+```
+
+原型 loader 可以按现有 `inkscape:label` 定位图层，或只在 runtime 副本中补充临时语义 ID；两种方式都不得回写、移动或重命名源 SVG。开始和结束 Prototype P 时记录源文件 hash，验收要求 hash 不变。
+
+该简化 manifest 只需要 `sourceLabel/elementId`、`anchorLocal`、`restVector/restLength`、`minLength/maxLength` 与最小 physics 参数。它不替代本文件第 6 节的正式 rig manifest，也不允许绕过 Phase 2 的 ID 清理、pivot/socket 标定、schema 校验和可重复导出。Prototype P 完成后，临时 SVG 和 manifest 均按 `收编 / 重写 / 丢弃` 记录处置。
+
 ## 4. SVG 通用规范
 
 ### 4.1 必须满足
@@ -339,4 +356,3 @@ Phase 2 的资源 validator 至少检查：
 - 若是结果石，所属结果类别。
 
 未提供的信息由 Phase 2 rig inspector 标定后进入 manifest，不应散落为代码里的临时偏移。
-
