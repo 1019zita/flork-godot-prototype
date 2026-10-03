@@ -1,8 +1,8 @@
 # FlorkPet 开发路线图
 
-> 状态：Phase 0 核心方向已确认；Prototype P 路线调整完成后暂停。
+> 状态：Phase 0 与 Prototype P 已完成；Prototype Consolidation 已完成，现暂停。
 >
-> 开始 Prototype P 的前提：用户明确确认更新后的路线。
+> 正式 Phase 1–4 尚未开始。
 >
 > 原则：每个 Phase 都必须独立验收；“代码已写完”不等于通过。
 
@@ -55,7 +55,7 @@
 
 ---
 
-## Prototype P — Physics Feel Vertical Slice
+## Prototype P — Physics Feel Vertical Slice（已完成）
 
 > 类型：体验验证例外路径。它位于正式 Phase 之前，可丢弃、可部分收编，不表示正式窗口壳、资源管线、手势系统或状态机已经完成。正式架构仍以其余三份设计文档为准。
 
@@ -103,18 +103,18 @@ prototype/physics-feel/
 
 **验收条件**
 
-- [ ] Windows 窗口透明、无普通边框、置顶，有明确退出方式；当前命中策略足以完成连续拖拽体验。
-- [ ] 运行时能独立寻址 body、face、左右手和左右腿；源 `老板本体/flork.svg` 的 hash 与修改时间保持不变。
-- [ ] 慢慢拖动时，四肢只有轻微滞后，不乱飞。
-- [ ] 快速横向拖动时，四肢明显落后于 body。
-- [ ] 突然急停时，四肢越过 body 运动方向后回摆。
-- [ ] 快速左右反向时，四肢出现明显玩偶式甩动，而非切换预制帧。
-- [ ] 松开时保留已有速度和短暂余摆，随后自然回到 rest pose。
-- [ ] 长时间静止后 solver 进入 sleep，pointer/参数变化能唤醒，不持续做无意义 step。
+- [x] Windows 窗口透明、无普通边框、置顶，有明确退出方式；当前命中策略足以完成连续拖拽体验。
+- [x] 运行时能独立寻址 body、face、左右手和左右腿；源 `老板本体/flork.svg` 的 SHA-256 保持为 `2E9FDFBFF6E96869A2E1BC4700FB71F1B99AE406D882F6B8020BF020FA69B7FA`。
+- [x] 慢慢拖动时，四肢只有轻微滞后，不乱飞。
+- [x] 快速横向拖动时，四肢明显落后于 body。
+- [x] 突然急停时，四肢越过 body 运动方向后回摆。
+- [x] 快速左右反向时，四肢出现明显玩偶式甩动，而非切换预制帧。
+- [x] 松开时保留已有速度和短暂余摆，随后自然回到 rest pose。
+- [x] 长时间静止后 solver 进入 sleep，pointer/参数变化能唤醒，不持续做无意义 step。
 - [ ] 至少连续执行 30 次极端快速甩动和 10 分钟混合手测，无无限拉长、NaN/Infinity、永久飞出可操作区域或无法再次抓取。
-- [ ] tuning panel 的五类参数、Reset、Soft/Medium/Wild 均立即生效，无需重启。
-- [ ] 用户亲手测试并明确记录：至少一个参数组“手感可进入正式化”，或“模型未通过，需要改变方案”。这一主观结论是 Prototype P 的最终 gate。
-- [ ] `README.md` 记录被认可的参数、仍不满意的现象、演示录像/截图位置，以及每个模块是收编、重写还是丢弃。
+- [x] tuning panel 的参数、Reset、Soft/Medium/Wild 均立即生效，无需重启。
+- [x] 用户亲手确认核心手感合格，Soft 更符合目标体验；加入温和的躯干弹簧后进一步确认。
+- [x] [PROTOTYPE_P_CONSOLIDATION.md](PROTOTYPE_P_CONSOLIDATION.md) 记录最终参数与模块处置。
 
 **不应做的事情**
 
@@ -128,6 +128,39 @@ prototype/physics-feel/
 
 - Phase 0 文档与本 Prototype P 路线已获确认。
 - 进入正式 Phase 1 不强制要求手感已经完美，但 Prototype P 必须形成明确结论；进入正式 Phase 4 前必须有一组获认可的参数/模型，或先安排物理模型修订。
+
+---
+
+## Prototype Consolidation — 已完成
+
+> 类型：体验验证后的收编步骤，不是 Phase 1–4 的替代验收。
+
+**目标**
+
+- 把人工验证成功的手感、数据和模块边界迁入正式目录，同时删除仅服务原型的一次性入口与命名。
+
+**修改范围与结果**
+
+- Soft 参数、rig mapping、anchors、hit region、fixed-step/sleep/pointer 配置进入正式 JSON manifest 与 schema。
+- limb/body solver 进入 `src/physics`，pointer sample/drag capture 进入 `src/input/gesture`，窗口能力进入 `WindowShell`，rig 渲染进入 `src/render/rig`。
+- 开发调参面板保留在 `src/devtools`，只由 `import.meta.env.DEV` 装配。
+- 删除旧 prototype 入口、TypeScript 临时 manifest、临时 runtime 路径和旧持久化命名。
+- 增加 finite guard、最大长度、release 余摆、sleep/wake、不同输入 FPS 轨迹测试。
+
+**验收条件**
+
+- [x] `pnpm test`、`pnpm build` 与 Rust 检查通过。
+- [x] 原始 SVG hash 不变，`references/AI-Live-Overflow` 不变。
+- [x] 收编结果、临时代码处置和已知边界有独立记录。
+
+**不应做的事情**
+
+- 不建立 XState、idle、walking、stall、cut、particles、AI、installer 或生产级动态穿透。
+- 不把已有 shell/rig 文件视为 Phase 1/2 已通过；对应平台矩阵和可重复 asset pipeline 仍按正式路线验收。
+
+**对下一阶段的依赖**
+
+- 下一步仍是 Phase 1；Phase 4 后续只负责状态机接入、正式 fling/落下、工作区边界和同脚本手感回归，不重复发明已收编 solver。
 
 ---
 
@@ -247,15 +280,13 @@ prototype/physics-feel/
 
 **目标**
 
-- 将 Prototype P 中通过手感验收的物理模型和参数正式化，接入 Phase 2 rig、Phase 3 手势/state machine 与正式窗口壳。
+- 使用已收编并通过手感验收的物理模型和参数，接入 Phase 2 rig、Phase 3 手势/state machine 与正式窗口壳。
 - 在保留获认可手感的同时，补齐可复用接口、确定性、坐标边界和自动测试。
 
 **修改范围**
 
-- 审查 Prototype P 各模块，按 `收编 / 重写 / 丢弃` 结论迁入正式目录，不直接复制整个 prototype。
-- 将已验证的 spring 参数 schema、预设和 guard 接入正式 rig manifest/runtime config。
-- 实现正式 pointer 采样、加权速度估计、drag capture/cancel 和 gesture actor 事件。
-- 正式化固定步长 per-limb damped spring solver、软长度约束、sleep/wake 与有限数值恢复。
+- 复核 Consolidation 中已完成的 manifest、solver、pointer sampler、drag capture/cancel 和 guard，不重复迁移。
+- 将当前最小 drag controller 改接 Phase 3 的 gesture actor 事件与状态生命周期。
 - 实现窗口/body 位置更新、屏幕工作区边界、release 速度传递。
 - 实现基础 fling、重力、落下、碰地、settle；粒子留到 Phase 8。
 - 将 tuning panel 保留为开发工具，不进入生产 UI；增加物理确定性和状态机中断测试。
@@ -524,4 +555,4 @@ prototype/physics-feel/
 
 ## 当前停点
 
-Prototype P 路线文档更新并提交后必须暂停。下一动作只能是用户审阅并确认、修改或拒绝；不得自动创建 `prototype/physics-feel`、Tauri 工程或开始任何实现。
+Prototype Consolidation 完成并提交后暂停。下一动作由用户确认；不得自动开始正式 Phase 1，也不得增加 idle、walking、stall、cut、particles 或 AI。

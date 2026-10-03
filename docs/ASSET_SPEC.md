@@ -1,6 +1,6 @@
 # FlorkPet 资源规范
 
-> 状态：Phase 0 设计稿。Phase 2 才执行转换；本轮不移动或修改现有素材。
+> 状态：Phase 0 设计基线；Prototype P runtime rig 与正式 manifest 已收编，完整转换 pipeline 仍留在 Phase 2。
 
 ## 1. 目标
 
@@ -63,6 +63,10 @@ public/assets/                       # 构建输入，由导出/校验流程产�
 - 文件名只使用小写 ASCII、数字和下划线；语义 ID 使用 `snake_case`。
 
 ### 3.1 Prototype P 的临时映射例外
+
+该例外已于 2026-10-03 关闭：临时 TypeScript manifest 与 `prototype/physics-feel/public/runtime` 已删除。原始 SVG 字节一致复制为 `assets-source/flork/flork_master.svg`，规范化 runtime 位于 `public/assets/rigs/flork.svg`，正式数据位于 `public/assets/manifests/flork.rig.json`，schema 位于 `schemas/rig-manifest.schema.json`。源 SHA-256 为 `2E9FDFBFF6E96869A2E1BC4700FB71F1B99AE406D882F6B8020BF020FA69B7FA`。
+
+以下文字保留为当时允许范围；不再是当前运行路径。
 
 Prototype P 可以在 `prototype/physics-feel/public/runtime/flork.prototype.svg` 保存 `老板本体/flork.svg` 的原型副本，并用简化 manifest 建立以下映射：
 
@@ -140,6 +144,8 @@ part_slot
 
 锚点、长度和物理参数放在独立 JSON，不藏在 SVG path 或代码常量中。
 
+当前 manifest 已实测写入四条 limb 的 `elementId`、`physicsElementId`、`anchorId`、`anchorLocal`、`restTipLocal`、`minLengthRatio`，并集中包含 Soft 参数、fixed step、sleep、torso limits 和 pointer sampling。body/head 的运行时分离通过两个 clip wrapper 完成：`flork__torso` 接受轻微弹簧形变，`flork__head` 与 face 保持刚性。完整数值以 `public/assets/manifests/flork.rig.json` 为准，避免在文档复制第二份运行时事实。
+
 ```json
 {
   "schemaVersion": 1,
@@ -177,7 +183,7 @@ part_slot
 }
 ```
 
-上例数值只是 schema 示例，不是从当前 SVG 测得的最终坐标。Phase 2 必须在可视化 rig inspector 中标定并回写 manifest。
+上例保留为未来字段示例，不是当前 manifest 的镜像。当前四肢 anchors、rest tips 和 Soft physics 已由 Prototype P 可视化调参与人工手感验证确认；Phase 2 仍须建立可重复导出、schema 自动校验和未来 socket/道具字段。
 
 ### 6.1 部件字段
 

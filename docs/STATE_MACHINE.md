@@ -1,6 +1,6 @@
 # FlorkPet 状态机设计
 
-> 状态：Phase 0 设计基线。  
+> 状态：Phase 0 设计基线；Prototype 物理已收编，正式 Phase 3 状态机尚未开始。
 > 实现建议：XState v5 + TypeScript；状态图负责合法性和编排，动画/物理/粒子由 actor/service 执行。
 
 ## 1. 设计目标
@@ -26,7 +26,7 @@ parameter UI  → physics.parameters.changed / reset / preset
 
 例外不允许跨越模块边界：drag input 只产生目标与 release samples，limb physics 只消费连续输入并输出 transform/sleep 状态，rig 只解析和应用 SVG 部件，shell 只管理窗口。`main.ts` 仅装配这些模块，不承载手势或物理算法。
 
-Prototype P 的最小事件名不是正式协议，也不宣称 Phase 3 已完成。Phase 4 必须把获认可的模型和参数接入本文件定义的 gesture actor、orchestrator、channel owner 与错误恢复；临时控制器按收编记录重写或丢弃。
+Prototype P 的最小事件名不是正式协议，也不宣称 Phase 3 已完成。当前已收编 `DragPointerController`、`PointerVelocitySampler`、body/limb solver 和 dev-only tuning panel；它们仍由最小 app controller 装配。Phase 3 建立正式协议，Phase 4 再接入 gesture actor、orchestrator、channel owner、fling/落下与错误恢复。
 
 ## 2. 事件流
 
@@ -366,6 +366,8 @@ scene × rootMotion × partSlot × animationTransform × physicsTransform × vis
 
 ### 10.3 Physics actor
 
+收编状态：solver 与 pointer sampling 已是正式模块，但 Physics actor、XState 事件接线和 channel ownership 尚未实现。现有接口证明连续数据无需逐帧进入状态机，不构成 Phase 3/4 验收。
+
 physics 接收连续 target 和 mode，不接收业务名字：
 
 ```text
@@ -403,7 +405,7 @@ tip = softProjectLength(anchor, tip, minLength, maxLength)
 - 快速反向时 target 改变而 velocity 延续，形成甩动。
 - 松手不清零 velocity，target 回归 rest pose，阻尼产生短暂余摆。
 - 位置误差和速度同时低于阈值后 sleep。
-- `dt=1/120 s` 初始，输入 frame delta 上限 50 ms，每帧最多 4 steps；插值渲染。达到 4 steps 后显式丢弃剩余 time debt，只保留小于一个 dt 的 accumulator。这牺牲极端卡顿期间的物理时间连续性，换取不会 spiral of death；pointer release 速度仍从真实时间戳样本计算，窗口位移/碰地每步 clamp，测试覆盖不会因丢债穿出工作区。
+- 已验证配置为 `dt=1/120 s`、输入 frame delta 上限 50 ms、每帧最多 6 steps。达到 6 steps 后显式丢弃剩余 time debt，只保留小于一个 dt 的 accumulator。这牺牲极端卡顿期间的物理时间连续性，换取不会 spiral of death；pointer release 速度仍从 120 ms 内最多 12 个真实时间戳样本估算并 clamp 到 650 units/s。插值渲染、窗口位移和碰地属于正式 Phase 4。
 
 ### 为什么先不用 Verlet/完整 ragdoll
 
@@ -465,6 +467,8 @@ energy *= exp(-decay * dt)
 - fixed seed 验证 idle 选择和 stone result 可重现。
 
 ### 15.3 Physics
+
+当前 Consolidation 自动覆盖：finite-number guard、最大 limb length/speed、release residual motion、sleep/wake，以及同一线性 pointer 轨迹在 30/60/120 FPS 下的速度估计一致性。快速反向、frame spike、渲染插值和状态机中断仍由 Phase 4 补齐。
 
 - 同一输入轨迹在不同 render FPS 下近似一致。
 - NaN/Infinity guard、最大速度/长度、sleep/wake。

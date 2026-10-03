@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "flork",
+  "svg": "/assets/rigs/flork.svg",
+  "source": {
+    "path": "assets-source/flork/flork_master.svg",
+    "sha256": "2E9FDFBFF6E96869A2E1BC4700FB71F1B99AE406D882F6B8020BF020FA69B7FA"
+  },
+  "viewBox": [-45, -30, 230, 205],
+  "rootElementId": "flork__root",
+  "parts": {
+    "body": { "elementId": "flork__body" },
+    "face": { "elementId": "flork__face" },
+    "head": { "elementId": "flork__head" },
+    "torso": { "elementId": "flork__torso" },
+    "limbs": {
+      "arm_left": {
+        "elementId": "flork__arm_left",
+        "physicsElementId": "flork__arm_left__physics",
+        "anchorId": "shoulder_left",
+        "anchorLocal": [43.841586, 44.643565],
+        "restTipLocal": [27.801981, 82.603961],
+        "minLengthRatio": 0.72
+      },
+      "arm_right": {
+        "elementId": "flork__arm_right",
+        "physicsElementId": "flork__arm_right__physics",
+        "anchorId": "shoulder_right",
+        "anchorLocal": [96.237626, 45.712873],
+        "restTipLocal": [112.81188, 76.188119],
+        "minLengthRatio": 0.72
+      },
+      "leg_left": {
+        "elementId": "flork__leg_left",
+        "physicsElementId": "flork__leg_left__physics",
+        "anchorId": "hip_left",
+        "anchorLocal": [56.138616, 93.297031],
+        "restTipLocal": [51.326734, 120.83169],
+        "minLengthRatio": 0.72
+      },
+      "leg_right": {
+        "elementId": "flork__leg_right",
+        "physicsElementId": "flork__leg_right__physics",
+        "anchorId": "hip_right",
+        "anchorLocal": [83.673269, 93.831685],
+        "restTipLocal": [89.554457, 120.56436],
+        "minLengthRatio": 0.72
+      }
+    }
+  },
+  "bodyBounds": { "x": 39.84, "y": 16.02, "width": 62.27, "height": 86.63 },
+  "hitRegions": [
+    { "id": "body", "shape": "ellipse", "center": [70.975, 59.335], "radius": [33.626, 46.78] }
+  ],
+  "physics": {
+    "confirmedPreset": "soft",
+    "parameters": {
+      "springHz": 2.2,
+      "dampingRatio": 0.92,
+      "gravity": 1050,
+      "maxStretch": 1.32,
+      "maxSpeed": 210,
+      "timeScale": 0.95,
+      "torsoSpringHz": 3.2,
+      "torsoDampingRatio": 0.68,
+      "torsoFlex": 0.55,
+      "torsoStretch": 0.65
+    },
+    "fixedStep": {
+      "seconds": 0.008333333333333333,
+      "maxStepsPerFrame": 6,
+      "maxFrameDeltaSeconds": 0.05
+    },
+    "limbSleep": {
+      "speed": 0.28,
+      "positionError": 0.22,
+      "delaySeconds": 0.65
+    },
+    "torso": {
+      "pivot": { "x": 70.1, "y": 44.5 },
+      "maxBendDegrees": 8,
+      "maxStretch": 0.12,
+      "maxCompression": 0.035,
+      "maxStateSpeed": 52,
+      "sleep": {
+        "speed": 0.025,
+        "positionError": 0.018,
+        "delaySeconds": 0.5
+      }
+    },
+    "pointerSampling": {
+      "windowMs": 120,
+      "maxSamples": 12,
+      "maxReleaseSpeed": 650
+    }
+  }
+}

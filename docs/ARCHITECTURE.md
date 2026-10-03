@@ -1,8 +1,8 @@
 # FlorkPet 架构设计
 
-> 状态：Phase 0 规划基线  
-> 日期：2026-10-02  
-> 范围：Windows 桌面宠物；本文件不代表 Prototype P 或 Phase 1 已开始实施。
+> 状态：Phase 0 规划基线；Prototype P 已人工通过并完成收编
+> 日期：2026-10-03
+> 范围：Windows 桌面宠物；正式 Phase 1–4 尚未开始。
 
 ## 1. 结论
 
@@ -16,11 +16,11 @@ FlorkPet 选择 **Tauri 2 + Windows WebView2 + TypeScript/Vite + XState v5 + 内
 
 ### 1.1 Prototype P：体验验证例外路径
 
-正式 Phase 之前允许建立隔离的 `prototype/physics-feel/` 纵切原型，优先验证 Flork 被慢拖、猛甩、急停、反向和松开时的实际玩偶手感。该例外只放宽工程完整度，不推翻本文件的技术和边界决策：仍使用 Tauri 2/WebView2/TypeScript/Vite、inline SVG、独立 body/face/四肢、damped spring，以及 `shell / rig / drag input / limb physics` 分层。
+正式 Phase 之前允许建立隔离的 `prototype/physics-feel/` 纵切原型，优先验证 Flork 被慢拖、猛甩、急停、反向和松开时的实际玩偶手感。该例外只放宽工程完整度，不推翻本文件的技术和边界决策：仍使用 Tauri 2/WebView2/TypeScript/Vite、inline SVG、独立 body/face/四肢、damped spring，以及 `shell / rig / drag input / limb physics` 分层。2026-10-03，用户已人工确认核心手感合格并选择 Soft 作为正式默认基线；随后完成 Prototype Consolidation。
 
-Prototype P 可以使用简化 manifest、最小事件控制和开发调参面板，不要求 XState、behavior registry、正式资源 pipeline 或发布级穿透/压力矩阵。原型源文件必须与正式目录隔离，不能覆盖原始 SVG；`main.ts` 只装配模块。完成后逐模块标记 `收编 / 重写 / 丢弃`，Phase 1–4 只提取通过验证的接口、模型和参数，不把原型整体直接升级为产品代码。
+收编后的正式模块位于 `src/physics/limbs`、`src/physics/body`、`src/input/gesture`、`src/shell/window` 与 `src/render/rig`；参数和锚点进入 `public/assets/manifests/flork.rig.json`，开发调参面板进入 `src/devtools`。旧 prototype 入口、TypeScript 临时 manifest、临时资源路径和临时持久化命名已删除。处置细节见 [PROTOTYPE_P_CONSOLIDATION.md](PROTOTYPE_P_CONSOLIDATION.md)。
 
-这一路径改变的是验证顺序，不改变正式架构：Phase 1 仍决定窗口壳能否成为生产基线，Phase 2 仍建立正式 rig/asset pipeline，Phase 3 仍建立事件和状态机，Phase 4 再把获认可的物理正式接入。
+这一路径改变的是验证顺序，不改变正式架构：Phase 1 仍决定窗口壳能否成为生产基线，Phase 2 仍补齐可重复 asset pipeline，Phase 3 仍建立正式事件和状态机，Phase 4 再把已收编 solver 接入这些生命周期并实现正式 fling/落下。当前已有代码不代表这些 Phase 已验收。
 
 ## 2. AI-Live-Overflow 的证据边界
 
@@ -220,7 +220,7 @@ interface BehaviorDefinition {
 - 拖拽开始会先取消占用冲突四肢 animation layer 的低优先级行为，再由物理 owner 接管对应 physics layer；脸、非冲突道具和点击表情仍可独立播放。
 - 少量石屑优先使用预创建的 SVG `<symbol>/<use>` 池。只有性能证据显示 DOM 粒子成为瓶颈时，才把纯视觉粒子换成透明 canvas。
 
-物理固定步长建议：`1/120 s`，每帧最多 4 个 step，输入 frame delta 上限 50 ms；弱设备可降到 `1/60 s`。若达到 step 上限，显式丢弃剩余 time debt，只保留一个 step 内的 accumulator，避免 spiral of death。pointer 速度由带时间戳的真实样本计算，不从被丢弃的模拟时间反推。渲染在 previous/current 状态之间插值。详细方案见 [ASSET_SPEC.md](ASSET_SPEC.md) 和 [STATE_MACHINE.md](STATE_MACHINE.md)。
+物理固定步长已验证基线：`1/120 s`，每帧最多 6 个 step，输入 frame delta 上限 50 ms；弱设备降到 `1/60 s` 仍须另行实测。若达到 step 上限，显式丢弃剩余 time debt，只保留一个 step 内的 accumulator，避免 spiral of death。pointer 速度由带时间戳的真实样本计算，不从被丢弃的模拟时间反推。渲染插值仍留到正式 Phase 4。详细方案见 [ASSET_SPEC.md](ASSET_SPEC.md) 和 [STATE_MACHINE.md](STATE_MACHINE.md)。
 
 ## 9. 建议目录结构
 
@@ -233,9 +233,7 @@ flork/
 │  └─ STATE_MACHINE.md
 ├─ references/
 │  └─ AI-Live-Overflow/          # 只作研究证据，不参与构建
-├─ prototype/
-│  └─ physics-feel/              # 体验验证例外路径；不等于正式 src
-├─ assets-source/                # Phase 2 建立；美术原稿，保留 Inkscape 信息
+├─ assets-source/                # 美术原稿，保留 Inkscape 信息
 │  ├─ flork/
 │  ├─ stall/
 │  ├─ stones/
@@ -266,7 +264,12 @@ flork/
 │  │     └─ reactions/
 │  ├─ animation/
 │  ├─ physics/
-│  ├─ render/
+│  │  ├─ body/
+│  │  ├─ limbs/
+│  │  └─ shared/
+│  ├─ render/rig/
+│  ├─ shell/window/
+│  ├─ devtools/physics-tuning/   # 仅开发环境
 │  ├─ effects/
 │  ├─ assets/
 │  ├─ integrations/
@@ -284,7 +287,7 @@ flork/
    └─ smoke/
 ```
 
-当前中文素材目录不在本轮移动或重命名。Phase 2 先复制到 `assets-source` 的规范位置，再生成 runtime 资产；原始文件保留作为可追溯来源。
+原始中文素材目录未移动或重命名。Prototype Consolidation 已把 `老板本体/flork.svg` 字节一致地复制到 `assets-source/flork/flork_master.svg`，并生成当前 runtime rig；Phase 2 仍需补齐可重复转换和全量校验流程。
 
 ## 10. 性能与稳定性预算
 
@@ -299,13 +302,13 @@ flork/
 
 | 风险 | 何时解决 | 通过标准 |
 |---|---|---|
-| 实时四肢物理僵硬、缺少玩偶感 | Prototype P | 用户亲手测试并认可至少一组模型/参数，或明确判定需改模 |
+| 实时四肢物理僵硬、缺少玩偶感 | **已通过** | 用户已确认核心手感合格，Soft 为默认基线 |
 | Tauri 透明 + 置顶 + 动态穿透在特定 Win10/GPU 黑底 | Phase 1 | 目标矩阵稳定运行并记录证据 |
 | 高 DPI/多显示器坐标错误 | Phase 1/4 | 100/125/150% 缩放拖拽和命中正确 |
 | 当前 SVG ID/图层不完全规范 | Phase 2 | runtime manifest 校验通过 |
 | 动画与物理抢写同一 transform | Phase 2/4 | 分层 transform/channel 所有权测试通过 |
 | 状态组合爆炸 | Phase 3 | 状态图、优先级和事件契约测试通过 |
-| 通用物理库过重 | Prototype P / Phase 4 | 原型先验证自写 spring；通过则正式化，失败才比较替代模型 |
+| 通用物理库过重 | **已关闭当前风险** | 自写 damped spring 已通过手感验收并收编；暂不引入通用物理库 |
 | 外部 AI 让本地宠物失效 | Phase 10 | 断网/未配置时全部本地行为仍可运行 |
 
 ## 12. 参考资料

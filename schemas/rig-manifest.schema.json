@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://florkpet.local/schemas/rig-manifest.schema.json",
+  "title": "FlorkPet Rig Manifest",
+  "type": "object",
+  "required": ["schemaVersion", "id", "svg", "source", "viewBox", "rootElementId", "parts", "bodyBounds", "hitRegions", "physics"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "const": "flork" },
+    "svg": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[A-F0-9]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "viewBox": { "$ref": "#/$defs/quad" },
+    "rootElementId": { "$ref": "#/$defs/elementId" },
+    "parts": {
+      "type": "object",
+      "required": ["body", "face", "head", "torso", "limbs"],
+      "properties": {
+        "body": { "$ref": "#/$defs/part" },
+        "face": { "$ref": "#/$defs/part" },
+        "head": { "$ref": "#/$defs/part" },
+        "torso": { "$ref": "#/$defs/part" },
+        "limbs": {
+          "type": "object",
+          "required": ["arm_left", "arm_right", "leg_left", "leg_right"],
+          "properties": {
+            "arm_left": { "$ref": "#/$defs/limb" },
+            "arm_right": { "$ref": "#/$defs/limb" },
+            "leg_left": { "$ref": "#/$defs/limb" },
+            "leg_right": { "$ref": "#/$defs/limb" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "bodyBounds": { "$ref": "#/$defs/bounds" },
+    "hitRegions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "shape", "center", "radius"],
+        "properties": {
+          "id": { "const": "body" },
+          "shape": { "const": "ellipse" },
+          "center": { "$ref": "#/$defs/pair" },
+          "radius": { "$ref": "#/$defs/positivePair" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "physics": {
+      "type": "object",
+      "required": ["confirmedPreset", "parameters", "fixedStep", "limbSleep", "torso", "pointerSampling"],
+      "properties": {
+        "confirmedPreset": { "const": "soft" },
+        "parameters": { "$ref": "#/$defs/parameters" },
+        "fixedStep": {
+          "type": "object",
+          "required": ["seconds", "maxStepsPerFrame", "maxFrameDeltaSeconds"],
+          "properties": {
+            "seconds": { "type": "number", "exclusiveMinimum": 0 },
+            "maxStepsPerFrame": { "type": "integer", "minimum": 1 },
+            "maxFrameDeltaSeconds": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "limbSleep": { "$ref": "#/$defs/sleep" },
+        "torso": {
+          "type": "object",
+          "required": ["pivot", "maxBendDegrees", "maxStretch", "maxCompression", "maxStateSpeed", "sleep"],
+          "properties": {
+            "pivot": { "$ref": "#/$defs/vector" },
+            "maxBendDegrees": { "type": "number", "minimum": 0 },
+            "maxStretch": { "type": "number", "minimum": 0 },
+            "maxCompression": { "type": "number", "minimum": 0 },
+            "maxStateSpeed": { "type": "number", "exclusiveMinimum": 0 },
+            "sleep": { "$ref": "#/$defs/sleep" }
+          },
+          "additionalProperties": false
+        },
+        "pointerSampling": {
+          "type": "object",
+          "required": ["windowMs", "maxSamples", "maxReleaseSpeed"],
+          "properties": {
+            "windowMs": { "type": "number", "exclusiveMinimum": 0 },
+            "maxSamples": { "type": "integer", "minimum": 2 },
+            "maxReleaseSpeed": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "elementId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "part": {
+      "type": "object",
+      "required": ["elementId"],
+      "properties": { "elementId": { "$ref": "#/$defs/elementId" } },
+      "additionalProperties": false
+    },
+    "pair": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "positivePair": {
+      "type": "array",
+      "prefixItems": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "quad": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }],
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "vector": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+      "additionalProperties": false
+    },
+    "bounds": {
+      "type": "object",
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "limb": {
+      "type": "object",
+      "required": ["elementId", "physicsElementId", "anchorId", "anchorLocal", "restTipLocal", "minLengthRatio"],
+      "properties": {
+        "elementId": { "$ref": "#/$defs/elementId" },
+        "physicsElementId": { "$ref": "#/$defs/elementId" },
+        "anchorId": { "enum": ["shoulder_left", "shoulder_right", "hip_left", "hip_right"] },
+        "anchorLocal": { "$ref": "#/$defs/pair" },
+        "restTipLocal": { "$ref": "#/$defs/pair" },
+        "minLengthRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "sleep": {
+      "type": "object",
+      "required": ["speed", "positionError", "delaySeconds"],
+      "properties": {
+        "speed": { "type": "number", "minimum": 0 },
+        "positionError": { "type": "number", "minimum": 0 },
+        "delaySeconds": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "object",
+      "required": ["springHz", "dampingRatio", "gravity", "maxStretch", "maxSpeed", "timeScale", "torsoSpringHz", "torsoDampingRatio", "torsoFlex", "torsoStretch"],
+      "properties": {
+        "springHz": { "type": "number", "exclusiveMinimum": 0 },
+        "dampingRatio": { "type": "number", "minimum": 0 },
+        "gravity": { "type": "number" },
+        "maxStretch": { "type": "number", "minimum": 1 },
+        "maxSpeed": { "type": "number", "exclusiveMinimum": 0 },
+        "timeScale": { "type": "number", "exclusiveMinimum": 0 },
+        "torsoSpringHz": { "type": "number", "exclusiveMinimum": 0 },
+        "torsoDampingRatio": { "type": "number", "minimum": 0 },
+        "torsoFlex": { "type": "number", "minimum": 0 },
+        "torsoStretch": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

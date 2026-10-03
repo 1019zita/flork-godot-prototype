@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="-45 -30 230 205"
+  id="flork__rig"
+  aria-label="Flork runtime rig"
+>
+  <defs>
+    <path
+      id="flork__body_shape"
+      d="m 40.633664,92.227724 c 0,0 -0.225239,-39.005568 6.683169,-55.871288 2.93874,-7.174443 9.88836,-13.834436 17.376239,-16.841584 8.600135,-3.453832 19.172133,-3.646235 27.80198,-0.267327 3.991457,1.562805 6.801574,5.070658 8.287128,8.821783 1.18118,2.982545 0,9.623761 0,9.623761 l -5.881187,-0.267324 2.673266,55.60396 z"
+    />
+    <clipPath id="flork__head_clip" clipPathUnits="userSpaceOnUse">
+      <rect x="34" y="10" width="75" height="39" />
+    </clipPath>
+    <clipPath id="flork__torso_clip" clipPathUnits="userSpaceOnUse">
+      <rect x="34" y="43" width="75" height="58" />
+    </clipPath>
+  </defs>
+
+  <g id="flork__root">
+    <g id="flork__leg_right__slot">
+      <g id="flork__leg_right__animation">
+        <g id="flork__leg_right__physics">
+          <g id="flork__leg_right" data-source-label="06_LEG_R">
+            <path
+              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+              d="m 83.673269,93.831685 4.277228,24.861385 h 7.217823 l -5.613863,1.87129 -1.069306,-2.13861 z"
+            />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="flork__leg_left__slot">
+      <g id="flork__leg_left__animation">
+        <g id="flork__leg_left__physics">
+          <g id="flork__leg_left" data-source-label="05_LEG_L">
+            <path
+              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+              d="M 56.138616,93.297031 50.79208,119.22772 h 5.613863 l -5.079209,1.60397 -0.801981,-2.13862 z"
+            />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="flork__arm_right__slot">
+      <g id="flork__arm_right__animation">
+        <g id="flork__arm_right__physics">
+          <g id="flork__arm_right" data-source-label="04_ARM_R">
+            <path
+              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+              d="m 96.237626,45.712873 14.435644,26.465346 -1.06931,5.613863 0.53466,-5.079209 2.67326,3.475246 -2.94059,-3.742573 5.34653,0.534654 -4.54455,-1.069308 z"
+            />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="flork__arm_left__slot">
+      <g id="flork__arm_left__animation">
+        <g id="flork__arm_left__physics">
+          <g id="flork__arm_left" data-source-label="03_ARM_L">
+            <path
+              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+              d="m 43.841586,44.643565 -15.504951,31.544554 2.138614,6.148518 -2.673268,-6.148518 v 6.415842 -5.346533 l -3.475248,2.138614 3.475248,-2.138614 z"
+            />
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <g id="flork__body" data-source-label="01_BODY">
+      <g id="flork__torso" clip-path="url(#flork__torso_clip)">
+        <use
+          href="#flork__body_shape"
+          style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+        />
+      </g>
+      <g id="flork__head" clip-path="url(#flork__head_clip)">
+        <use
+          href="#flork__body_shape"
+          style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+        />
+      </g>
+    </g>
+    <g id="flork__face" data-source-label="02_FACE">
+      <ellipse
+        style="fill:#000;stroke:#000;stroke-width:1.5875"
+        cx="91.55941"
+        cy="31.410892"
+        rx="1.2029704"
+        ry="0.93564361"
+      />
+      <ellipse
+        style="fill:#000;stroke:#000;stroke-width:1.5875"
+        cx="69.237625"
+        cy="31.678219"
+        rx="1.3366337"
+        ry="0.93564361"
+      />
+      <path
+        style="fill:#000;stroke:#000;stroke-width:1.5875"
+        d="M 94.633666,37.158418 56.940594,36.891091 Z"
+      />
+    </g>
+  </g>
+  <g id="flork__debug_overlay" />
+</svg>
