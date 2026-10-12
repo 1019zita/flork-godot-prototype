@@ -21,3 +21,10 @@ cargo check --manifest-path src-tauri/Cargo.toml
 ```
 
 架构与阶段边界见 `docs/ARCHITECTURE.md` 和 `docs/ROADMAP.md`；Prototype P 的参数与收编处置见 `docs/PROTOTYPE_P_CONSOLIDATION.md`。
+
+## 项目管理
+
+- [ACTIVE_TASKS.md](ACTIVE_TASKS.md)：唯一未完成任务队列
+- [CHECKPOINT.md](CHECKPOINT.md)：跨会话精确续接点
+- [PROJECT_STATUS.md](PROJECT_STATUS.md)：总体阶段、验证事实和风险
+- [DECISIONS.md](DECISIONS.md)：决策索引
