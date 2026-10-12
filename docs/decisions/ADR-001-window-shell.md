@@ -211,7 +211,7 @@ Get-Process florkpet | Select-Object CPU,WorkingSet,PrivateMemorySize64
 
 ### 5.1 Tauri 2 结论
 
-- **build commit**：`a80b45d`（实现）+ `2599d24`（文档）；发布产物复测见 §5.2
+- **build commit**：`ea37751`（最终源码：`a80b45d` 实现 + `ea37751` 修复）；发布产物即由该源码构建；文档记录见 `2599d24`、`66548e8`
 - **测试日期**：2026-10-12
 - **测试环境**：Windows 11 家庭版 Build 26300、1920×1080 @ 100% 缩放、WebView2 154.0.4258.53、Tauri 2.12.1（tao 0.37.1 / wry 0.57.0）
 
@@ -246,7 +246,7 @@ Get-Process florkpet | Select-Object CPU,WorkingSet,PrivateMemorySize64
 ### 5.5 发布产物复测
 
 - **产物**：`src-tauri/target/release/florkpet.exe`（`bundle.active = false`，不产出安装包）
-- **构建**：`pnpm tauri build`，release profile（`lto = true`、`codegen-units = 1`）
+- **构建**：`pnpm tauri build`，release profile（`lto = true`、`codegen-units = 1`），源码版本 `ea37751`
 - **测试日期**：2026-10-12，环境同 §5.1
 
 | ID | 结果 | 证据 |
