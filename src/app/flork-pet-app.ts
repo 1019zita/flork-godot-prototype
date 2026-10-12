@@ -13,6 +13,7 @@ import { FixedStepRunner, type FrameInfo } from "../physics/shared/fixed-step-ru
 import { scale } from "../physics/shared/vector";
 import type { PhysicsParameters, Vec2 } from "../physics/shared/types";
 import { FlorkRig } from "../render/rig/flork-rig";
+import { PassthroughController } from "../shell/window/passthrough-controller";
 import { TauriWindowShell } from "../shell/window/tauri-window-shell";
 import type { WindowShell } from "../shell/window/window-shell";
 
@@ -30,10 +31,19 @@ export class FlorkPetApp {
   private dragging = false;
   private lastPointerMoveAt = 0;
   private lastMetricUpdate = 0;
+  private passthrough!: PassthroughController;
+  private rigReady = false;
+  private uiRects: DOMRect[] | null = null;
 
   constructor(private readonly shell: WindowShell = new TauriWindowShell()) {}
 
   async start(): Promise<void> {
+    this.passthrough = new PassthroughController({
+      shell: this.shell,
+      isInteractive: this.isPointerInteractive,
+    });
+    await this.passthrough.start();
+
     let manifest = await loadRigManifest("/assets/manifests/flork.rig.json");
     try {
       manifest = applyRigCalibration(manifest, await this.shell.loadRigCalibration());
@@ -44,6 +54,7 @@ export class FlorkPetApp {
     this.parameters = { ...manifest.physics.parameters };
     this.rig = new FlorkRig(this.requireElement("rig-host"), manifest);
     await this.rig.load();
+    this.rigReady = true;
     this.limbs = new DampedSpringLimbSolver(
       toLimbRig(manifest),
       this.parameters,
@@ -75,6 +86,7 @@ export class FlorkPetApp {
         getBodyOffset: () => ({ ...this.bodyOffset }),
         onDragStart: (bodyOffset) => {
           this.dragging = true;
+          this.passthrough.setDragging(true);
           this.bodyOffset = bodyOffset;
           this.bodyVelocity = { ...ZERO };
           this.pointerVelocity = { ...ZERO };
@@ -92,6 +104,7 @@ export class FlorkPetApp {
         },
         onDragEnd: (bodyOffset, releaseVelocity) => {
           this.dragging = false;
+          this.passthrough.setDragging(false);
           this.bodyOffset = bodyOffset;
           this.pointerVelocity = releaseVelocity;
           this.bodyVelocity = { ...ZERO };
@@ -102,11 +115,16 @@ export class FlorkPetApp {
           );
         },
         onAnchorMove: (anchorId, worldPoint) => {
+          // 标定拖拽没有独立的 start 回调，在移动时顺带锁定可交互状态。
+          this.passthrough.setDragging(true);
           this.rig.moveAnchor(anchorId, worldPoint, this.bodyOffset);
           this.limbs.setRig(toLimbRig(this.rig.getManifest()));
           this.limbs.setBodyMotion(this.bodyOffset, ZERO, false);
         },
-        onAnchorMoveEnd: () => this.panel?.setStatus("Anchor moved; save when ready"),
+        onAnchorMoveEnd: () => {
+          this.passthrough.setDragging(false);
+          this.panel?.setStatus("Anchor moved; save when ready");
+        },
       },
     );
 
@@ -127,8 +145,38 @@ export class FlorkPetApp {
       (frame) => this.render(frame),
     ).start();
 
+    // 窗口尺寸或 DPI 变化会改变 CSS 布局，缓存的 UI 命中矩形随之失效。
+    window.addEventListener("resize", () => {
+      this.uiRects = null;
+    });
+
     this.panel?.setStatus("Confirmed Soft preset ready");
   }
+
+  /** 窗口内必须保持可交互的 UI 区域：titlebar（含关闭按钮和窗口拖拽）与 dev 调参面板。 */
+  private uiHitRects(): DOMRect[] {
+    if (this.uiRects === null) {
+      this.uiRects = [this.requireElement("titlebar"), this.requireElement("dev-panel")]
+        .map((element) => element.getBoundingClientRect())
+        .filter((rect) => rect.width > 0 && rect.height > 0);
+    }
+    return this.uiRects;
+  }
+
+  /** 光标是否落在可交互区域内（rig body ellipse 或窗口 UI）；`padding` 为外扩像素。 */
+  private isPointerInteractive = (clientX: number, clientY: number, padding: number): boolean => {
+    if (this.rigReady) {
+      const point = this.rig.screenToRig(clientX, clientY);
+      if (this.rig.isBodyHit(point, this.bodyOffset, padding)) return true;
+    }
+    return this.uiHitRects().some(
+      (rect) =>
+        clientX >= rect.left - padding &&
+        clientX <= rect.right + padding &&
+        clientY >= rect.top - padding &&
+        clientY <= rect.bottom + padding,
+    );
+  };
 
   private updateParameters(parameters: PhysicsParameters): void {
     this.parameters = { ...parameters };
@@ -142,6 +190,7 @@ export class FlorkPetApp {
     this.bodyVelocity = { ...ZERO };
     this.pointerVelocity = { ...ZERO };
     this.dragging = false;
+    this.passthrough.setDragging(false);
     this.limbs.setParameters(parameters);
     this.limbs.reset(this.bodyOffset);
     this.bodySpring.setParameters(parameters);

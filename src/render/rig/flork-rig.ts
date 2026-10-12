@@ -100,11 +100,23 @@ export class FlorkRig {
     return { x: local.x, y: local.y };
   }
 
-  isBodyHit(point: Vec2, bodyOffset: Vec2): boolean {
+  /**
+   * body 命中判定。`paddingCss` 为客户端 CSS 像素的命中区外扩量，用于穿透切换的滞回。
+   */
+  isBodyHit(point: Vec2, bodyOffset: Vec2, paddingCss = 0): boolean {
     const region = this.manifest.hitRegions[0];
-    const dx = (point.x - region.center[0] - bodyOffset.x) / region.radius[0];
-    const dy = (point.y - region.center[1] - bodyOffset.y) / region.radius[1];
+    const padding = paddingCss === 0 ? 0 : paddingCss * this.userUnitsPerCssPixel();
+    const dx = (point.x - region.center[0] - bodyOffset.x) / (region.radius[0] + padding);
+    const dy = (point.y - region.center[1] - bodyOffset.y) / (region.radius[1] + padding);
     return dx * dx + dy * dy <= 1;
+  }
+
+  /** 1 个客户端 CSS 像素对应多少 rig 用户单位（由 SVG 的屏幕 CTM 比例得出）。 */
+  private userUnitsPerCssPixel(): number {
+    const matrix = this.svg.getScreenCTM();
+    if (!matrix) return 1;
+    const cssPerUnit = Math.hypot(matrix.a, matrix.b);
+    return cssPerUnit === 0 ? 1 : 1 / cssPerUnit;
   }
 
   clampBodyOffset(offset: Vec2): Vec2 {

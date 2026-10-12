@@ -1,8 +1,25 @@
 use std::fs;
+use std::time::Duration;
 
-use tauri::Manager;
+use serde::Serialize;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::TrayIconBuilder;
+use tauri::{AppHandle, Emitter, Manager};
 
 const CALIBRATION_FILE: &str = "rig-calibration.json";
+const MAIN_WINDOW: &str = "main";
+const TRAY_EXIT_ID: &str = "florkpet-exit";
+
+/// 穿透态下窗口收不到任何鼠标消息，光标位置只能由后端轮询提供（ADR-001 §4.1）。
+const CURSOR_EVENT: &str = "cursor-moved";
+const CURSOR_POLL_INTERVAL: Duration = Duration::from_millis(8);
+
+/// 相对窗口客户区左上角的物理像素位置。
+#[derive(Clone, Copy, PartialEq, Serialize)]
+struct CursorPosition {
+    x: i32,
+    y: i32,
+}
 
 #[tauri::command]
 fn load_rig_calibration(app: tauri::AppHandle) -> Result<Option<serde_json::Value>, String> {
@@ -38,6 +55,76 @@ fn save_rig_calibration(
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// 窗口无边框且 `skipTaskbar`，托盘菜单是唯一可靠的退出入口（ADR-001 E-01/E-02）。
+fn install_tray(app: &AppHandle) -> tauri::Result<()> {
+    let exit_item = MenuItem::with_id(app, TRAY_EXIT_ID, "退出 FlorkPet", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&exit_item])?;
+
+    let mut builder = TrayIconBuilder::new()
+        .tooltip("FlorkPet")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| {
+            if event.id() == TRAY_EXIT_ID {
+                app.exit(0);
+            }
+        });
+
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+
+    builder.build(app)?;
+    Ok(())
+}
+
+/// 轮询全局光标位置并在变化时推送给前端。前端用该数据做命中判定，
+/// 因为窗口处于穿透态时 WebView 收不到 `pointermove`。
+#[cfg(windows)]
+fn start_cursor_feed(app: AppHandle) {
+    std::thread::spawn(move || {
+        let Some(hwnd) = app
+            .get_webview_window(MAIN_WINDOW)
+            .and_then(|window| window.hwnd().ok())
+        else {
+            return;
+        };
+
+        let mut last: Option<CursorPosition> = None;
+        loop {
+            if let Some(position) = client_cursor_position(hwnd) {
+                if last != Some(position) {
+                    last = Some(position);
+                    let _ = app.emit_to(MAIN_WINDOW, CURSOR_EVENT, position);
+                }
+            }
+            std::thread::sleep(CURSOR_POLL_INTERVAL);
+        }
+    });
+}
+
+#[cfg(windows)]
+fn client_cursor_position(hwnd: windows::Win32::Foundation::HWND) -> Option<CursorPosition> {
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::Graphics::Gdi::ScreenToClient;
+    use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
+
+    let mut point = POINT::default();
+    unsafe {
+        GetCursorPos(&mut point).ok()?;
+        if !ScreenToClient(hwnd, &mut point).as_bool() {
+            return None;
+        }
+    }
+    Some(CursorPosition {
+        x: point.x,
+        y: point.y,
+    })
+}
+
+#[cfg(not(windows))]
+fn start_cursor_feed(_app: AppHandle) {}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -45,6 +132,11 @@ pub fn run() {
             load_rig_calibration,
             save_rig_calibration
         ])
+        .setup(|app| {
+            install_tray(app.handle())?;
+            start_cursor_feed(app.handle().clone());
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running FlorkPet");
 }
