@@ -129,22 +129,36 @@ FlorkPet 需要一个 Windows 透明无边框窗口作为桌宠壳。核心需�
 
 ### 4.1 穿透策略
 
-采用 ARCHITECTURE.md §7 的两层策略：
+> **修订记录 2026-10-12（实现前，§3 验收矩阵与阈值未改动）**：初稿方案用 renderer 的 `pointermove` 驱动 `setIgnoreCursorEvents`。该方案在 Windows 上不可能工作。
+
+**为什么原方案不可能工作**：`setIgnoreCursorEvents(true)` 在 tao 0.37.1 中设置 `WS_EX_TRANSPARENT | WS_EX_LAYERED`（`tao/src/platform_impl/windows/window_state.rs:282-283`）。MSDN 对分层窗口命中测试的规定是：带 `WS_EX_TRANSPARENT` 时窗口形状被忽略，**鼠标事件全部传给下层窗口**。也就是说穿透态下窗口收不到任何鼠标消息，`pointermove` 不可能再把穿透切回来 → H-04 永久失败。Tauri #13070 维护者回复的可用方向也是"按需切换 ignore 模式"，而非依赖窗口自身的鼠标事件。
+
+**为什么不用 ADR 初稿的 Win32 升级路线**：`WM_NCHITTEST` 返回 `HTTRANSPARENT` 只把命中测试传给**同一线程**的窗口（MSDN `WM_NCHITTEST` 返回值说明），无法让点击落到 Explorer 或其它进程的窗口，因此不满足 H-02/H-03。`SetWindowRgn` 跨进程可用，但会同时裁剪窗口绘制，且只能表达粗粒度区域，同样不满足"hit region 外单击即穿透"。
+
+**采用的机制（DEC-008）**：
 
 1. 窗口大小贴合角色活动范围（当前固定 760×700，Phase 1 不调整）。
-2. renderer 在 `pointermove` 时计算光标是否在 ellipse hit region 内，调用 Tauri 的 `setIgnoreCursorEvents(outside)` 切换穿透。
-3. 拖拽 `pointerdown` 时锁定为"不穿透"，`pointerup`/`pointercancel` 后恢复根据 hit region 判断。
+2. Rust 后台线程轮询 `GetCursorPos` + `ScreenToClient`（间隔 8 ms），仅在客户端物理坐标变化时通过 `cursor-moved` 事件推送。这是穿透态下唯一可用的光标位置源。
+3. 前端把物理坐标换算为 CSS 像素（除以 `devicePixelRatio`），据此判定命中：命中形状 = rig ellipse（`screenToRig` + `isBodyHit`，含 body offset）+ 窗口 UI 矩形（titlebar 拖拽区、关闭按钮；dev 模式额外包含调参面板）。
+4. 命中 → `setIgnoreCursorEvents(false)`；未命中 → `setIgnoreCursorEvents(true)`。拖拽期间（`pointerdown` → `pointerup`/`pointercancel`）强制不穿透，保证 H-05 不丢捕获。
+5. 启动初始状态为穿透，避免前端未就绪时整窗吞掉桌面点击。
 
-**如果 `setIgnoreCursorEvents` 方案产生黑底或穿透不稳定**，升级路线：加入最小 Win32 `WM_NCHITTEST` 插件（Tauri plugin-nativescript 或自写）。
+**防抖与滞回**（降低 `WS_EX_LAYERED` 切换频率，针对 #15947 的合成竞态）：
+
+- 进入可交互按命中形状外扩 4 px 判定；离开可交互按外扩 10 px 判定。
+- 一次切换后 30 ms 内的再次切换先挂起，状态稳定后再应用。
+- 仅在状态实际变化时才发起 IPC。
+
+**已知风险与回退**：`WS_EX_LAYERED` 切换在 Windows 10 上有黑底/桌面黑屏报告（Tauri #15947，tao 0.34.8 + BlurBehind hack）。本机为 Windows 11 Build 26300，V-01 与 §3.4 稳定性矩阵必须覆盖该风险。若 V-01 失败，排查方向是 tao 0.37.1 已支持的 `noRedirectionBitmap`（跳过 BlurBehind hack）；注意它与 `WS_EX_LAYERED` 的组合语义未经验证，属排查项而非既定修复。
 
 ### 4.2 需要新增的功能
 
 | 功能 | 位置 | 说明 |
 |---|---|---|
-| hit region 穿透切换 | renderer + Tauri | `pointermove` 驱动 `setIgnoreCursorEvents` |
-| `move_window` 命令 | `src-tauri/src/lib.rs` | 允许 renderer 移动窗口（title bar drag）|
-| `WindowShell.moveWindow()` | `src/shell/window/window-shell.ts` | 接口方法 |
+| 全局光标喂给前端 | `src-tauri/src/lib.rs` | `GetCursorPos` + `ScreenToClient` 轮询，`cursor-moved` 事件 |
+| hit region 穿透切换 | renderer + Tauri | 命中判定驱动 `setIgnoreCursorEvents` |
 | 系统托盘 | `src-tauri/src/lib.rs` | 右键菜单 → 退出 |
+| ~~`move_window` 命令~~ | ~~`src-tauri/src/lib.rs`~~ | **移出 Phase 1**：窗口位置更新、屏幕工作区边界和 release 速度传递属于 [ROADMAP Phase 4](../ROADMAP.md)，Phase 1 窗口固定 760×700。titlebar 的 `data-tauri-drag-region` 已通过 `core:window:allow-start-dragging` 提供基本窗口移动，Phase 1 不做新命令 |
 
 ### 4.3 不在 Phase 1 做的事
 
