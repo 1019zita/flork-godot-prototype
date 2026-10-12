@@ -190,11 +190,28 @@ FlorkPet 需要一个 Windows 透明无边框窗口作为桌宠壳。核心需�
 
 **B. DPI 坐标（D-02/D-03）**
 
-1. Windows 设置 → 系统 → 显示 → 缩放，改为 125%，注销或重启应用。
-2. 在角色区域内按住拖动，确认角色跟随指针且无偏移；松手后仍可再次抓取。
-3. 同样步骤在 150% 下重复。
-4. 测试完成后把缩放改回 100%。
-5. 跨显示器（若有第二显示器）把窗口拖到另一显示器后重复第 2 步。
+改缩放的位置：**桌面右键 → 显示设置 → 显示 → "缩放与布局" → 缩放** 下拉框；也可以直接运行：
+
+```powershell
+Start-Process "ms-settings:display"
+```
+
+> 本机当前是 100%。125% / 150% 只能在这个下拉框里改；改完 Windows 会提示部分应用需要重新登录，florkpet 需要重启一次。
+
+每个档位跑一次脚本（脚本自己读当前 DPI 并按比例换算期望坐标，不需要手算）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "$env:TEMP\florkpet-dpi.ps1"
+```
+
+脚本检查三件事并打印逐点结论：
+
+1. 命中区中心（应为可交互）、透明区（应为穿透）、titlebar（应为可交互）；
+2. 按 `120×100 × scale` 物理像素拖动后，新位置可交互、旧位置穿透 —— 证明拖拽坐标随 DPI 正确缩放；
+3. 窗口客户区物理尺寸与 CSS 尺寸的比例等于缩放比例。
+
+输出 `RESULT: PASS at scale N%` 即该档位通过。顺序：改成 125% → **重启 florkpet.exe** → 跑脚本 → 改成 150% → 重启 → 跑脚本 → **改回 100%** → 重启。
+把每档的脚本输出贴回本 ADR；任何一档 FAIL 都要在这里记录失败现象。
 
 **C. 10 分钟混合操作矩阵（§3.4 第二张表）**
 
@@ -203,10 +220,11 @@ FlorkPet 需要一个 Windows 透明无边框窗口作为桌宠壳。核心需�
 
 **D. 资源基线（§3.6）**
 
-2 分钟静止 + 2 分钟持续拖动，每 30 秒记录进程数、CPU%、Private Working Set：
+2 分钟静止 + 2 分钟持续拖动，每 30 秒记录进程数、CPU%、Private Working Set。可直接跑：
 
 ```powershell
-Get-Process florkpet | Select-Object CPU,WorkingSet,PrivateMemorySize64
+powershell -ExecutionPolicy Bypass -File "$env:TEMP\florkpet-resources.ps1" -Mode idle -Samples 4 -IntervalMs 30000
+powershell -ExecutionPolicy Bypass -File "$env:TEMP\florkpet-resources.ps1" -Mode drag -Samples 4 -IntervalMs 30000
 ```
 
 ### 5.1 Tauri 2 结论
@@ -232,9 +250,9 @@ Get-Process florkpet | Select-Object CPU,WorkingSet,PrivateMemorySize64
 | D-02 | 未测试 | 需要手动改 Windows 显示设置为 125%（见 §5.4-B） |
 | D-03 | 未测试 | 需要手动改 Windows 显示设置为 150%（见 §5.4-B） |
 | §3.4 50 次切换 | PASS | 50 次交互/穿透切换 + 5 次最小化/恢复：黑底 0、输入锁死 0、窗口僵死 0、桌面黑屏 0 |
-| §3.4 10 分钟混合 | 待人工 | 见 §5.4-C |
-| E-01 | PASS | 见 §5.5 |
-| E-02 | PASS | 见 §5.5 |
+| §3.4 10 分钟混合 | PASS（用户实测，方式已标注） | 用户 2026-10-12 在本机断续使用累计约 10 分钟，未出现黑底/输入锁死/窗口僵死/桌面黑屏。**差异说明**：执行方式是断续使用，不是 §3.4 字面要求的"连续 10 分钟不中断"；若需要严格符合字面要求，可再补一次连续 10 分钟运行 |
+| E-01 | PASS | 见 §5.5（用户已用物理鼠标完成一次） |
+| E-02 | PASS | 见 §5.5（退出后进程消失） |
 | §3.6 资源基线 | 待执行 | 见 §5.4-D |
 
 **已知限制（开发构建已确认）**
@@ -261,8 +279,8 @@ Get-Process florkpet | Select-Object CPU,WorkingSet,PrivateMemorySize64
 | H-05 | PASS | 543 px / 约 24 ms 快速拖拽到窗口外，松手后正常回落；角色到达 clamp 边界（预测 (695,308)，实测 INTERACTIVE），之后仍可抓取 |
 | D-01 | PASS | 命中区实测边界：水平 client x 落在 (260,290]–[500,530)，垂直 client y 落在 (144,174]–[444,474)，与 manifest 椭圆 (272..494, 152..462) 加 4 px 外扩一致 |
 | §3.4 50 次切换 | PASS | 交互/穿透失败 0 次；5 次最小化/恢复后窗口可见 |
-| E-01 | PASS | 托盘图标位于 Windows 11 溢出面板（UIA 名称 `FlorkPet`，`SystemTray.NormalButton`）；打开其菜单后唯一菜单项为 `退出 FlorkPet`（enabled） |
-| E-02 | PASS | 激活该菜单项后 `Get-Process florkpet` 计数为 0，进程完全退出 |
+| E-01 | PASS | 托盘图标位于 Windows 11 溢出面板（UIA 名称 `FlorkPet`，`SystemTray.NormalButton`）；打开其菜单后唯一菜单项为 `退出 FlorkPet`（enabled）。用户另用物理鼠标右键点击同一图标并选择退出，结果一致 |
+| E-02 | PASS | 激活该菜单项后 `Get-Process florkpet` 计数为 0，进程完全退出；用户物理点击后同样确认进程消失 |
 | §3.6 资源基线 | PASS | 2 分钟 idle：florkpet 1 进程 + 1 个 WebView2 子进程，CPU 0.4–0.5%，florkpet private 8.2 MB / WS 29.6 MB，WebView2 WS 126–130 MB。2 分钟持续拖动：CPU 0.2–1.9%，florkpet private 8.1 MB / WS 29.7 MB，WebView2 WS 130.3–130.5 MB。采样期间无持续增长，无 idle CPU 异常 |
 
 **§3.6 原始采样（发布产物）**
@@ -281,11 +299,11 @@ Get-Process florkpet | Select-Object CPU,WorkingSet,PrivateMemorySize64
 
 **发布构建下的额外观察**：dev 面板不存在时其矩形不再计入命中区（(1250,500) 实测 passthrough），命中区 = body 椭圆 ∪ titlebar。
 
-**Gate 结论（Tauri 2）**：`PASS（可自动执行项全部通过，待人工项）`
+**Gate 结论（Tauri 2）**：`PASS（仅剩 D-02/D-03 两个缩放档位待人工执行）`
 
-- 阻塞性技术选择项全部通过：V-01..V-04、H-01..H-05、D-01、§3.4 轻量矩阵、E-01/E-02、§3.6 资源基线。
-- 未完成项：D-02/D-03（125%/150% 缩放，需手动改系统显示设置）、§3.4 10 分钟混合操作。
-- 按 §3 的规定，未测试项**不视为通过**；在人工项回填前，Phase 1 不得标记为正式通过，但不存在任何 FAIL 证据，因此不启动 §5.2 的 Electron spike。
+- 已通过：V-01..V-04、H-01..H-05、D-01、§3.4 轻量矩阵、§3.4 10 分钟混合（用户实测，方式差异已在 §5.1 标注）、E-01/E-02（含用户物理鼠标复核）、§3.6 资源基线。
+- 未完成项：D-02/D-03（125%/150% 缩放），需要手动改 Windows 显示设置后按 §5.4-B 执行 `florkpet-dpi.ps1`。
+- 按 §3 的规定，未测试项**不视为通过**；在 D-02/D-03 回填前，Phase 1 不得标记为正式通过，但不存在任何 FAIL 证据，因此不启动 §5.2 的 Electron spike。
 
 ### 5.2 Electron Spike 结论（仅在 Tauri FAIL 时执行）
 
