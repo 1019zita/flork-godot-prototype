@@ -1,6 +1,6 @@
 # FlorkPet Project Status
 
-> 更新日期：2026-10-12  
+> 更新日期：2026-10-12
 > 分支：`prototype/physics-feel`
 
 ## 总体状态
@@ -46,4 +46,3 @@
 - [PROTOTYPE_P_CONSOLIDATION.md](docs/PROTOTYPE_P_CONSOLIDATION.md)
 - [ADR-001-window-shell.md](docs/decisions/ADR-001-window-shell.md)
 - [STATE_MACHINE.md](docs/STATE_MACHINE.md)
-

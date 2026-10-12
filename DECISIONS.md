@@ -11,4 +11,3 @@
 | `DEC-005` | assets-source 与 runtime assets 分离，源 SVG 不回写 | 已确认并执行 | [ASSET_SPEC.md](docs/ASSET_SPEC.md) |
 | `DEC-006` | 正式行为使用模块化 state machine / actor；当前尚未实现 | 设计确认，待 Phase 3 | [STATE_MACHINE.md](docs/STATE_MACHINE.md) |
 | `DEC-007` | 当前窗口穿透实验是否纳入 Phase 1 | 待确认 | [ACTIVE_TASKS.md](ACTIVE_TASKS.md)、[ADR-001](docs/decisions/ADR-001-window-shell.md) |
-

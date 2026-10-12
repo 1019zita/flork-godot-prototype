@@ -1,7 +1,7 @@
 # FlorkPet Active Tasks
 
-> 唯一未完成任务队列  
-> 更新日期：2026-10-12  
+> 唯一未完成任务队列
+> 更新日期：2026-10-12
 > 当前项目阶段：Prototype Consolidation 已完成；正式 Phase 1 尚未开始。
 
 ## 当前队列
@@ -36,4 +36,3 @@
 - Prototype P Physics Feel Vertical Slice。
 - Prototype Consolidation，提交：`2686aac2223ea3b7c5eb2d7db15d281070280158`。
 - 参考项目研究、架构、资源规范、状态机和路线图基线。
-
