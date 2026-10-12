@@ -34,6 +34,7 @@ export class FlorkPetApp {
   private passthrough!: PassthroughController;
   private rigReady = false;
   private uiRects: DOMRect[] | null = null;
+  private uiRectsMeasuredAt = Number.NEGATIVE_INFINITY;
 
   constructor(private readonly shell: WindowShell = new TauriWindowShell()) {}
 
@@ -153,9 +154,14 @@ export class FlorkPetApp {
     this.panel?.setStatus("Confirmed Soft preset ready");
   }
 
-  /** 窗口内必须保持可交互的 UI 区域：titlebar（含关闭按钮和窗口拖拽）与 dev 调参面板。 */
+  /**
+   * 窗口内必须保持可交互的 UI 区域：titlebar（含关闭按钮和窗口拖拽）与 dev 调参面板。
+   * dev 面板在启动后才显示，所以按秒重测，避免首次采样早于面板布局时缓存空矩形。
+   */
   private uiHitRects(): DOMRect[] {
-    if (this.uiRects === null) {
+    const now = performance.now();
+    if (this.uiRects === null || now - this.uiRectsMeasuredAt >= 1000) {
+      this.uiRectsMeasuredAt = now;
       this.uiRects = [this.requireElement("titlebar"), this.requireElement("dev-panel")]
         .map((element) => element.getBoundingClientRect())
         .filter((rect) => rect.width > 0 && rect.height > 0);

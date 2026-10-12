@@ -1,5 +1,5 @@
 use std::fs;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem};
@@ -13,6 +13,8 @@ const TRAY_EXIT_ID: &str = "florkpet-exit";
 /// 穿透态下窗口收不到任何鼠标消息，光标位置只能由后端轮询提供（ADR-001 §4.1）。
 const CURSOR_EVENT: &str = "cursor-moved";
 const CURSOR_POLL_INTERVAL: Duration = Duration::from_millis(8);
+/// 即使位置未变也按该间隔重发，避免前端晚于首次采样注册监听后一直拿不到位置。
+const CURSOR_HEARTBEAT: Duration = Duration::from_millis(500);
 
 /// 相对窗口客户区左上角的物理像素位置。
 #[derive(Clone, Copy, PartialEq, Serialize)]
@@ -91,10 +93,13 @@ fn start_cursor_feed(app: AppHandle) {
         };
 
         let mut last: Option<CursorPosition> = None;
+        let mut last_emit = Instant::now();
         loop {
             if let Some(position) = client_cursor_position(hwnd) {
-                if last != Some(position) {
+                let now = Instant::now();
+                if last != Some(position) || now.duration_since(last_emit) >= CURSOR_HEARTBEAT {
                     last = Some(position);
+                    last_emit = now;
                     let _ = app.emit_to(MAIN_WINDOW, CURSOR_EVENT, position);
                 }
             }
