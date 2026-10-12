@@ -8,6 +8,10 @@ export class TauriWindowShell implements WindowShell {
     await getCurrentWindow().close();
   }
 
+  async setPassthrough(ignore: boolean): Promise<void> {
+    await getCurrentWindow().setIgnoreCursorEvents(ignore);
+  }
+
   async loadRigCalibration(): Promise<RigCalibration | null> {
     return invoke<RigCalibration | null>("load_rig_calibration");
   }

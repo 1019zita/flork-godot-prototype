@@ -30,6 +30,9 @@ export class FlorkPetApp {
   private dragging = false;
   private lastPointerMoveAt = 0;
   private lastMetricUpdate = 0;
+  /** 当前穿透状态（true = 鼠标穿透，false = 可交互）*/
+  private isPassthrough = false;
+
 
   constructor(private readonly shell: WindowShell = new TauriWindowShell()) {}
 
@@ -75,7 +78,9 @@ export class FlorkPetApp {
         getBodyOffset: () => ({ ...this.bodyOffset }),
         onDragStart: (bodyOffset) => {
           this.dragging = true;
+          this.applyPassthrough(false); // 拖拽期间确保可交互
           this.bodyOffset = bodyOffset;
+
           this.bodyVelocity = { ...ZERO };
           this.pointerVelocity = { ...ZERO };
           this.limbs.setBodyMotion(this.bodyOffset, this.bodyVelocity, true);
@@ -97,10 +102,14 @@ export class FlorkPetApp {
           this.bodyVelocity = { ...ZERO };
           this.limbs.releaseBody(this.bodyOffset);
           this.bodySpring.release();
+          // 松手后根据当前位置决定是否恢复穿透
+          // （此时指针还在 body 上，通常不穿透）
+          this.applyPassthrough(false);
           this.panel?.setStatus(
             `Released at ${Math.hypot(releaseVelocity.x, releaseVelocity.y).toFixed(0)} u/s`,
           );
         },
+
         onAnchorMove: (anchorId, worldPoint) => {
           this.rig.moveAnchor(anchorId, worldPoint, this.bodyOffset);
           this.limbs.setRig(toLimbRig(this.rig.getManifest()));
@@ -127,7 +136,25 @@ export class FlorkPetApp {
       (frame) => this.render(frame),
     ).start();
 
+    // ── hit region 穿透切换 ──────────────────────────────────────────
+    // 全局监听，对整个 window 生效（包括透明区）。
+    // 拖拽期间锁定 ignore=false；非拖拽时根据 hit region 判断。
+    window.addEventListener("pointermove", (event) => {
+      if (this.dragging) return; // 拖拽期间不切换
+      const rigPoint = this.rig.screenToRig(event.clientX, event.clientY);
+      const inside = this.rig.isBodyHit(rigPoint, this.bodyOffset);
+      this.applyPassthrough(!inside);
+    });
+
     this.panel?.setStatus("Confirmed Soft preset ready");
+
+  }
+
+  /** 只在状态实际变化时才发起 Tauri IPC 调用，减少不必要开销。 */
+  private applyPassthrough(ignore: boolean): void {
+    if (ignore === this.isPassthrough) return;
+    this.isPassthrough = ignore;
+    void this.shell.setPassthrough(ignore);
   }
 
   private updateParameters(parameters: PhysicsParameters): void {
@@ -135,6 +162,7 @@ export class FlorkPetApp {
     this.limbs.setParameters(parameters);
     this.bodySpring.setParameters(parameters);
   }
+
 
   private resetPhysics(parameters: PhysicsParameters): void {
     this.parameters = { ...parameters };
