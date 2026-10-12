@@ -26,19 +26,30 @@
 | 50 次交互/穿透切换 | 0 次失败；5 次最小化/恢复后窗口均可见 | 脚本循环 + `WM_SYSCOMMAND` |
 | 透明区视觉 | 透明区采样点与关闭应用后的桌面截图逐像素一致，无黑底 | 截图差分 |
 
+## 发布产物复测（`target/release/florkpet.exe`）
+
+完整结果见 [ADR-001 §5.5](docs/decisions/ADR-001-window-shell.md)。要点：
+
+- V-01..V-04、H-01..H-05、D-01、§3.4 轻量矩阵、E-01/E-02、§3.6 资源基线全部 PASS。
+- 透明区（左/右/下三条边带共 224,449 px）与桌面基线最大差 6、>30 的像素 0；50 次切换后复测相同。
+- 命中区实测 = body 椭圆 + 4 px 外扩 ∪ titlebar；dev 面板在发布构建中不存在，其矩形不再计入。
+- 资源：idle CPU 0.4–0.5%、拖动 0.2–1.9%；florkpet private 8.1–8.2 MB、WS 29.6–29.7 MB；WebView2 子进程 WS 126–130.5 MB，采样期间无增长。
+- 托盘退出：UIA 名称 `FlorkPet`（位于 Win11 溢出面板），菜单项 `退出 FlorkPet`，激活后进程计数 0。
+- 观察：4 次启动中有 1 次窗口落在 (1141,419)（预期 (580,166)），连续 3 次重启未复现；窗口位置/工作区边界属 Phase 4。
+
 ## 未完成 / 不能声称通过
 
-- E-01/E-02 托盘退出的**实际点击**未执行：托盘图标在 Windows 11 默认收进溢出区，脚本无法定位（溢出面板不产生可枚举窗口）。需要人工点击。
-- D-02/D-03（125%/150% 缩放）与多显示器坐标未测试，需手动改 Windows 显示设置。
-- 发布构建（`pnpm tauri build` 产物）的完整矩阵：进行中。
-- 10 分钟混合操作与 2 分钟 idle / 2 分钟拖动资源采样：未执行。
+- D-02/D-03（125%/150% 缩放）：需手动改 Windows 显示设置后执行，见 ADR-001 §5.4-B。
+- §3.4 10 分钟混合操作矩阵：需人工连续使用 10 分钟，见 §5.4-C。
+- 人工物理鼠标复核托盘退出（键盘 + UIA 路径已验证）。
+- 多显示器坐标（本机只有单显示器 1920×1080）。
 
 ## 精确续接点
 
-1. 用 release 产物跑完 V-01..V-04、H-01..H-05、§3.4 稳定性矩阵与资源基线。
-2. 人工执行 E-01/E-02（托盘右键 → 退出，确认进程消失）并回填 ADR-001 §5。
-3. 人工执行 D-02/D-03（改缩放后重复拖拽坐标检查）。
-4. 回填 ADR-001 §5 并给出 gate 结论（PASS/FAIL）。
+1. 人工执行 D-02/D-03（改 Windows 缩放为 125%/150%，重复拖拽坐标与命中区检查，测完改回 100%）。
+2. 人工执行 §3.4 的 10 分钟混合操作矩阵，记录四类失败次数。
+3. 物理鼠标复核一次托盘右键退出（键盘 + UIA 路径已验证通过）。
+4. 把上述结果回填 ADR-001 §5.1/§5.5，然后才能把 Phase 1 标记为正式通过并提交。
 
 ## 不要重复
 
@@ -46,10 +57,11 @@
 - 不再回退 `TASK-WORKTREE-001`（已完成）；`spike/window-passthrough` 仅作存档，不合并。
 - 不把 `WM_NCHITTEST`/`HTTRANSPARENT` 当作可用升级路线。
 - 不重新推导光标坐标换算（已实测一致）。
+- 不重跑已完成的可自动执行验收项（结果见 ADR-001 §5.1/§5.5）。
 - 不开始 idle、walking、stall、cut、particles、AI 或 installer。
 
 ## 运行状态
 
-- `pnpm tauri dev` 服务已停止；`florkpet` 进程已结束。
-- 发布产物路径：`src-tauri/target/release/florkpet.exe`（`bundle.active=false`，不产出安装包）。
-- 验证脚本位于 `%TEMP%`：`florkpet-verify.ps1`（探测/截图/拖拽）、`florkpet-stability.ps1`（循环矩阵）、`florkpet-uia.ps1`（任务栏/托盘枚举）。它们不属于仓库内容。
+- 发布产物路径：`src-tauri/target/release/florkpet.exe`（`bundle.active=false`，不产出安装包）；验收结束后当前实例仍在运行，供人工项使用。
+- `pnpm tauri dev` 服务已停止。
+- 验证脚本位于 `%TEMP%`：`florkpet-verify.ps1`（探测/截图/拖拽）、`florkpet-stability.ps1`（循环矩阵）、`florkpet-uia.ps1`（任务栏/托盘枚举）、`florkpet-tray.ps1`（托盘键盘路径）、`florkpet-resources.ps1`（资源采样）、`florkpet-monitors.ps1`（显示器布局）。它们不属于仓库内容。

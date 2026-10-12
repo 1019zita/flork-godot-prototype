@@ -10,10 +10,10 @@
 |---|---:|---|---|---|---|
 | `TASK-MGMT-001` | P0 | `[x] DONE` | 建立根目录项目管理文档和恢复约定 | 无 | 已完成；本文件为唯一任务队列 |
 | `TASK-WORKTREE-001` | P0 | `[x] DONE` | 处理工作区已有的窗口穿透实验改动 | 无 | 已按用户决定回退；实验保存在 `spike/window-passthrough`（提交 `86da320`） |
-| `TASK-P1-WINDOW-001` | P1 | `[~] IN_PROGRESS` | Phase 1 Windows 透明窗口、命中区域、鼠标穿透、退出和 DPI gate | 子任务见下 | 按 [ADR-001](docs/decisions/ADR-001-window-shell.md) 执行验收矩阵 |
-| `TASK-P1-CURSOR-001` | P1 | `[~] IN_PROGRESS` | 后端全局光标喂给前端，替代 `pointermove` 驱动的穿透切换 | 无 | 实现 Rust 轮询 + 前端 hit-region 决策，并验证穿透后可恢复交互 |
-| `TASK-P1-TRAY-001` | P1 | `[ ] TODO` | 系统托盘退出（E-01/E-02） | 无 | 实现托盘并实机验证进程完全退出 |
-| `TASK-P1-GATE-001` | P1 | `[ ] TODO` | 实机执行 ADR-001 验收矩阵并回填 §5 | 依赖 `TASK-P1-CURSOR-001`、`TASK-P1-TRAY-001` | 用户在本机执行手动项，模型回填记录 |
+| `TASK-P1-WINDOW-001` | P1 | `[~] IN_PROGRESS` | Phase 1 Windows 透明窗口、命中区域、鼠标穿透、退出和 DPI gate | 只剩人工项 | 按 [ADR-001](docs/decisions/ADR-001-window-shell.md) §5.4 执行人工项后回填 |
+| `TASK-P1-CURSOR-001` | P1 | `[x] DONE` | 后端全局光标喂给前端，替代 `pointermove` 驱动的穿透切换 | 无 | 已实现并实机验证（ADR-001 §5.1/§5.5） |
+| `TASK-P1-TRAY-001` | P1 | `[x] DONE` | 系统托盘退出（E-01/E-02） | 无 | 已实现；键盘 + UIA 路径验证进程归零，物理鼠标复核待人工 |
+| `TASK-P1-GATE-001` | P1 | `[~] IN_PROGRESS` | 实机执行 ADR-001 验收矩阵并回填 §5 | 可自动执行项已完成；剩 D-02/D-03 与 10 分钟混合矩阵 | 用户在本机执行人工项，模型回填记录 |
 | `TASK-P2-RIG-001` | P2 | `[ ] TODO` | 建立可重复的 SVG/manifest 资源转换与校验 pipeline | 依赖 Phase 1 gate；当前 runtime rig 只是收编结果 | 设计转换命令、schema 校验和资源 provenance 检查 |
 | `TASK-P3-STATE-001` | P2 | `[ ] TODO` | 建立正式 gesture / event / state machine / actor 边界 | 依赖 Phase 1 与 Phase 2 | 以 [STATE_MACHINE.md](docs/STATE_MACHINE.md) 为设计基线 |
 | `TASK-P4-PHYSICS-001` | P2 | `[ ] TODO` | 将已收编 physics 接入正式状态机、fling、落下和窗口边界 | 依赖 Phase 1–3；Prototype physics 不需要重做 | 复用 `src/physics`，补齐正式生命周期和回归 gate |
