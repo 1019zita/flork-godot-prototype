@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v2_return",
+  "display_name": "切石归位 v2",
+  "description": "新版切石机与工作台共有收尾归位，衔接 idle。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 13,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "chained",
+    "hotkey": "",
+    "ui_visible": false,
+    "order": 50
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 130
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 135
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 135
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 135
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 135
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 135
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 145
+    }
+  ]
+}

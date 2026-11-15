@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v2_showcase_dud_plain",
+  "display_name": "切石展示·白灰普通废石料",
+  "description": "对半切开后内部为干涩暗灰石头（切垮/普通石料），Flork 配合黑云汗珠无语展示",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "stone_cutting_v2_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "chained",
+    "hotkey": "",
+    "ui_visible": false,
+    "order": 34
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 110
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 125
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 440
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 480
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 135
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 125
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 115
+    }
+  ],
+  "result_meta": {
+    "result_id": "dud_plain",
+    "display_name": "白灰普通废石料",
+    "result_tier": "common",
+    "material_type": "plain_gray_rock",
+    "cut_type": "dry_split_dud",
+    "suggested_weight": 22,
+    "followup_animation": "stone_cutting_v2_return",
+    "optional_bubble": "bubble_no_luck"
+  }
+}

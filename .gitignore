@@ -1,0 +1,31 @@
+# ====================================================================
+# Flork Godot Prototype - Git Ignore Rules
+# ====================================================================
+
+# Godot 4+ engine runtime and import cache
+.godot/
+
+# Python compiled bytecode and caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Rebuildable baked sprite frames (rebuildable via `godot --headless -- --bake-frames`)
+resources/animations/stone_cutting_frames.tres
+
+# Unreferenced legacy gem assets and their .import metadata
+assets/gems/gem_*.png
+assets/gems/gem_*.png.import
+
+# Local baseline snapshot checklists (archived locally)
+baselines/
+
+# Operating system artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary export artifacts
+export/
+build/
+*.tmp

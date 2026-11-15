@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v2_showcase_split_pair",
+  "display_name": "切石展示·对半满绿双切块",
+  "description": "一刀对半完全剖开并由双手平分托举展示左右双块满绿对称切面",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "stone_cutting_v2_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "chained",
+    "hotkey": "",
+    "ui_visible": false,
+    "order": 32
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 110
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 125
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 440
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 480
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 135
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 125
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 115
+    }
+  ],
+  "result_meta": {
+    "result_id": "split_pair",
+    "display_name": "对半满绿双切块",
+    "result_tier": "great",
+    "material_type": "vivid_green_core",
+    "cut_type": "dual_split_pair",
+    "suggested_weight": 22,
+    "followup_animation": "stone_cutting_v2_return",
+    "optional_bubble": "bubble_opened_green"
+  }
+}

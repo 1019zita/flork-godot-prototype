@@ -1,0 +1,452 @@
+{
+  "name": "stone_cutting",
+  "format": "RGBA",
+  "frame_width": 240,
+  "frame_height": 140,
+  "columns": 8,
+  "rows": 5,
+  "total_frames": 40,
+  "fps": 8,
+  "frames": [
+    {
+      "index": 1,
+      "name": "frame_01",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 500
+    },
+    {
+      "index": 2,
+      "name": "frame_02",
+      "rect": {
+        "x": 240,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 3,
+      "name": "frame_03",
+      "rect": {
+        "x": 480,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 4,
+      "name": "frame_04",
+      "rect": {
+        "x": 720,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 5,
+      "name": "frame_05",
+      "rect": {
+        "x": 960,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 6,
+      "name": "frame_06",
+      "rect": {
+        "x": 1200,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 7,
+      "name": "frame_07",
+      "rect": {
+        "x": 1440,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 8,
+      "name": "frame_08",
+      "rect": {
+        "x": 1680,
+        "y": 0,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 9,
+      "name": "frame_09",
+      "rect": {
+        "x": 0,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 10,
+      "name": "frame_10",
+      "rect": {
+        "x": 240,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 11,
+      "name": "frame_11",
+      "rect": {
+        "x": 480,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 12,
+      "name": "frame_12",
+      "rect": {
+        "x": 720,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 13,
+      "name": "frame_13",
+      "rect": {
+        "x": 960,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 300
+    },
+    {
+      "index": 14,
+      "name": "frame_14",
+      "rect": {
+        "x": 1200,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 15,
+      "name": "frame_15",
+      "rect": {
+        "x": 1440,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 16,
+      "name": "frame_16",
+      "rect": {
+        "x": 1680,
+        "y": 140,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 17,
+      "name": "frame_17",
+      "rect": {
+        "x": 0,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 18,
+      "name": "frame_18",
+      "rect": {
+        "x": 240,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 19,
+      "name": "frame_19",
+      "rect": {
+        "x": 480,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 20,
+      "name": "frame_20",
+      "rect": {
+        "x": 720,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 21,
+      "name": "frame_21",
+      "rect": {
+        "x": 960,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 400
+    },
+    {
+      "index": 22,
+      "name": "frame_22",
+      "rect": {
+        "x": 1200,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 23,
+      "name": "frame_23",
+      "rect": {
+        "x": 1440,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 24,
+      "name": "frame_24",
+      "rect": {
+        "x": 1680,
+        "y": 280,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 25,
+      "name": "frame_25",
+      "rect": {
+        "x": 0,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 26,
+      "name": "frame_26",
+      "rect": {
+        "x": 240,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 400
+    },
+    {
+      "index": 27,
+      "name": "frame_27",
+      "rect": {
+        "x": 480,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 28,
+      "name": "frame_28",
+      "rect": {
+        "x": 720,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 29,
+      "name": "frame_29",
+      "rect": {
+        "x": 960,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 30,
+      "name": "frame_30",
+      "rect": {
+        "x": 1200,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 31,
+      "name": "frame_31",
+      "rect": {
+        "x": 1440,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 32,
+      "name": "frame_32",
+      "rect": {
+        "x": 1680,
+        "y": 420,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 33,
+      "name": "frame_33",
+      "rect": {
+        "x": 0,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 34,
+      "name": "frame_34",
+      "rect": {
+        "x": 240,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 35,
+      "name": "frame_35",
+      "rect": {
+        "x": 480,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 36,
+      "name": "frame_36",
+      "rect": {
+        "x": 720,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 37,
+      "name": "frame_37",
+      "rect": {
+        "x": 960,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 38,
+      "name": "frame_38",
+      "rect": {
+        "x": 1200,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 800
+    },
+    {
+      "index": 39,
+      "name": "frame_39",
+      "rect": {
+        "x": 1440,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 125
+    },
+    {
+      "index": 40,
+      "name": "frame_40",
+      "rect": {
+        "x": 1680,
+        "y": 560,
+        "w": 240,
+        "h": 140
+      },
+      "duration_ms": 600
+    }
+  ]
+}

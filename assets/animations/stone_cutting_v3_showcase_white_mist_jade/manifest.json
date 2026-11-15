@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v3_showcase_white_mist_jade",
+  "display_name": "切石展示·白雾半透温润玉",
+  "description": "V3 独立展示分支：白雾半透温润玉，品级 good，材质 white_mist_jade，切口 soft_cushion_cut。12 帧专属表情与演出，结尾收敛接共享归位。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "stone_cutting_v3_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "none",
+    "ui_visible": false
+  },
+  "result_meta": {
+    "result_id": "white_mist_jade",
+    "display_name": "白雾半透温润玉",
+    "result_tier": "good",
+    "material_type": "white_mist_jade",
+    "cut_type": "soft_cushion_cut",
+    "suggested_weight": 12.0,
+    "followup_animation": "stone_cutting_v3_return",
+    "optional_bubble": "bubble_checking.png"
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 180
+    }
+  ]
+}

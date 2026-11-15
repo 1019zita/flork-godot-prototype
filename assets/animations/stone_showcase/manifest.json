@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_showcase",
+  "display_name": "展示",
+  "description": "Flork 骄傲捧起切开的高冰翡翠原石进行出货定格展示（F36-F40）。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 10,
+  "interruptible": false,
+  "on_complete": "stone_cutting_return",
+  "canvas_size": [
+    240,
+    140
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "chain",
+    "hotkey": "",
+    "ui_visible": false,
+    "order": 20
+  },
+  "source_timeline": "timeline.json#35-39",
+  "frames": [
+    {
+      "file": "../stone_cutting/frames/frame_36.png",
+      "duration_ms": 125,
+      "phase": "P6_REVEAL_HOLD",
+      "events": [
+        {
+          "type": "present_gem"
+        }
+      ]
+    },
+    {
+      "file": "../stone_cutting/frames/frame_37.png",
+      "duration_ms": 125,
+      "phase": "P6_REVEAL_HOLD",
+      "events": [
+        {
+          "type": "gem_glow_start"
+        },
+        {
+          "type": "glint_appear"
+        }
+      ]
+    },
+    {
+      "file": "../stone_cutting/frames/frame_38.png",
+      "duration_ms": 800,
+      "phase": "P6_REVEAL_HOLD",
+      "events": [
+        {
+          "type": "reveal_triumph"
+        },
+        {
+          "type": "peak_star_sparkle"
+        },
+        {
+          "type": "smug_smile"
+        }
+      ]
+    },
+    {
+      "file": "../stone_cutting/frames/frame_39.png",
+      "duration_ms": 125,
+      "phase": "P6_REVEAL_HOLD",
+      "events": [
+        {
+          "type": "sparkle_decay"
+        }
+      ]
+    },
+    {
+      "file": "../stone_cutting/frames/frame_40.png",
+      "duration_ms": 600,
+      "phase": "P6_REVEAL_HOLD",
+      "events": [
+        {
+          "type": "final_hold_stable"
+        }
+      ]
+    }
+  ]
+}

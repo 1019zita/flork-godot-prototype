@@ -1,0 +1,91 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/pet_window.gd" id="1_win"]
+[ext_resource type="PackedScene" path="res://scenes/pet_scene.tscn" id="2_pet"]
+[ext_resource type="Script" path="res://scripts/interaction_controller.gd" id="3_inter"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.094, 0.11, 0.145, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.39, 0.48, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_win")
+
+[node name="PetScene" parent="." instance=ExtResource("2_pet")]
+
+[node name="InteractionController" type="Node" parent="."]
+script = ExtResource("3_inter")
+
+[node name="HudLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 280.0
+mouse_filter = 2
+
+[node name="HudPanel" type="PanelContainer" parent="HudLayer"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 240.0
+offset_right = 462.0
+offset_bottom = 272.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="Margin" type="MarginContainer" parent="HudLayer/HudPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 3
+
+[node name="HBox" type="HBoxContainer" parent="HudLayer/HudPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="AnimButtons" type="HBoxContainer" parent="HudLayer/HudPanel/Margin/HBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnReload" type="Button" parent="HudLayer/HudPanel/Margin/HBox"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "重载动画注册表"
+theme_override_font_sizes/font_size = 11
+text = "↻"
+
+[node name="LblStatus" type="Label" parent="HudLayer/HudPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "IDLE | F01/10"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="BtnPass" type="Button" parent="HudLayer/HudPanel/Margin/HBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "穿透:开"
+
+[node name="BtnHide" type="Button" parent="HudLayer/HudPanel/Margin/HBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "隐藏"
+
+[node name="BtnCollapse" type="Button" parent="HudLayer/HudPanel/Margin/HBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "收起"
+
+[node name="ContextMenu" type="PopupMenu" parent="."]

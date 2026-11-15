@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v3_return",
+  "display_name": "切石归位 V3",
+  "description": "V3 共享归位动画：12 帧平缓整理收起切石机，恢复自然站立，完全平滑接回 idle。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 13,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "none",
+    "ui_visible": false
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 180
+    }
+  ]
+}

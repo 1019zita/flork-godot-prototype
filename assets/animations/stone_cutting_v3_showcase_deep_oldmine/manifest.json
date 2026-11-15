@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v3_showcase_deep_oldmine",
+  "display_name": "切石展示·深色老坑浓绿料",
+  "description": "V3 独立展示分支：深色老坑浓绿料，品级 rare，材质 deep_oldmine_jade，切口 solid_ingot_block。12 帧专属表情与演出，结尾收敛接共享归位。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "stone_cutting_v3_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "none",
+    "ui_visible": false
+  },
+  "result_meta": {
+    "result_id": "deep_oldmine",
+    "display_name": "深色老坑浓绿料",
+    "result_tier": "rare",
+    "material_type": "deep_oldmine_jade",
+    "cut_type": "solid_ingot_block",
+    "suggested_weight": 8.0,
+    "followup_animation": "stone_cutting_v3_return",
+    "optional_bubble": "bubble_opened_green.png"
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 180
+    }
+  ]
+}

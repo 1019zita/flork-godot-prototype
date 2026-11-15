@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "id": "idle",
+  "display_name": "待机",
+  "description": "Flork 老板在赌石摊后的呼吸、眨眼与斜视原石待机循环动画。",
+  "playback_mode": "loop",
+  "base_fps": 8,
+  "priority": 0,
+  "interruptible": true,
+  "on_complete": "",
+  "canvas_size": [
+    240,
+    140
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "default",
+    "hotkey": "",
+    "ui_visible": true,
+    "order": 0
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 350,
+      "events": []
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 300,
+      "events": [
+        {
+          "type": "idle_breath_in",
+          "note": "轻吸气头胸微抬1px"
+        }
+      ]
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 140,
+      "events": [
+        {
+          "type": "idle_blink_half",
+          "note": "放松半闭眼睑"
+        }
+      ]
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 110,
+      "events": [
+        {
+          "type": "idle_blink_closed",
+          "note": "完整闭眼眨眼"
+        }
+      ]
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 450,
+      "events": [
+        {
+          "type": "idle_glance_jade",
+          "note": "睁眼看向右侧桌面的原石与翡翠"
+        }
+      ]
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 420,
+      "events": [
+        {
+          "type": "idle_soft_smile",
+          "note": "满足的轻微嘴角微扬"
+        }
+      ]
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 320,
+      "events": [
+        {
+          "type": "idle_settle_exhale",
+          "note": "视线收回并呼气沉肩放松"
+        }
+      ]
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 120,
+      "events": [
+        {
+          "type": "idle_micro_blink",
+          "note": "放松姿态快速微眨眼"
+        }
+      ]
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 350,
+      "events": [
+        {
+          "type": "idle_desk_tap",
+          "note": "起身回正并左手轻点桌沿"
+        }
+      ]
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 540,
+      "events": [
+        {
+          "type": "idle_cycle_end",
+          "note": "平稳落回待机节奏衔接下一循环"
+        }
+      ]
+    }
+  ]
+}

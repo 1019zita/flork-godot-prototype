@@ -1,0 +1,41 @@
+; Engine configuration file.
+; Flork-Godot-Prototype (Godot 4.7-stable, Windows Desktop Pet Phase G0)
+
+config_version=5
+
+[application]
+
+config/name="Flork-Godot-Prototype"
+config/description="Flork 像素桌宠 Godot 4.x 原型（Stone Cutting 40帧逐帧动画与透明穿透窗口）"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/low_processor_mode=true
+run/max_fps=60
+config/icon="res://assets/characters/char_flork_idle_neutral.png"
+
+[display]
+
+window/size/viewport_width=480
+window/size/viewport_height=280
+window/size/resizable=false
+window/size/borderless=true
+window/size/always_on_top=true
+window/size/transparent=true
+window/size/no_focus=true
+window/subwindows/embed_subwindows=false
+window/per_pixel_transparency/allowed=true
+window/stretch/mode="disabled"
+
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"mipmaps/generate": false
+}
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+viewport/transparent_background=true

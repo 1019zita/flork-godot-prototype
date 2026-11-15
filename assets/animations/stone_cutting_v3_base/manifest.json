@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v3_base",
+  "display_name": "切石 V3 主动作",
+  "description": "56 帧加长重绘版切石主线：抱出切石机、放置抗震、准备原石、专注切石、碎屑飞溅沉降与取石准备。结尾由 Godot 抽样分支接入。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 11,
+  "interruptible": false,
+  "on_complete": "stone_cutting_v3_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "b",
+    "ui_visible": true,
+    "order": 16
+  },
+  "result_meta": {
+    "branch_mode": "godot_sampler_v3",
+    "showcase_variants": [
+      "stone_cutting_v3_showcase_imperial_round",
+      "stone_cutting_v3_showcase_icy_slice",
+      "stone_cutting_v3_showcase_split_pair",
+      "stone_cutting_v3_showcase_windowed_good",
+      "stone_cutting_v3_showcase_dud_plain",
+      "stone_cutting_v3_showcase_white_mist_jade",
+      "stone_cutting_v3_showcase_spring_floating_flower",
+      "stone_cutting_v3_showcase_deep_oldmine",
+      "stone_cutting_v3_showcase_multifacet_prism",
+      "stone_cutting_v3_showcase_cracked_mixed"
+    ],
+    "default_followup": "stone_cutting_v3_return"
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F013.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F014.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F015.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F016.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F017.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F018.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F019.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F020.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F021.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F022.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F023.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F024.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F025.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F026.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F027.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F028.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F029.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F030.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F031.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F032.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F033.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F034.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F035.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F036.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F037.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F038.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F039.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F040.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F041.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F042.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F043.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F044.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F045.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F046.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F047.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F048.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F049.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F050.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F051.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F052.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F053.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F054.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F055.png",
+      "duration_ms": 150
+    },
+    {
+      "file": "frames/F056.png",
+      "duration_ms": 150
+    }
+  ]
+}

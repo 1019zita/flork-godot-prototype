@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_return",
+  "display_name": "归位",
+  "description": "从开石展示末尾平稳收妥翡翠并将切石机放回桌后、回到待机姿态（6 帧）。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 10,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    240,
+    140
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "chain",
+    "hotkey": "",
+    "ui_visible": false,
+    "order": 30
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 140,
+      "events": [
+        {
+          "type": "lower_jade",
+          "note": "放下展示翡翠并用左手搭上切石机，手电筒开始回位"
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 130,
+      "events": [
+        {
+          "type": "grasp_cutter",
+          "note": "收妥翡翠且手电归位，双手抓稳桌面切石机"
+        }
+      ]
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 140,
+      "events": [
+        {
+          "type": "lift_cutter_clear",
+          "note": "双手将切石机离桌抬起，暴露洁净桌面"
+        }
+      ]
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 140,
+      "events": [
+        {
+          "type": "turn_to_stash",
+          "note": "抱稳切石机回胸并向左后储物区顾盼"
+        }
+      ]
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 150,
+      "events": [
+        {
+          "type": "stow_cutter_behind_desk",
+          "note": "弯腰顺桌沿将切石机稳妥放回桌后储物区"
+        }
+      ]
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 150,
+      "events": [
+        {
+          "type": "return_to_idle_ready",
+          "note": "直立转回 3/4 正面视角准备衔接 idle 待机"
+        }
+      ]
+    }
+  ]
+}

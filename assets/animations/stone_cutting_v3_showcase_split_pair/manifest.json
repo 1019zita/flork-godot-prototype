@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v3_showcase_split_pair",
+  "display_name": "切石展示·对半满绿双切块",
+  "description": "V3 独立展示分支：对半满绿双切块，品级 great，材质 vivid_green_core，切口 dual_split_pair。12 帧专属表情与演出，结尾收敛接共享归位。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "stone_cutting_v3_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "none",
+    "ui_visible": false
+  },
+  "result_meta": {
+    "result_id": "split_pair",
+    "display_name": "对半满绿双切块",
+    "result_tier": "great",
+    "material_type": "vivid_green_core",
+    "cut_type": "dual_split_pair",
+    "suggested_weight": 14.0,
+    "followup_animation": "stone_cutting_v3_return",
+    "optional_bubble": "bubble_opened_green.png"
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 180
+    }
+  ]
+}

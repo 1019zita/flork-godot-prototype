@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_cutting_v3_showcase_imperial_round",
+  "display_name": "切石展示·帝王绿精品明料",
+  "description": "V3 独立展示分支：帝王绿精品明料，品级 rare，材质 imperial_jade，切口 single_round_face。12 帧专属表情与演出，结尾收敛接共享归位。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "stone_cutting_v3_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "none",
+    "ui_visible": false
+  },
+  "result_meta": {
+    "result_id": "imperial_round",
+    "display_name": "帝王绿精品明料",
+    "result_tier": "rare",
+    "material_type": "imperial_jade",
+    "cut_type": "single_round_face",
+    "suggested_weight": 10.0,
+    "followup_animation": "stone_cutting_v3_return",
+    "optional_bubble": "bubble_wow.png"
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 250
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 180
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 180
+    }
+  ]
+}
