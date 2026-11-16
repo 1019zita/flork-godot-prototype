@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """
 tools/flork_mouth_v4.py
-Flork 嘴部与表情物理几何重构模块 (Phase A1.5 / V4 标准)
+Flork 嘴部与表情物理几何重构模块 (Phase A1.5 / V4 深嘴腔标准版)
 
 核心公理与几何原则：
 1. Mouth = Head Opening（嘴是头部开口）
    - Flork 处于 3/4 视角面向右前方，嘴部是头部外轮廓向内切出的实体缺口。
-   - 彻底废除旧版 3 点尖锐 V 形折线！重构为真正向右张开的 C/U 形嘴腔。
+   - 彻底废除旧版 3 点尖锐 V 形折线！重构为真正向右张开的深 C/U 形嘴腔。
 2. 上唇檐 (Upper Lip Visor)：
    - 保留较短、自然前伸的上唇檐，上唇内壁平滑微内凹深入。
 3. 内嘴角圆弧 (Inner Corner Arc)：
@@ -15,7 +15,14 @@ Flork 嘴部与表情物理几何重构模块 (Phase A1.5 / V4 标准)
    - 下颌具有显著的向下运动（jaw drop）与圆润弯曲。
    - 下唇从内嘴角圆弧底端向右平展走出一截清晰的下唇轮廓（下颌底面），
      并在下巴外角处向下折角，垂直顺接身体右侧垂直轮廓线。
-5. 嘴腔通透与硬 Alpha：
+5. 嘴腔深度层级 (160x160 基准)：
+   - confused: inner_tip_x = 98.0
+   - focus_lick: inner_tip_x = 92.0
+   - talking: inner_tip_x = 88.0 (86~90)
+   - laughing: inner_tip_x = 83.0 (80~86)
+   - shocked: inner_tip_x = 78.0 (76~82)
+   - yelling: inner_tip_x = 70.0 (68~75，最深开口，与闭嘴长横口缝 x≈66 深度呼应)
+6. 嘴腔通透与硬 Alpha：
    - 嘴腔内部与背景透明打通，严禁封闭头部悬浮笑嘴。
    - 严格 160x160 基准，3px #18181B 纯黑硬轮廓，硬 Alpha (0, 255)。
 """
@@ -57,26 +64,20 @@ def get_base_flork() -> Image.Image:
 def clear_head_face_area(im: Image.Image, max_y: int = 64, clear_eyes: bool = True) -> Image.Image:
     """
     彻底清理旧版水平闭嘴口缝与旧右侧轮廓线，避免任何断线与旧线残留。
-    - 旧口缝: y=45..50, x=65..122 恢复为纯白
-    - 旧下巴台阶: y=49..max_y, x=108..122 恢复为纯白
+    - 旧口缝: y=43..max_y, x=65..126 恢复为纯白
     - 眼睛: 若 clear_eyes=True，将两只眼睛区域恢复为纯白，供新表情精确定位绘制
     """
     out = im.copy()
     arr = np.array(out)
-    
-    # 彻底清除旧口缝与嘴部右侧
     for y in range(43, max_y + 1):
         for x in range(65, 126):
             if (arr[y, x] == COLOR_OUTLINE).all():
                 arr[y, x] = COLOR_BODY
-                
-    # 清理旧眼睛 (避免眼睛被开口切成半截或残存旧眼珠)
     if clear_eyes:
-        for y in range(35, 48):
-            for x in range(74, 113):
+        for y in range(32, 48):
+            for x in range(72, 114):
                 if (arr[y, x] == COLOR_OUTLINE).all():
                     arr[y, x] = COLOR_BODY
-                    
     return Image.fromarray(arr)
 
 
@@ -112,62 +113,58 @@ def draw_eye_arc(draw: ImageDraw.Draw, cx: int, cy: int, inverted: bool = False)
 def draw_eye_cross(draw: ImageDraw.Draw, cx: int, cy: int, is_left: bool = True):
     """绘制 >< 开怀大笑笑眼"""
     if is_left:
-        # > 形状
         draw.line([(cx - 3, cy - 3), (cx + 2, cy)], fill=COLOR_OUTLINE, width=2)
         draw.line([(cx - 3, cy + 3), (cx + 2, cy)], fill=COLOR_OUTLINE, width=2)
     else:
-        # < 形状
         draw.line([(cx + 3, cy - 3), (cx - 2, cy)], fill=COLOR_OUTLINE, width=2)
         draw.line([(cx + 3, cy + 3), (cx - 2, cy)], fill=COLOR_OUTLINE, width=2)
 
 
-def draw_head_opening(
+def draw_open_mouth_expression(
     im: Image.Image,
-    lip_top: Tuple[float, float],
-    corner_inner: Tuple[float, float],
-    corner_r: float,
-    chin_tip: Tuple[float, float],
+    inner_tip_x: float,
+    notch_top_y: float = 43.0,
+    notch_mid_y: float = 48.0,
+    notch_bottom_y: float = 54.0,
+    upper_lip_entry: Optional[Tuple[float, float]] = None,
+    lower_jaw_exit: Optional[Tuple[float, float]] = None,
     neck_connect: Tuple[float, float] = (111.0, 63.0),
-    lip_curve_drop: float = 0.5,
-    jaw_curve_drop: float = 0.0,
+    corner_r: Optional[float] = None,
+    round_cavity: bool = True,
+    has_tongue: bool = False,
     clear_eyes: bool = True
 ) -> Tuple[Image.Image, List[Tuple[int, int]]]:
     """
-    统一核心绘制入口：严格按照 Mouth = Head Opening 规范绘制向右张开的 C/U 形嘴腔。
-    
-    参数说明：
-    - im: 基础角色图 (RGBA 160x160)
-    - lip_top: 上唇最前端顶点 (x, y)，例如 (118, 43)
-    - corner_inner: 内嘴角最深处坐标 (x, y)，例如 (99, 48)
-    - corner_r: 内嘴角平滑 C 弧半径 (像素)，例如 4.0
-    - chin_tip: 下唇底面最右侧外角 (下巴凸角)，例如 (114, 54)
-    - neck_connect: 下巴垂直折角向下顺接身体的连接点，默认 (111, 63)，与原身体边缘无缝闭合
-    - lip_curve_drop: 上唇内切微凹弧度控制量
-    - jaw_curve_drop: 下唇水平外展微弧控制量
-    - clear_eyes: 是否清空眼部区域供新表情重绘
-    
-    返回：
-    - (绘制完成的图像, 连续轮廓顶点列表)
+    统一深嘴腔几何引擎 (Mouth = Head Opening 规范)
     """
-    # 1. 彻底清除旧口缝与旧右侧外轮廓
+    if upper_lip_entry is None:
+        upper_lip_entry = (118.0, notch_top_y)
+    if lower_jaw_exit is None:
+        lower_jaw_exit = (113.0 if notch_bottom_y >= 56 else 114.0, notch_bottom_y)
+    if corner_r is None:
+        if round_cavity:
+            corner_r = max(2.5, min(6.0, (notch_bottom_y - notch_top_y) * 0.28))
+        else:
+            corner_r = 1.0
+
     cleaned = clear_head_face_area(im, max_y=int(neck_connect[1]), clear_eyes=clear_eyes)
     arr = np.array(cleaned)
     
-    cx = corner_inner[0] + corner_r
-    cy = corner_inner[1]
+    cx = inner_tip_x + corner_r
+    cy = notch_mid_y
     
     pts = []
-    # (a) 上唇内切曲线：从 lip_top 平滑微凹内切至圆弧上切点 (cx, cy - corner_r)
-    n_lip = 12
+    # (a) 上唇内切曲线
+    n_lip = 14
     for i in range(n_lip):
         t = i / n_lip
-        ctrl_x = (lip_top[0] + cx) / 2.0
-        ctrl_y = lip_top[1] + lip_curve_drop
-        px = (1-t)**2 * lip_top[0] + 2*(1-t)*t * ctrl_x + t**2 * cx
-        py = (1-t)**2 * lip_top[1] + 2*(1-t)*t * ctrl_y + t**2 * (cy - corner_r)
+        ctrl_x = (upper_lip_entry[0] + cx) / 2.0
+        ctrl_y = upper_lip_entry[1] + 0.5
+        px = (1-t)**2 * upper_lip_entry[0] + 2*(1-t)*t * ctrl_x + t**2 * cx
+        py = (1-t)**2 * upper_lip_entry[1] + 2*(1-t)*t * ctrl_y + t**2 * (cy - corner_r)
         pts.append((px, py))
         
-    # (b) 内嘴角 C 弧：圆心 (cx, cy)，从 90度 (上切点) 绕向左凸的半圆至 270度 (下切点)
+    # (b) 内嘴角 C 弧
     n_arc = 16
     for i in range(n_arc + 1):
         ang = math.pi / 2.0 + (i / n_arc) * math.pi
@@ -175,25 +172,25 @@ def draw_head_opening(
         py = cy - corner_r * math.sin(ang)
         pts.append((px, py))
         
-    # (c) 下唇水平外展曲线：从 (cx, cy + corner_r) 向右平展走到下巴外角 chin_tip
+    # (c) 下唇水平外展曲线
     n_jaw = 14
     for i in range(1, n_jaw + 1):
         t = i / n_jaw
-        ctrl_x = (cx + chin_tip[0]) / 2.0
-        ctrl_y = chin_tip[1] + jaw_curve_drop
-        px = (1-t)**2 * cx + 2*(1-t)*t * ctrl_x + t**2 * chin_tip[0]
-        py = (1-t)**2 * (cy + corner_r) + 2*(1-t)*t * ctrl_y + t**2 * chin_tip[1]
+        ctrl_x = (cx + lower_jaw_exit[0]) / 2.0
+        ctrl_y = lower_jaw_exit[1]
+        px = (1-t)**2 * cx + 2*(1-t)*t * ctrl_x + t**2 * lower_jaw_exit[0]
+        py = (1-t)**2 * (cy + corner_r) + 2*(1-t)*t * ctrl_y + t**2 * lower_jaw_exit[1]
         pts.append((px, py))
         
     # (d) 下巴角顺接颈部垂直身体轮廓
-    pts.append(chin_tip)
+    pts.append(lower_jaw_exit)
     pts.append(neck_connect)
     
     int_pts = [(int(round(p[0])), int(round(p[1]))) for p in pts]
     
-    # 2. 嘴腔内部镂空为完全透明 (0, 0, 0, 0)
+    # 镂空嘴腔内部
     y_min = int(min(p[1] for p in pts))
-    y_max = int(chin_tip[1])
+    y_max = int(lower_jaw_exit[1])
     row_left = {y: 160 for y in range(y_min, y_max + 1)}
     
     for px, py in pts:
@@ -202,26 +199,49 @@ def draw_head_opening(
         if iy in row_left:
             row_left[iy] = min(row_left[iy], ix)
             
-    # 挖空嘴腔内部
     for y in range(y_min, y_max + 1):
         cut_x = row_left[y]
         for x in range(cut_x, 135):
             arr[y, x] = (0, 0, 0, 0)
             
-    # 下巴转折处至颈部接点的右侧必须透明
-    for y in range(int(chin_tip[1]), int(neck_connect[1]) + 1):
-        t = (y - chin_tip[1]) / max(1, (neck_connect[1] - chin_tip[1]))
-        cx_y = int(chin_tip[0] + t * (neck_connect[0] - chin_tip[0]))
+    # 下颌转折处至颈部接点的右侧置为透明
+    for y in range(int(lower_jaw_exit[1]), int(neck_connect[1]) + 1):
+        t = (y - lower_jaw_exit[1]) / max(1, (neck_connect[1] - lower_jaw_exit[1]))
+        cx_y = int(lower_jaw_exit[0] + t * (neck_connect[0] - lower_jaw_exit[0]))
         for x in range(cx_y, 135):
             arr[y, x] = (0, 0, 0, 0)
             
     out_im = Image.fromarray(arr)
     dr = ImageDraw.Draw(out_im)
     
-    # 3. 沿连续边界曲线绘制标准的 3px 连续纯黑硬描边
+    # 舌头
+    if has_tongue:
+        t_start_x = int(inner_tip_x + corner_r + 2)
+        tongue_pts = [
+            (t_start_x, int(cy + 1)),
+            (t_start_x + 6, int(cy - 2)),
+            (114, int(notch_top_y + 1)),
+            (117, int(notch_top_y)),
+            (117, int(notch_top_y + 3)),
+            (112, int(cy + 1)),
+            (t_start_x + 2, int(cy + 3))
+        ]
+        dr.polygon(tongue_pts, fill=COLOR_TONGUE)
+        dr.line([(t_start_x + 2, int(cy + 3)), (112, int(cy + 1)), (117, int(notch_top_y + 3))], fill=COLOR_TONGUE_SH, width=2)
+        dr.line([(t_start_x + 6, int(cy - 2)), (114, int(notch_top_y + 1)), (117, int(notch_top_y)), (117, int(notch_top_y + 3))], fill=COLOR_OUTLINE, width=2)
+
+    # 3px 连续纯黑硬描边
     dr.line(int_pts, fill=COLOR_OUTLINE, width=3, joint="curve")
     
-    return out_im, int_pts
+    # 硬 Alpha 防御
+    arr_out = np.array(out_im)
+    arr_out[arr_out[:, :, 3] < 128, 3] = 0
+    arr_out[arr_out[:, :, 3] >= 128, 3] = 255
+    return Image.fromarray(arr_out), int_pts
+
+
+# 保持旧接口别名，确保向前兼容
+draw_head_opening = draw_open_mouth_expression
 
 
 def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
@@ -229,8 +249,8 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
     渲染 V4 规范角色表情 (160x160 RGBA)。
     对于 talking 与 yelling，支持方案 A/B/C：
       - variant='A': 紧凑适中型
-      - variant='B': 标准经典型 (推荐，最贴合原参考图)
-      - variant='C': 夸张开阔型
+      - variant='B': 标准经典型 (推荐，最贴合用户最新深度反馈)
+      - variant='C': 极度夸张深腔型
     """
     base = get_base_flork()
     
@@ -240,88 +260,77 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
         
     # 2. talking (张嘴说话)
     elif expr_id == "talking":
-        if variant == "A":
-            # A: 紧凑型 (外口垂直跨度约 14px，下颌微下沉至 52)
-            im, _ = draw_head_opening(base, lip_top=(117, 43), corner_inner=(102, 48), corner_r=3.2, chin_tip=(113, 52), neck_connect=(111, 63))
-            dr = ImageDraw.Draw(im)
-            draw_eye_dot(dr, 80, 41)
-            draw_eye_dot(dr, 105, 40)
-            dr.line([(123, 44), (127, 42)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(124, 48), (129, 48)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(123, 52), (127, 54)], fill=COLOR_OUTLINE, width=2)
-            return im
-        elif variant == "B":
-            # B: 标准经典型 (推荐！外口垂直跨度约 18px，内角深度 99，下颌下沉至 54，下唇平展向右到 114)
-            im, _ = draw_head_opening(base, lip_top=(118, 43), corner_inner=(99, 48), corner_r=4.0, chin_tip=(114, 54), neck_connect=(111, 63))
-            dr = ImageDraw.Draw(im)
-            draw_eye_dot(dr, 80, 41)
-            draw_eye_dot(dr, 105, 40)
-            dr.line([(123, 44), (128, 41)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(125, 48), (130, 48)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(123, 53), (128, 56)], fill=COLOR_OUTLINE, width=2)
-            return im
-        elif variant == "C":
-            # C: 夸张开阔型 (外口垂直跨度约 22px，内角深度 96，下颌下沉至 56)
-            im, _ = draw_head_opening(base, lip_top=(118, 42), corner_inner=(96, 48), corner_r=4.8, chin_tip=(114, 56), neck_connect=(111, 63))
-            dr = ImageDraw.Draw(im)
-            draw_eye_dot(dr, 80, 40)
-            draw_eye_dot(dr, 104, 39)
-            dr.line([(123, 43), (129, 40)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(125, 48), (131, 48)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(123, 54), (129, 58)], fill=COLOR_OUTLINE, width=2)
-            return im
-
-    # 3. yelling (大喊/咆哮)
-    elif expr_id == "yelling":
-        if variant == "A":
-            im, _ = draw_head_opening(base, lip_top=(117, 40), corner_inner=(95, 48), corner_r=4.8, chin_tip=(113, 57), neck_connect=(111, 63))
-            dr = ImageDraw.Draw(im)
-            draw_eye_dot(dr, 79, 39)
-            draw_eye_dot(dr, 103, 37)
-            dr.line([(124, 41), (130, 38)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(126, 48), (132, 48)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(124, 55), (130, 58)], fill=COLOR_OUTLINE, width=2)
-            return im
-        elif variant == "B":
-            # B: 标准经典型 (推荐！仰头高开，外口垂直跨度约 28px，内角深达 91，下颌下沉至 58，下唇向右走平至 113)
-            im, _ = draw_head_opening(base, lip_top=(118, 38), corner_inner=(91, 48), corner_r=5.5, chin_tip=(113, 58), neck_connect=(111, 63))
-            dr = ImageDraw.Draw(im)
-            draw_eye_dot(dr, 78, 37)
-            draw_eye_dot(dr, 102, 35)
-            dr.line([(125, 39), (132, 35)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(127, 48), (134, 48)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(125, 57), (132, 61)], fill=COLOR_OUTLINE, width=2)
-            return im
-        elif variant == "C":
-            im, _ = draw_head_opening(base, lip_top=(118, 36), corner_inner=(87, 49), corner_r=6.5, chin_tip=(114, 60), neck_connect=(111, 63))
-            dr = ImageDraw.Draw(im)
-            draw_eye_dot(dr, 77, 35)
-            draw_eye_dot(dr, 101, 33)
-            dr.line([(125, 37), (133, 33)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(128, 48), (136, 48)], fill=COLOR_OUTLINE, width=2)
-            dr.line([(125, 59), (133, 64)], fill=COLOR_OUTLINE, width=2)
-            return im
-
-    # 4. focus_lick (专注舔唇，舌头从嘴腔内部自然探出)
-    elif expr_id == "focus_lick":
-        im, _ = draw_head_opening(base, lip_top=(118, 43), corner_inner=(100, 48), corner_r=3.8, chin_tip=(114, 53), neck_connect=(111, 63))
+        tip_x = 90.0 if variant == "A" else (88.0 if variant == "B" else 86.0)
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=tip_x,
+            notch_top_y=43.0,
+            notch_mid_y=48.0,
+            notch_bottom_y=54.0,
+            upper_lip_entry=(118.0, 43.0),
+            lower_jaw_exit=(114.0, 54.0),
+            corner_r=4.0
+        )
         dr = ImageDraw.Draw(im)
-        # 舌体从嘴腔深处自然向右上方探出
-        tongue_pts = [
-            (104, 49), (108, 46), (113, 43), (117, 42), (117, 45), (112, 48), (106, 50)
-        ]
-        dr.polygon(tongue_pts, fill=COLOR_TONGUE)
-        dr.line([(106, 50), (112, 48), (117, 45)], fill=COLOR_TONGUE_SH, width=2)
-        dr.line([(108, 46), (113, 43), (117, 42), (117, 45)], fill=COLOR_OUTLINE, width=2)
-        # 左眼半眯 wink 短横线
+        draw_eye_dot(dr, 80, 41)
+        draw_eye_dot(dr, 105, 40)
+        dr.line([(123, 44), (128, 41)], fill=COLOR_OUTLINE, width=2)
+        dr.line([(125, 48), (130, 48)], fill=COLOR_OUTLINE, width=2)
+        dr.line([(123, 53), (128, 56)], fill=COLOR_OUTLINE, width=2)
+        return im
+
+    # 3. yelling (大喊/咆哮 - 深度 70 与闭嘴线呼应)
+    elif expr_id == "yelling":
+        tip_x = 75.0 if variant == "A" else (70.0 if variant == "B" else 68.0)
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=tip_x,
+            notch_top_y=38.0,
+            notch_mid_y=48.0,
+            notch_bottom_y=60.0,
+            upper_lip_entry=(118.0, 38.0),
+            lower_jaw_exit=(113.0, 60.0),
+            corner_r=5.5
+        )
+        dr = ImageDraw.Draw(im)
+        # 仰头抬升双眼
+        draw_eye_dot(dr, 76, 35, size=5)
+        draw_eye_dot(dr, 102, 34, size=5)
+        dr.line([(125, 38), (132, 34)], fill=COLOR_OUTLINE, width=2)
+        dr.line([(127, 48), (135, 48)], fill=COLOR_OUTLINE, width=2)
+        dr.line([(125, 58), (132, 62)], fill=COLOR_OUTLINE, width=2)
+        return im
+
+    # 4. focus_lick (专注舔唇，舌头从嘴腔内部探出)
+    elif expr_id == "focus_lick":
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=92.0,
+            notch_top_y=43.0,
+            notch_mid_y=48.0,
+            notch_bottom_y=53.0,
+            upper_lip_entry=(118.0, 43.0),
+            lower_jaw_exit=(114.0, 53.0),
+            corner_r=3.8,
+            has_tongue=True
+        )
+        dr = ImageDraw.Draw(im)
         dr.line([(77, 41), (83, 41)], fill=COLOR_OUTLINE, width=2)
-        # 右眼专注圆豆眼盯下方
         draw_eye_dot(dr, 105, 40)
         return im
 
     # 5. laughing (放声大笑)
     elif expr_id == "laughing":
-        im, _ = draw_head_opening(base, lip_top=(118, 39), corner_inner=(93, 47), corner_r=5.0, chin_tip=(114, 57), neck_connect=(111, 63))
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=83.0,
+            notch_top_y=39.0,
+            notch_mid_y=48.0,
+            notch_bottom_y=57.0,
+            upper_lip_entry=(118.0, 39.0),
+            lower_jaw_exit=(114.0, 57.0),
+            corner_r=4.8
+        )
         dr = ImageDraw.Draw(im)
         draw_eye_cross(dr, 78, 38, is_left=True)
         draw_eye_cross(dr, 103, 36, is_left=False)
@@ -332,7 +341,16 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
 
     # 6. shocked (极度震惊)
     elif expr_id == "shocked":
-        im, _ = draw_head_opening(base, lip_top=(117, 39), corner_inner=(91, 48), corner_r=5.5, chin_tip=(113, 59), neck_connect=(111, 63))
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=78.0,
+            notch_top_y=39.0,
+            notch_mid_y=48.0,
+            notch_bottom_y=59.0,
+            upper_lip_entry=(117.0, 39.0),
+            lower_jaw_exit=(113.0, 59.0),
+            corner_r=5.0
+        )
         dr = ImageDraw.Draw(im)
         draw_eye_dot(dr, 78, 37, size=5)
         draw_eye_dot(dr, 103, 35, size=5)
@@ -343,7 +361,16 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
 
     # 7. happy (欣喜微张开口)
     elif expr_id == "happy":
-        im, _ = draw_head_opening(base, lip_top=(118, 43), corner_inner=(101, 48), corner_r=3.5, chin_tip=(114, 53), neck_connect=(111, 63))
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=90.0,
+            notch_top_y=43.0,
+            notch_mid_y=48.0,
+            notch_bottom_y=53.0,
+            upper_lip_entry=(118.0, 43.0),
+            lower_jaw_exit=(114.0, 53.0),
+            corner_r=3.5
+        )
         dr = ImageDraw.Draw(im)
         draw_eye_arc(dr, 80, 41, inverted=False)
         draw_eye_arc(dr, 105, 40, inverted=False)
@@ -353,7 +380,16 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
 
     # 8. confused (疑惑小开口)
     elif expr_id == "confused":
-        im, _ = draw_head_opening(base, lip_top=(117, 44), corner_inner=(105, 48), corner_r=2.5, chin_tip=(113, 51), neck_connect=(111, 63))
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=98.0,
+            notch_top_y=44.0,
+            notch_mid_y=48.0,
+            notch_bottom_y=51.0,
+            upper_lip_entry=(117.0, 44.0),
+            lower_jaw_exit=(113.0, 51.0),
+            corner_r=2.8
+        )
         dr = ImageDraw.Draw(im)
         draw_eye_dot(dr, 80, 41)
         draw_eye_dot(dr, 105, 39)
@@ -393,7 +429,16 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
 
     # 11. worried (担忧下凹开口)
     elif expr_id == "worried":
-        im, _ = draw_head_opening(base, lip_top=(116, 45), corner_inner=(103, 50), corner_r=3.0, chin_tip=(113, 53), neck_connect=(111, 63))
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=95.0,
+            notch_top_y=45.0,
+            notch_mid_y=50.0,
+            notch_bottom_y=53.0,
+            upper_lip_entry=(116.0, 45.0),
+            lower_jaw_exit=(113.0, 53.0),
+            corner_r=3.0
+        )
         dr = ImageDraw.Draw(im)
         draw_eye_dot(dr, 80, 42)
         draw_eye_dot(dr, 105, 42)
@@ -403,7 +448,16 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
 
     # 12. smug (得意上扬开口)
     elif expr_id == "smug":
-        im, _ = draw_head_opening(base, lip_top=(118, 43), corner_inner=(102, 47), corner_r=3.5, chin_tip=(114, 52), neck_connect=(111, 63))
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=94.0,
+            notch_top_y=43.0,
+            notch_mid_y=47.0,
+            notch_bottom_y=52.0,
+            upper_lip_entry=(118.0, 43.0),
+            lower_jaw_exit=(114.0, 52.0),
+            corner_r=3.5
+        )
         dr = ImageDraw.Draw(im)
         draw_eye_arc(dr, 80, 41, inverted=False)
         draw_eye_arc(dr, 105, 40, inverted=False)
@@ -416,7 +470,16 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
 
     # 13. crying (大哭下挂开口)
     elif expr_id == "crying":
-        im, _ = draw_head_opening(base, lip_top=(117, 42), corner_inner=(96, 50), corner_r=4.5, chin_tip=(113, 57), neck_connect=(111, 63))
+        im, _ = draw_open_mouth_expression(
+            base,
+            inner_tip_x=84.0,
+            notch_top_y=42.0,
+            notch_mid_y=49.0,
+            notch_bottom_y=57.0,
+            upper_lip_entry=(117.0, 42.0),
+            lower_jaw_exit=(113.0, 57.0),
+            corner_r=4.5
+        )
         dr = ImageDraw.Draw(im)
         draw_eye_arc(dr, 80, 41, inverted=True)
         draw_eye_arc(dr, 104, 40, inverted=True)
@@ -434,14 +497,10 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
         dr.line([(115, 48), (68, 48)], fill=COLOR_OUTLINE, width=3)
         draw_eye_arc(dr, 80, 41, inverted=True)
         draw_eye_arc(dr, 105, 41, inverted=True)
-        # 纯像素硬 Alpha 绘制 z z Z 符号
-        # 小 z
         for p in [(122, 28), (123, 28), (124, 28), (123, 29), (122, 30), (122, 31), (123, 31), (124, 31)]:
             dr.point(p, fill=COLOR_OUTLINE)
-        # 大 Z
         for p in [(128, 22), (129, 22), (130, 22), (131, 22), (130, 23), (129, 24), (128, 25), (128, 26), (129, 26), (130, 26), (131, 26)]:
             dr.point(p, fill=COLOR_OUTLINE)
-        # 硬 Alpha 防御
         arr = np.array(im)
         arr[arr[:, :, 3] < 128, 3] = 0
         arr[arr[:, :, 3] >= 128, 3] = 255
@@ -464,9 +523,6 @@ def render_flork_expression_v4(expr_id: str, variant: str = "B") -> Image.Image:
     return base
 
 
-# -------------------------------------------------------------------------
-# Godot 实际场景合成 (480x280 工作台真实视角)
-# -------------------------------------------------------------------------
 def render_godot_scene_view(char_160: Image.Image, scale: float = 1.42) -> Image.Image:
     """将角色放置在 480x280 Godot 切石机工作台场景中，展示真实游戏视距"""
     CANVAS_W, CANVAS_H = 480, 280
@@ -475,7 +531,6 @@ def render_godot_scene_view(char_160: Image.Image, scale: float = 1.42) -> Image
     
     scene = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
     
-    # 缩放角色
     target_w = int(160 * scale)
     target_h = int(160 * scale)
     char_scaled = char_160.resize((target_w, target_h), Image.Resampling.NEAREST)
@@ -486,7 +541,6 @@ def render_godot_scene_view(char_160: Image.Image, scale: float = 1.42) -> Image
     char_canvas = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
     char_canvas.alpha_composite(char_scaled, (offset_x, offset_y))
     
-    # 基础场景道具 (如果存在则载入)
     if (SCENE_DIR / "scene_table_wood.png").exists():
         t_wood = Image.open(SCENE_DIR / "scene_table_wood.png").convert("RGBA")
         t_wood_2x = t_wood.resize((t_wood.width * 2, t_wood.height * 2), Image.Resampling.NEAREST)
@@ -498,18 +552,13 @@ def render_godot_scene_view(char_160: Image.Image, scale: float = 1.42) -> Image
         stool_2x = stool.resize((stool.width * 2, stool.height * 2), Image.Resampling.NEAREST)
         sign = Image.open(SIGNS_DIR / "sign_browse_freely.png").convert("RGBA")
         
-        # 矮凳
         scene.alpha_composite(stool_2x, (382, 142))
-        # 角色
         scene.alpha_composite(char_canvas)
-        # 桌布与桌子
         scene.alpha_composite(t_runner_2x, (170, 96))
         scene.alpha_composite(t_wood_2x, (152, 88))
-        # 切石机与立牌
         scene.alpha_composite(cutter_2x, (235, 75))
         scene.alpha_composite(sign, (34, 174))
     else:
-        # 回退：简单合成
         scene.alpha_composite(char_canvas)
         
     return scene

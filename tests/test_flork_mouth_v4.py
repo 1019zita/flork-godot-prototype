@@ -8,6 +8,7 @@ Flork Mouth V4 重构几何质量与规范回归测试套件
 3. 嘴腔通透性：嘴腔内部连通透明背景
 4. 轮廓连续性：下颌下沉与颈部无断线
 5. 眼睛完整性：双眼不被开口截断
+6. 深度分级规范：yelling 深度 (inner_tip_x=70) 显著深于 talking (88)，接近闭嘴口缝 (x≈66)
 """
 
 import unittest
@@ -68,7 +69,6 @@ class TestFlorkMouthV4(unittest.TestCase):
         for eid, var in open_expressions:
             im = render_flork_expression_v4(eid, variant=var)
             arr = np.array(im)
-            # 嘴巴内部与外侧测试点：(110, 48) 在开口内，右侧 (122, 48) 为完全透明
             alpha_out = arr[48, 122, 3]
             self.assertEqual(alpha_out, 0, f"Expression {eid} ({var}) right background is not transparent!")
 
@@ -79,10 +79,15 @@ class TestFlorkMouthV4(unittest.TestCase):
             arr = np.array(im)
             is_black = (arr[:, :, 0] == COLOR_OUTLINE[0]) & (arr[:, :, 1] == COLOR_OUTLINE[1]) & (arr[:, :, 2] == COLOR_OUTLINE[2]) & (arr[:, :, 3] == 255)
             
-            # y=58..64 是下巴转折至右肩连接处，每一行在 x=108..116 之间必须存在纯黑轮廓点
-            for y in range(58, 64):
-                has_stroke = np.any(is_black[y, 108:118])
-                self.assertTrue(has_stroke, f"Expression {eid} ({var}) contour broken at neck row y={y}!")
+            # 1. 验证 y=50..64 头部右侧轮廓线在每一行都存在（无上下断裂）
+            for y in range(50, 65):
+                has_stroke = np.any(is_black[y, 65:120])
+                self.assertTrue(has_stroke, f"Expression {eid} ({var}) contour broken horizontally at row y={y}!")
+                
+            # 2. 验证颈部垂直连接段 (y=61..64) 与身体右肩 (x=108..118) 无缝闭合
+            for y in range(61, 65):
+                has_neck_stroke = np.any(is_black[y, 108:118])
+                self.assertTrue(has_neck_stroke, f"Expression {eid} ({var}) neck connection broken at row y={y}!")
 
     def test_eyes_integrity(self):
         """验证双眼存在且未被嘴腔挖空切掉"""
@@ -96,6 +101,34 @@ class TestFlorkMouthV4(unittest.TestCase):
             # 右眼区域 (x=98..112, y=32..46)
             right_eye_count = np.sum(is_black[32:47, 98:112])
             self.assertGreaterEqual(right_eye_count, 10, f"Expression {eid} right eye missing or cut!")
+
+    def test_mouth_depth_hierarchy(self):
+        """验证嘴部深度分级：yelling (70) < shocked (78) < laughing (83) < talking (88) < confused (98)"""
+        # 测试各表情在 y=48 行最深内切点 (最左纯黑点)
+        depths = {}
+        for eid in ["confused", "focus_lick", "talking", "laughing", "shocked", "yelling"]:
+            im = render_flork_expression_v4(eid, variant="B")
+            arr = np.array(im)
+            is_black = (arr[:, :, 0] == COLOR_OUTLINE[0]) & (arr[:, :, 1] == COLOR_OUTLINE[1]) & (arr[:, :, 2] == COLOR_OUTLINE[2]) & (arr[:, :, 3] == 255)
+            # 找到在 y=46..50 行位于 x ∈ [65, 115] 之间且与嘴腔相连的最小 x
+            # 排除眼睛 (y<=42)
+            xs = []
+            for y in range(46, 50):
+                x_pts = np.where(is_black[y, 65:115])[0] + 65
+                if len(x_pts) > 0:
+                    xs.append(np.min(x_pts))
+            self.assertTrue(len(xs) > 0, f"No mouth inner point found for {eid}")
+            depths[eid] = min(xs)
+
+        # 验证 yelling 必须是开口最深的表情，且深度接近 70
+        self.assertLessEqual(depths["yelling"], 72)
+        self.assertGreaterEqual(depths["yelling"], 68)
+
+        # 验证各表情深度梯度严格单调递进
+        self.assertLess(depths["yelling"], depths["shocked"], "yelling should be deeper than shocked")
+        self.assertLess(depths["shocked"], depths["laughing"], "shocked should be deeper than laughing")
+        self.assertLess(depths["laughing"], depths["talking"], "laughing should be deeper than talking")
+        self.assertLess(depths["talking"], depths["confused"], "talking should be deeper than confused")
 
 
 if __name__ == "__main__":
