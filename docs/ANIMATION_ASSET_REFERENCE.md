@@ -1,7 +1,7 @@
 # Flork 像素桌宠 · 动画正式素材调用手册（Asset Reference）
 
-> **基线版本**：`FLORK_BASELINE_2026-11-12`  
-> **适用范围**：[`Flork-Godot-Prototype/assets/`](../assets) 全部正式资产（共 `127` 张独立素材 PNG + `57` 张既有动画帧/图集 PNG = `184` 张资产 PNG）  
+> **基线版本**：`FLORK_BASELINE_2026-11-12`（历史基线子集）  
+> **适用范围**：[`Flork-Godot-Prototype/assets/`](../assets) 中 **`2026-11-12` 历史基线子集**（当时共 `127` 张独立素材 PNG + `57` 张既有 G0/G2 动画帧/图集 PNG = `184` 张历史基线 PNG；**非当前 `assets/` 全部资产总数**，后续新增的冻结动画资产如 Stone Cutting V2 `74` 帧与 V3 `188` 帧详见 [`docs/animation/FROZEN_ANIMATION_BASELINES.md`](animation/FROZEN_ANIMATION_BASELINES.md)）  
 > **视觉总览对照**：[`flork_character_lock_sheet.png`](reference_sheets/flork_character_lock_sheet.png) · [`gems/` 展板](reference_sheets/gems) · [`text/` 展板](reference_sheets/text)
 
 ---
@@ -18,7 +18,7 @@
 | `flork_locked_smile.png` | `160×160` | 双眼 `happy_arc` 笑弧 + 微扬微笑嘴 | 招呼客人、看料满意、成交喜悦 | 仅改动五官层，躯干零偏移 |
 | `flork_locked_blink_half.png` | `160×160` | `2px` 横向半闭眼睑 | 眨眼中间过渡帧（`1 帧`快闪） | 配合 `idle` 与 `blink_closed` 组合自然眨眼 |
 | `flork_locked_blink_closed.png` | `160×160` | `2px` 向下微弯闭眼弧 | 眨眼闭合瞬间关键帧 | 建议时长 `75–125 ms` |
-| `flork_locked_focus_lick.png` | `160×160` | 略前倾 `lean_top_x=1.2`，左闭眯眼+右睁盯视+左嘴角斜舔粉舌 | 鉴石细看、落刀前专注蓄力、擦拭抛光 | 舌体严格 `#FB7185`/`#E11D48`，留白颊缝 |
+| `flork_locked_focus_lick.png` | `160×160` | **Legacy / Deprecated**（旧版吐舌静态母版：略前倾 `lean_top_x=1.2`，左闭眯眼+右睁盯视+左嘴角斜舔粉舌） | **仅作历史冻结兼容保留（只读，不可覆盖或删除）；严禁推荐给新动作组使用** | 新动作组的专注表情已统一改为闭嘴微笑 **`focus_smile`**，由 `tools/flork_mouth_v4.py` / `tools/build_flork_expression_atlas.py` 表情生成器生成；`assets/characters/locked/` 目录中**不存在** `focus_smile` 静态 PNG |
 | `flork_locked_reach_arm.png` | `160×160` | 右臂前探 + 左臂后举维持平衡，三指张开 | 桌上取石、按开关、擦拭/递出引导 | 可按需调整手臂弯曲与前臂 Z 层 |
 | `flork_locked_hold_gem.png` | `160×160` | 浅蹲 `crouch_y=2.5`、双臂环抱托举 | 举起展示翡翠、高价值玉料递送 | 可搭配 `split_holdable_half` 等任意中型玉件 |
 

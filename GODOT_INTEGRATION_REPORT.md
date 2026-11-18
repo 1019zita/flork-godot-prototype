@@ -78,7 +78,7 @@ Phase G0 目标是在**完全隔离于现有 Tauri 正式工程**的前提下，
 ### 4. Viewport RGBA 像素画质与关键帧视觉检视
 - 通过 `--dump-frames` 采集实际 OpenGL Viewport RGBA 帧并目检 `F01 / F13 / F21 / F26 / F38 / F40`：
   - 四角 Alpha 均严格为 `0`（真透明无黑底、无灰边、无抗锯齿半透明毛边）；
-  - `2×` Nearest Neighbor 像素棱角 100% 锐利；F13 砸桌、F21 单闭眼并斜向左上舔唇、F26 飞屑火星、F38 帝王绿四角星芒与 F40 温和微笑定格表现完整；HUD 文本（`⏳ 切割中` / `CUT | F21/40` / `SHOW | F38/40` 等）无溢出或截断。
+  - `2×` Nearest Neighbor 像素棱角 100% 锐利；F13 砸桌、F21 单闭眼并斜向左上舔唇（注：该舔唇表现属于历史 Phase G0 版本记录，后续 Stone Cutting V3 已弃用并由闭嘴微笑 `focus_smile` 替代）、F26 飞屑火星、F38 帝王绿四角星芒与 F40 温和微笑定格表现完整；HUD 文本（`⏳ 切割中` / `CUT | F21/40` / `SHOW | F38/40` 等）无溢出或截断。
 
 ![6关键帧实机 Viewport 透明棋盘格对比](docs/screenshots/keyframe_viewport_sheet.png)
 

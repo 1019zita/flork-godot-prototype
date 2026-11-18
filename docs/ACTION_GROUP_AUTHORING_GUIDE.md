@@ -54,7 +54,7 @@ Godot 桌面宠物的目标视口与穿透基准为：
    - **Hand-to-Prop Contact**：取放道具瞬间必须有“手接近 → 手指扣牢/托底接触 → 离桌位移 → 落桌松手回缩”4 步物理状态，严禁物体不随手同步位移。
    - **桌面震动与连锁惯性**：重物（切石机、大原石）落桌帧触发长桌与已放置小物（小珠、笔帽、标牌）同向 `1 px` 瞬时下压 + 下一帧微小弹跳后静定，表现重量感。
    - **硬透明零糊边**：所有新增或合成帧推荐保持硬边缘渲染规范；若使用 `effects/` 或光晕像素，同样不得产生脏灰外廓。
-   - **表情连贯性**：使用 `locked/` 既定表情逻辑（`idle` / `smile` / `blink_half` / `blink_closed` / `focus_lick`），切勿自行另造畸形大嘴或歪眼。
+   - **表情连贯性**：使用正式表情规范（`idle` / `smile` / `blink_half` / `blink_closed` / 闭嘴微笑 `focus_smile`，以及 [`docs/FLORK_FACE_AND_MOUTH_GUIDE.md`](FLORK_FACE_AND_MOUTH_GUIDE.md) 与 `tools/flork_mouth_v4.py` 定义的 `Mouth = Head Opening` 深嘴腔标准），切勿自行另造畸形大嘴或歪眼；**禁止新动作组继续引用已弃用的吐舌表现作为推荐表情**。
 
 ---
 
@@ -84,7 +84,7 @@ Godot 桌面宠物的目标视口与穿透基准为：
 | --- | --- | --- |
 | **Step 1：动作剧本与分镜设计** | 确认动作 `id`、起止姿态、核心道具与情绪曲线 | 先核查 `assets/` 内已有道具与玉石状态链（例如拿毛石 → 拿手电打光 → 出绿微笑或切垮叹气），确保动作首帧与尾帧可自然衔接回 `idle`（或按 `on_complete` 链式回位）。 |
 | **Step 2：关键帧（Keyframe）定型** | 关键节点单帧图 + 审视对比表 | 先绘制 4–8 张核心关键帧（起手预备 Anticipation → 接触 Contact → 发力极限 Action Peak → 反馈展示 Follow-through → 回位过渡），人工确认角色比例（不走样）、桌面支撑 `Y∈[62,76]` 与手眼焦点成立后，再补间！ |
-| **Step 3：补间重绘与图层合成** | 全序 `frames/F001.png .. Fxxx.png` | 根据节奏按 `125 ms` 基准步长逐帧补间；重要顿挫帧（蓄力停顿、聚焦舔唇、展示高光）设 `250–600 ms` 独立帧时长；快速动作/震动反馈用 `75–100 ms` 高频节奏。建议在生成后拼装一条 `storyboard` 预览供自检动作连贯度。 |
+| **Step 3：补间重绘与图层合成** | 全序 `frames/F001.png .. Fxxx.png` | 根据节奏按 `125 ms` 基准步长逐帧补间；重要顿挫帧（蓄力停顿、专注停顿 / 闭嘴微笑、展示高光）设 `250–600 ms` 独立帧时长；快速动作/震动反馈用 `75–100 ms` 高频节奏。建议在生成后拼装一条 `storyboard` 预览供自检动作连贯度。 |
 | **Step 4：编写 `manifest.json`（Schema 1.0）** | `assets/animations/<id>/manifest.json` | 完整遵循 [`ANIMATION_MANIFEST_SCHEMA.md`](ANIMATION_MANIFEST_SCHEMA.md)，核对 `id` 唯一、帧文件名连续、每帧 `duration_ms > 0`、`on_complete` 目标存在、`trigger.order` 不与既有冲突。 |
 | **Step 5：Godot 导入与实机闭环校验** | 通过引擎编译与自动化 QA | **必跑流程**：① Godot headless `--import --quit` 确认新帧均生成 `compress/mode=0` 无损 `.import`；② 运行 G2 单元测试或热重载检查触发键、优先抢占与碰撞凸包；③ 运行 `verify_baseline.py` 确认旧冻结基线 `0` 破坏。 |
 
