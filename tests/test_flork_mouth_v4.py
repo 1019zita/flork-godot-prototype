@@ -130,6 +130,18 @@ class TestFlorkMouthV4(unittest.TestCase):
         self.assertLess(depths["laughing"], depths["talking"], "laughing should be deeper than talking")
         self.assertLess(depths["talking"], depths["confused"], "talking should be deeper than confused")
 
+    def test_closed_expressions_right_contour_intact(self):
+        """验证闭嘴表情（annoyed/skeptical/sleepy/disappointed）右侧轮廓与右臂完整无断线"""
+        for eid in ["annoyed", "skeptical", "sleepy", "disappointed"]:
+            im = render_flork_expression_v4(eid, variant="B")
+            arr = np.array(im)
+            is_black = (arr[:, :, 0] == COLOR_OUTLINE[0]) & (arr[:, :, 1] == COLOR_OUTLINE[1]) & (arr[:, :, 2] == COLOR_OUTLINE[2]) & (arr[:, :, 3] == 255)
+            # y=43..48 右侧头廓应在 x=115..119 连续，y=49..64 右侧颈廓应在 x=109..115 连续
+            for y in range(43, 49):
+                self.assertTrue(np.any(is_black[y, 115:120]), f"Closed expression {eid} missing right head contour at y={y}")
+            for y in range(49, 65):
+                self.assertTrue(np.any(is_black[y, 109:115]), f"Closed expression {eid} missing right neck contour at y={y}")
+
 
 if __name__ == "__main__":
     unittest.main()
