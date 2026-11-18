@@ -16,7 +16,7 @@
   - 仅用单条折线连接 3 个顶点，在内侧产生一个尖锐刺眼的锋利内角（V 形楔口）。
 - **下颌解剖结构缺失**：下唇直接从最深顶点斜切回身体，没有下唇底面（Lower Lip Shelf），导致下巴萎缩收缩成“鸟喙/剪刀裂口”。
 - **清理不彻底 (Clear Leak)**：`clear_head_mouth_area` 仅擦除到 `x=110`，而原图闭嘴口缝延伸至 `x=118`，导致旧黑线残留在嘴唇边缘。
-- **舔舌浮空粘连**：`focus_lick` 直接在闭合或 V 口外部贴粉色多边形，破坏了“嘴是头部缺口”的物理通透本质。
+- **吐舌表情替换修订（最新）**：用户反馈原 `focus_lick` 吐舌头表现不自然，本轮正式弃用吐舌版本，替换为闭嘴微笑表情 **`focus_smile`**（基于 `neutral_closed` 改为轻微柔和弯曲的闭合嘴线，零舌头、不张口、非悬浮笑嘴；保留 `focus_lick` 作为兼容别名指向同一闭嘴微笑输出），并已同步替换 Stone Cutting V3 主动作 `F025..F044` 共 20 帧与全部 V4/V3 预览图。
 
 ### 2. 权威原图 vs 旧版 Atlas vs V4 重构差异对照
 
@@ -27,7 +27,7 @@
 | **内嘴角转折** | 平滑流畅的圆润弧线 (C 弧 / Hairpin Curve) | 极尖锐的单点 V 形折点（无圆角） | 连续 C/U 形圆弧过渡 (`r = 3.2~6.5px`)，彻底消灭尖角 |
 | **下颌运动 (Jaw Drop)** | 下颌显著向下沉，下唇水平向右前伸形成清晰下巴底面 | 下颌无下沉运动，下唇斜缩回体内 | 下唇由内嘴角向右平展走出一截清晰下颌线，下沉 6~12px |
 | **下巴与身体连接** | 下巴最右侧钝角折下，垂直顺接身体右侧边缘 | 轮廓线直接在脖颈处断裂或形成裂缝 | 下巴外角折向下方垂直顺接 `(111, 63)`，与右臂 (y=60) 完美吻合 |
-| **Focus Lick 舌头** | 舌根深入嘴腔内部，舌身自然向右上探出舔上唇 | 像外部贴了一块粉色橡皮膏 | 舌根在嘴腔深处 `(104, 49)`，向外向上伸舔 `(117, 42)`，带暗部与轮廓 |
+| **Focus Smile（替代 Focus Lick）** | 闭嘴形态：与头部轮廓一体的闭合微弯嘴线 | 旧版外贴粉色多边形吐舌（用户反馈不自然已弃用） | 基于 `neutral_closed` 轻微弯曲闭合嘴线，零舌头不张口，专注老板式小得意 |
 | **Alpha 通透性** | 嘴腔内部与背景通透连通 | 内部挖空粗糙，与线条边缘偶有断层 | 统一数学镂空，硬 Alpha `{0, 255}`，零半透明模糊 |
 
 ---
@@ -73,11 +73,10 @@ def draw_head_opening(
 
 ## 四、重点专项表情实现分析
 
-1. **`focus_lick`（切石专注舔唇）**：
-   - 嘴型采用方案 B 优雅 C 形开口（`lip_top = (118, 43)`, `chin_tip = (114, 53)`）。
-   - 舌根置于嘴腔内部深处 `(104, 49)`，自然向右上方探出至上唇檐 `(117, 42)`。
-   - 舌肉填充 `#FB7185`，带 `#E11D48` 阴影和 `#18181B` 外圈。
-   - 眼神配合：左眼 wink 半眯短线，右眼实心圆豆眼全神贯注凝视下方切石机。
+1. **`focus_smile`（切石专注闭嘴微笑，替代已弃用的 `focus_lick`）**：
+   - 用户反馈吐舌版本不自然，已彻底弃用吐舌设计与粉色舌体像素。
+   - 基于 `neutral_closed` 保持完全闭嘴结构与完整右侧头廓，将平直闭合嘴线改为轻微弯曲的柔和微笑弧线（`(117, 47) → (91, 51) → (67, 45)`，3px `#18181B` 硬描边，与头部外轮廓无缝一体、非悬浮笑嘴）。
+   - 眼神配合：保持标准 `tiny` 双黑豆眼 `(81, 41)` 与 `(106, 41)`，体现专注切石且胸有成竹的小得意；保留 `focus_lick` 作为兼容别名输出相同闭嘴微笑。
 2. **`laughing`（放声大笑 / LOL）**：
    - 采用深广笑口 C 腔（`lip_top = (118, 39)`, `corner_inner = (93, 47)`, `r = 5.0px`, `chin_tip = (114, 57)`）。
    - 双眼交叉闭合 `><` 狂笑眼，两侧环绕震动欢笑声波，下颌下沉大开。
@@ -121,6 +120,6 @@ def draw_head_opening(
 | **过渡对照条带图** | `docs/screenshots/v4_mouth_preview/flork_transition_storyboard_strip.png` | A/B/C 三方案 neutral -> talking -> yelling 故事板对照 |
 | **过渡动态 GIF** | `docs/screenshots/v4_mouth_preview/transition_A_160.gif`<br>`docs/screenshots/v4_mouth_preview/transition_B_160.gif`<br>`docs/screenshots/v4_mouth_preview/transition_C_160.gif` | 160px 原尺寸平滑循环过渡动图 |
 | **4x 过渡动图** | `docs/screenshots/v4_mouth_preview/transition_A_4x.gif`<br>`docs/screenshots/v4_mouth_preview/transition_B_4x.gif`<br>`docs/screenshots/v4_mouth_preview/transition_C_4x.gif` | 4x 放大 (640x640) 像素级细节动图 |
-| **重点表情动图** | `docs/screenshots/v4_mouth_preview/focus_lick_preview_160.gif`<br>`docs/screenshots/v4_mouth_preview/laughing_preview_160.gif`<br>`docs/screenshots/v4_mouth_preview/shocked_preview_160.gif` | focus_lick、laughing、shocked 160px 预览 GIF |
-| **Godot 实际场景图**| `docs/screenshots/v4_mouth_preview/godot_scene_talking_B.png`<br>`docs/screenshots/v4_mouth_preview/godot_scene_yelling_B.png`<br>`docs/screenshots/v4_mouth_preview/godot_scene_focus_lick.png` 等 | 480x280 Godot 切石机工作台真实视距图 |
+| **重点表情动图** | `docs/screenshots/v4_mouth_preview/focus_smile_preview_160.gif`<br>`docs/screenshots/v4_mouth_preview/laughing_preview_160.gif`<br>`docs/screenshots/v4_mouth_preview/shocked_preview_160.gif` | focus_smile、laughing、shocked 160px 预览 GIF |
+| **Godot 实际场景图**| `docs/screenshots/v4_mouth_preview/godot_scene_talking_B.png`<br>`docs/screenshots/v4_mouth_preview/godot_scene_yelling_B.png`<br>`docs/screenshots/v4_mouth_preview/godot_scene_focus_smile.png` 等 | 480x280 Godot 切石机工作台真实视距图 |
 | **单张原图与 4x 图**| `docs/screenshots/v4_mouth_preview/*_160.png`<br>`docs/screenshots/v4_mouth_preview/*_4x.png` | 全方案独立高保真 PNG 资产 |

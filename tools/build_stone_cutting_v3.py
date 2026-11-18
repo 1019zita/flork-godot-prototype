@@ -467,13 +467,13 @@ def build_stone_cutting_v3_base() -> List[Image.Image]:
                 stone_before_cutter=False,
             )
 
-        # 阶段 4：F25-F32 启动切割（全程 focus_lick 新深腔探舌 + 高频微震）
+        # 阶段 4：F25-F32 启动切割（全程 focus_smile 闭嘴专注微笑 + 高频微震）
         elif 25 <= f_idx <= 32:
             rel = f_idx - 25
             cutter_jitter = 1 if rel % 2 == 1 else -1
             cpos = (CUTTER_BASE_POS[0] + cutter_jitter, CUTTER_BASE_POS[1])
             layers = render_character_layers(
-                expr_id="focus_lick",
+                expr_id="focus_smile",
                 crouch_y=1,
                 arm_l_pose="hold_gem",
                 arm_r_pose="press_lever",
@@ -491,7 +491,7 @@ def build_stone_cutting_v3_base() -> List[Image.Image]:
             if rel >= 4:
                 frame_img.alpha_composite(dust_fx, (cpos[0] + 22, cpos[1] + 18))
 
-        # 阶段 5：F33-F44 持续切割（focus_lick + 碎屑火花飞溅 + 呼吸施力）
+        # 阶段 5：F33-F44 持续切割（focus_smile 闭嘴专注微笑 + 碎屑火花飞溅 + 呼吸施力）
         elif 33 <= f_idx <= 44:
             rel = f_idx - 33
             jitter_x = 1 if rel % 2 == 1 else -1
@@ -499,7 +499,7 @@ def build_stone_cutting_v3_base() -> List[Image.Image]:
             crouch = 2 if rel % 3 == 0 else 1
             cpos = (CUTTER_BASE_POS[0] + jitter_x, CUTTER_BASE_POS[1] + jitter_y)
             layers = render_character_layers(
-                expr_id="focus_lick",
+                expr_id="focus_smile",
                 crouch_y=crouch,
                 arm_l_pose="hold_gem",
                 arm_r_pose="press_lever",

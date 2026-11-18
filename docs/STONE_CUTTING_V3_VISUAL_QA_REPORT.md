@@ -15,7 +15,7 @@
    - `stone_cutting_v3_base`（33 / 56 帧）：
      - `F011..F012`（2 帧 `talking`：`x=104 → 88`）
      - `F018..F019`（2 帧 `confused`：`x=108 → 98`）
-     - `F025..F044`（20 帧 `focus_lick`：`x=102 → 92`，深腔探舌）
+     - `F025..F044`（20 帧：原 `focus_lick` 吐舌表情因人工反馈不自然已弃用，现全部替换为闭嘴微笑 `focus_smile`，零舌头不张口）
      - `F045..F050`（4 帧 `smug` + 2 帧 `talking`）
      - `F054..F056`（3 帧 `smug`：`x=105 → 94`）
    - `stone_cutting_v3_showcase_*`（9 个分支 × 7 帧 `F002..F008` = 63 / 120 帧）：
@@ -48,12 +48,17 @@
    - 运行时 `AnimationRegistry.scan_directory("res://assets/animations")` + `build_sprite_frames()` 实测：
      - `scan_ok=true`, `total_anims=23`, `errors=0`
      - `v3_anims=12`, `v3_total_frames=188` → **`[GODOT_QA] PASSED`**。
-2. **自动化回归测试套件（13 / 13 PASS）**：
-   - `tests/test_flork_mouth_v4.py`（6/6 PASS）：尺寸与硬 Alpha、嘴腔透空、下颌/颈部与闭嘴右廓连续性、双眼完整性、嘴部深度严格单调递进（`70 < 78 < 83 < 88 < 98`）。
-   - `tests/test_stone_cutting_v3_qa.py`（7/7 PASS）：
+2. **自动化回归测试套件（15 / 15 PASS）**：
+   - `tests/test_flork_mouth_v4.py`（7/7 PASS）：尺寸与硬 Alpha、嘴腔透空、下颌/颈部与闭嘴右廓连续性、双眼完整性、嘴部深度严格单调递进（`70 < 78 < 83 < 88 < 98`）、以及 `focus_smile` 闭嘴微笑（零舌头、不张口、克制微弧、`focus_lick` 兼容别名逐像素一致）专项断言。
+   - `tests/test_stone_cutting_v3_qa.py`（8/8 PASS）：
      - V2（全部 7 目录）、原始 G0/G2 冻结动画（`idle`/`stone_cutting`/`stone_showcase`/`stone_cutting_return`）、`assets/characters/locked/`、静态资产、`scripts/`、`scenes/`、`project.godot` 相对 `origin/main` **零改动**；
      - 12 个 V3 `manifest.json` 校验通过（共 188 帧，`on_complete` 链路完整）；
      - 全部 188 帧 PNG 严格 `480x280` 硬 Alpha `{0, 255}` 且对应 `.png.import` 均保持 `compress/mode=0`、`mipmaps/generate=false`；
-     - 分层无四只手残留、桌下无躯干底线穿帮、气泡不遮挡 `!!!`、`return F012` 与 `idle F001` 水平偏差 ≤ 5px。
+     - 分层无四只手残留、桌下无躯干底线穿帮、气泡不遮挡 `!!!`、`return F012` 与 `idle F001` 水平偏差 ≤ 5px；
+     - **V3 `base` `F025..F044` 全部 20 帧切割动作零舌头像素残留**（已全面替换为 `focus_smile` 闭嘴微笑）。
+3. **表情替换同步修订记录（`focus_lick` → `focus_smile`）**：
+   - 用户反馈吐舌版本不自然，已弃用吐舌设计；
+   - 新增闭嘴微笑表情 `focus_smile`（基于 `neutral_closed` 改为轻微弯曲的闭合嘴线，保持 `Mouth = Head Opening` 与 `tiny` 双豆眼，零舌头、不张口、不夸张），并保留 `focus_lick` 作为兼容别名指向同一闭嘴微笑实现；
+   - 已定向重建 `stone_cutting_v3_base`（`F025..F044` 全部 20 帧更新）及全部 V3/V4 预览图与故事板，未影响任何已验收深张嘴几何及冻结基线资产。
 3. **人工目检视觉 QA 抽样**：
    - 已逐帧目检 `base/F001`、`base/F011`、`base/F028`、`base/F036`、`multifacet_prism/F006`、`split_pair/F006`、`dud_plain/F006`、`cracked_mixed/F006`、`return/F012`，以及 `stone_cutting_v3_storyboard.png` 与 `stone_cutting_v3_branch_overview.png`，确认全部画面干净、连贯、无穿帮。

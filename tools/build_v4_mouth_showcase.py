@@ -5,7 +5,7 @@ tools/build_v4_mouth_showcase.py
 1. 方案 A/B/C 单表情 160px 原图与 4x 放大图
 2. 方案 A/B/C Godot 实际场景缩放视图 (480x280 切石工作台场景)
 3. neutral_closed -> talking -> yelling 自然过渡对比图与动态 GIF
-4. focus_lick, laughing, shocked 重点表情原图、4x、场景视图与动画 GIF
+8. focus_smile, laughing, shocked 重点表情原图、4x、场景视图与动画 GIF
 5. 综合全景对比看板 FLORK_MOUTH_V4_SHOWCASE.png
 """
 
@@ -73,7 +73,7 @@ def main():
         ("yelling", "A", "yelling_A"),
         ("yelling", "B", "yelling_B"),
         ("yelling", "C", "yelling_C"),
-        ("focus_lick", "B", "focus_lick"),
+        ("focus_smile", "B", "focus_smile"),
         ("laughing", "B", "laughing"),
         ("shocked", "B", "shocked"),
     ]
@@ -111,7 +111,7 @@ def main():
         build_transition_gif([neutral_4x, t_4x, y_4x], OUT_DIR / f"transition_{v}_4x.gif", duration_ms=450)
 
     # 重点表情专用演示 GIF (闭嘴 -> 表情 往复循环)
-    for sp in ["focus_lick", "laughing", "shocked"]:
+    for sp in ["focus_smile", "laughing", "shocked"]:
         sp_img = rendered_160[sp]
         sp_4x = rendered_4x[sp]
         build_transition_gif([neutral, sp_img], OUT_DIR / f"{sp}_preview_160.gif", duration_ms=600)
@@ -154,7 +154,7 @@ def main():
     # - 顶部权威参考图原貌与核心准则
     # - 旧版 V3 尖 V 形缺陷剖析 vs 新版 V4 C/U 形原理解析
     # - 方案 A/B/C 三阶对比大矩阵 (含参数标定、4x 放大、Godot 实际场景图)
-    # - 重点表情 (focus_lick, laughing, shocked) 特写与验收说明
+    # - 重点表情 (focus_smile, laughing, shocked) 特写与验收说明
     board_w = 1480
     board_h = 2100
     board = Image.new("RGBA", (board_w, board_h), (255, 255, 255, 255))
@@ -221,9 +221,9 @@ def main():
     b_dr.text((45, m2_y + 10), "SECTION 2: 方案 A / B / C 对比矩阵（Talking & Yelling 原图、4x 放大、Godot 480x280 真实视距）", fill=COLOR_OUTLINE, font=font_section)
 
     variants_info = [
-        ("方案 A (紧凑型 / Compact)", "A", "Talking 外口开度 14px，深度 99；Yelling 外口开度 24px，深度 95，下颌下沉适度。适合克制微动态。"),
-        ("方案 B (标准经典型 / Balanced Classic - 强烈推荐！)", "B", "Talking 外口开度 18px，内角深 99，下颌下沉 6px；Yelling 仰头高开 28px，内角深 91，下颌下沉 10px。最贴合原始参考图！"),
-        ("方案 C (夸张开阔型 / Expressive Wide-Open)", "C", "Talking 外口开度 22px，深度 96；Yelling 极深外口 32px，内角深入 87，下颌下沉 13px。张力极强的大开合。")
+        ("方案 A (紧凑型 / Compact)", "A", "Talking 内切点 x=90 (深 28px)；Yelling 内切点 x=75 (深 43px)，下颌下沉适度。"),
+        ("方案 B (标准经典型 / Balanced Classic - 正式验收基准)", "B", "Talking 内切点 x=88 (深 30px)；Yelling 仰头深腔 x=70 (深 48px，接近闭嘴线 x≈66)。"),
+        ("方案 C (夸张开阔型 / Expressive Wide-Open)", "C", "Talking 内切点 x=86 (深 32px)；Yelling 极深内切 x=68 (深 50px)，张力极强。")
     ]
 
     for v_idx, (v_title, v_code, v_note) in enumerate(variants_info):
@@ -267,16 +267,16 @@ def main():
         board.alpha_composite(sc_y, (1120, card_y + 55))
         b_dr.text((1160, card_y + 225), "Godot 场景视角: Yelling", fill=COLOR_OUTLINE, font=font_small)
 
-    # 模块 3：重点表情 (Focus Lick, Laughing, Shocked)
+    # 模块 3：重点表情 (Focus Smile, Laughing, Shocked)
     m3_y = 1390
     b_dr.rectangle([30, m3_y, board_w - 30, m3_y + 400], fill=(248, 250, 252, 255), outline=COLOR_BORDER, width=2)
     b_dr.rectangle([30, m3_y, board_w - 30, m3_y + 40], fill=(241, 245, 249, 255))
-    b_dr.text((45, m3_y + 10), "SECTION 3: 重点专项表情视觉交付（Focus Lick 探舌、Laughing 大笑、Shocked 震惊）", fill=COLOR_OUTLINE, font=font_section)
+    b_dr.text((45, m3_y + 10), "SECTION 3: 重点专项表情视觉交付（Focus Smile 闭嘴微笑、Laughing 大笑、Shocked 震惊）", fill=COLOR_OUTLINE, font=font_section)
 
     special_cards = [
-        ("Focus Lick (切石专注舔唇)", "focus_lick", "舌头从嘴腔内部自然探出舔向上唇檐，绝非嘴边贴纸！左眼 wink 短线，右眼全神贯注盯石。"),
-        ("Laughing (放声大笑 / LOL)", "laughing", "深广笑口 C 形大腔体，双眼 >< 紧闭笑眼，四周环绕欢笑声波，下颌明显大开。"),
-        ("Shocked (极度震惊 / !!!)", "shocked", "大张嘴下颌拉长下垂，双眼圆瞪大黑球，头顶连续锯齿感叹号 !!!，极具冲击力。")
+        ("Focus Smile (切石专注闭嘴微笑)", "focus_smile", "已弃用吐舌版本！基于闭嘴平直线改为轻微弯曲闭合嘴线，无舌头不张口，专注小得意。"),
+        ("Laughing (放声大笑 / LOL)", "laughing", "深广笑口 C 形大腔体 (x=83)，双眼 >< 紧闭笑眼，四周环绕欢笑声波，下颌明显大开。"),
+        ("Shocked (极度震惊 / !!!)", "shocked", "大张嘴深腔 (x=78) 下颌显著下沉，tiny 双黑豆眼，右侧感叹号 !!!，极具冲击力。")
     ]
 
     for s_idx, (s_title, s_name, s_desc) in enumerate(special_cards):
@@ -296,8 +296,12 @@ def main():
         b_dr.text((cx + 230, m3_y + 300), "4x 嘴腔特写", fill=COLOR_OUTLINE, font=font_small)
 
         # 验证提示
-        b_dr.text((cx + 15, m3_y + 330), "[√] 嘴腔透明通透 [√] 3px 连续硬轮廓", fill=(22, 101, 52, 255), font=font_small)
-        b_dr.text((cx + 15, m3_y + 350), "[√] 下颌与肩部无冲突 [√] 零 Alpha 污染", fill=(22, 101, 52, 255), font=font_small)
+        if s_name == "focus_smile":
+            b_dr.text((cx + 15, m3_y + 330), "[√] 闭嘴微弧零舌头 [√] 3px 连续硬轮廓", fill=(22, 101, 52, 255), font=font_small)
+            b_dr.text((cx + 15, m3_y + 350), "[√] 嘴线一体不悬浮 [√] 零 Alpha 污染", fill=(22, 101, 52, 255), font=font_small)
+        else:
+            b_dr.text((cx + 15, m3_y + 330), "[√] 嘴腔透明通透 [√] 3px 连续硬轮廓", fill=(22, 101, 52, 255), font=font_small)
+            b_dr.text((cx + 15, m3_y + 350), "[√] 下颌与肩部无冲突 [√] 零 Alpha 污染", fill=(22, 101, 52, 255), font=font_small)
 
     # 底部验收与交付声明
     m4_y = 1820

@@ -130,7 +130,7 @@ class TestStoneCuttingV3QA(unittest.TestCase):
 
     def test_04_character_layer_separation_no_ghost_limbs_no_torso_leak(self):
         """直接验证角色分层：动态姿势下原版垂臂 100% 剥离、躯干层 y>=160 全透明、双腿层不含躯干底线"""
-        for expr in ("neutral_closed", "talking", "focus_lick", "laughing", "shocked", "worried", "disappointed"):
+        for expr in ("neutral_closed", "talking", "focus_smile", "laughing", "shocked", "worried", "disappointed"):
             layers = render_character_layers(expr_id=expr, arm_l_pose="hold_gem", arm_r_pose="hold_gem")
             body_arr = np.array(layers["body"])
             legs_arr = np.array(layers["legs"])
@@ -183,6 +183,16 @@ class TestStoneCuttingV3QA(unittest.TestCase):
 
         dx = abs(head_center_x(ret_im) - head_center_x(idle_im))
         self.assertLessEqual(dx, 5, f"Return F012 head center misaligned vs idle by {dx}px")
+
+    def test_08_v3_base_cutting_frames_use_focus_smile_without_tongue(self):
+        """验证 V3 主动作 F025..F044 全部 20 帧切割动作已替换为闭嘴微笑，绝无舌头像素残留"""
+        tongue_rgb = {(251, 113, 133), (225, 29, 72)}
+        for f_idx in range(25, 45):
+            p = ANIM_DIR / f"stone_cutting_v3_base/frames/F{f_idx:03d}.png"
+            arr = np.array(Image.open(p).convert("RGBA"))
+            for r, g, b in tongue_rgb:
+                has_t = bool(np.any((arr[:, :, 0] == r) & (arr[:, :, 1] == g) & (arr[:, :, 2] == b) & (arr[:, :, 3] == 255)))
+                self.assertFalse(has_t, f"Legacy tongue color ({r},{g},{b}) found in V3 base {p.name}!")
 
 
 if __name__ == "__main__":

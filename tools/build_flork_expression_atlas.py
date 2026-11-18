@@ -10,8 +10,8 @@ tools/build_flork_expression_atlas.py
    - 彻底废除尖锐浅 V 形折线，统一采用可控深度的深嘴腔几何引擎 draw_open_mouth_expression。
 2. 深度层级标准 (160x160 基准，闭嘴口缝左端 x ≈ 66，头右缘 x ≈ 118)：
    - neutral_closed: 闭嘴基准口缝深度 slit left x ≈ 66 (口缝长度 52px)
+   - focus_smile:    闭嘴微笑 (基于 neutral_closed 轻微弯曲闭合嘴线，无舌头不张口；兼容别名 focus_lick)
    - confused:   inner_tip_x = 98.0 (内切深 20px)
-   - focus_lick: inner_tip_x = 92.0 (内切深 26px)
    - talking:    inner_tip_x = 88.0 (内切深 30px)
    - laughing:   inner_tip_x = 83.0 (内切深 35px)
    - shocked:    inner_tip_x = 78.0 (内切深 40px)
@@ -519,22 +519,25 @@ def render_flork_expression(expr_id: str) -> Image.Image:
         dr.line([(123, 54), (128, 57)], fill=COLOR_OUTLINE, width=2)
         return enforce_hard_alpha(im)
 
-    # 13. focus_lick (专注舔唇 - inner_tip_x = 92.0，内切深 26px，舌头从深腔自然探出)
-    elif expr_id == "focus_lick":
-        im, _ = draw_open_mouth_expression(
-            base,
-            inner_tip_x=92.0,
-            notch_top_y=43.0,
-            notch_mid_y=48.0,
-            notch_bottom_y=53.0,
-            upper_lip_entry=(118.0, 43.0),
-            lower_jaw_exit=(111.0, 53.0),
-            corner_r=3.6,
-            has_tongue=True
-        )
+    # 13. focus_smile (专注闭嘴微笑：轻微弯曲闭合嘴线，零舌头不张口；保留 focus_lick 作为兼容别名)
+    elif expr_id in ("focus_smile", "focus_lick"):
+        im = clear_closed_mouth_face(base, clear_eyes=True)
         dr = ImageDraw.Draw(im)
-        dr.line([(77, 40), (83, 40)], fill=COLOR_OUTLINE, width=2)
-        draw_eye_dot(dr, 105, 39)
+        # 基于 neutral_closed 平直口缝，改为轻微柔和弯曲的闭合嘴线（无缝贴合右侧头部外轮廓）
+        p0 = (117.0, 47.0)
+        p1 = (91.0, 51.0)
+        p2 = (67.0, 45.0)
+        pts = []
+        n_steps = 24
+        for i in range(n_steps + 1):
+            t = i / n_steps
+            px = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t ** 2 * p2[0]
+            py = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t ** 2 * p2[1]
+            pts.append((int(round(px)), int(round(py))))
+        dr.line(pts, fill=COLOR_OUTLINE, width=3, joint="curve")
+        # 保持 tiny 双黑豆眼（专注微前视）
+        draw_eye_dot(dr, 81, 41)
+        draw_eye_dot(dr, 106, 41)
         return enforce_hard_alpha(im)
 
     # 14. happy (展示欣喜开口 - inner_tip_x = 90.0)
@@ -613,7 +616,7 @@ def generate_expression_atlas():
         ("shocked", "Shocked (!!!)", "深大嘴 (x=78) / 惊叹号"),
         ("sleepy", "Sleepy", "微垂闭嘴 / 闭眼 / z z Z"),
         ("laughing", "Laughing (LOL)", "大笑口 (x=83) / >< 笑眼"),
-        ("focus_lick", "Focus Lick [专用]", "深腔探舌 (x=92) / wink"),
+        ("focus_smile", "Focus Smile [专用]", "闭嘴微弧微笑 / 专注小得意"),
         ("happy", "Happy [专用]", "欣喜口 (x=90) / 翡翠闪光"),
         ("disappointed", "Disappointed [专用]", "下耷闭嘴 / 死鱼眼 / 冷汗"),
     ]
@@ -675,7 +678,7 @@ def generate_expression_atlas():
     draw.text((x0 + 12, y0 + 60), "[√] yelling 最深切入点 x=70.0", fill=COLOR_OUTLINE, font=font_desc)
     draw.text((x0 + 12, y0 + 82), "[√] 眼睛保持 tiny 黑豆点/短线", fill=COLOR_OUTLINE, font=font_desc)
     draw.text((x0 + 12, y0 + 104), "[√] 保持袜子体态，禁长鸟喙", fill=COLOR_OUTLINE, font=font_desc)
-    draw.text((x0 + 12, y0 + 126), "[√] 舔舌从深腔自然向外探出", fill=COLOR_OUTLINE, font=font_desc)
+    draw.text((x0 + 12, y0 + 126), "[√] 专注微笑：微弯闭合嘴线无舌头", fill=COLOR_OUTLINE, font=font_desc)
     draw.text((x0 + 12, y0 + 148), "[X] 严禁闭合脸上画悬浮笑嘴", fill=(220, 38, 38, 255), font=font_desc)
     draw.text((x0 + 12, y0 + 170), "[X] 严禁浅 V 型小缺口敷衍", fill=(220, 38, 38, 255), font=font_desc)
     draw.text((x0 + 12, y0 + 198), "状态: V4 嘴部深度修正版", fill=(79, 70, 229, 255), font=font_desc)

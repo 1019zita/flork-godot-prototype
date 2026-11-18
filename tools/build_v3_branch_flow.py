@@ -35,7 +35,7 @@ base_steps = [
     "F01-F08: 身后抱出切石机 (双手环抱)",
     "F09-F16: 稳固落桌 (受力下沉震动)",
     "F17-F24: 取原石推入夹具锁紧",
-    "F25-F32: focus_lick 启动下压微震",
+    "F25-F32: focus_smile 启动下压微震",
     "F33-F44: 持续切割 碎屑火花飞溅",
     "F45-F50: 停机抬杆 粉尘沉降期待",
     "F51-F56: 松开夹具 胸前托举玉石",
@@ -48,7 +48,7 @@ base_thumb_p = ROOT / "assets/animations/stone_cutting_v3_base/frames/F036.png"
 if base_thumb_p.exists():
     b_th = Image.open(base_thumb_p).resize((200, 116), Image.Resampling.NEAREST)
     img.alpha_composite(b_th, (46, 480))
-    draw.text((46, 604), "切割帧 F036: focus_lick + 飞屑火花", fill=(100, 116, 139, 255), font=font_desc)
+    draw.text((46, 604), "切割帧 F036: focus_smile + 飞屑火花", fill=(100, 116, 139, 255), font=font_desc)
 
 # 中间：Godot 抽样核心
 sampler_box = [290, 310, 470, 450]
