@@ -1,6 +1,6 @@
 # Stone Cutting V3 — 10 大展示结果分支资产映射说明文档
 
-> **总览图**：[`docs/screenshots/v3/JADE_RESULT_ASSET_CATALOG.png`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/screenshots/v3/JADE_RESULT_ASSET_CATALOG.png)
+> **总览图**：[`docs/screenshots/v3/JADE_RESULT_ASSET_CATALOG.png`](screenshots/v3/JADE_RESULT_ASSET_CATALOG.png)
 
 ## 一、10 大展示分支规范定义表
 

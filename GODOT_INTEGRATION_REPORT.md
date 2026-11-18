@@ -2,8 +2,8 @@
 
 > **项目阶段**：Flork Desktop Pet — Godot Migration Phase G0  
 > **报告日期**：2026-11-12  
-> **独立原型工程路径**：`C:\Users\ASUS\Desktop\Flork-Godot-Prototype`  
-> **现有正式工程状态**：`c:\Users\ASUS\Desktop\flork` 全程**零改动**（Tauri / Rust / TypeScript 与原始 `pixel_assets/`、Gate B 序列帧均保持原状，未删除或修改）
+> **独立原型工程路径**：`<REPO_ROOT>`  
+> **现有正式工程状态**：`<LEGACY_FLORK_REPO>` 全程**零改动**（Tauri / Rust / TypeScript 与原始 `pixel_assets/`、Gate B 序列帧均保持原状，未删除或修改）
 
 ---
 
@@ -19,7 +19,7 @@ Phase G0 目标是在**完全隔离于现有 Tauri 正式工程**的前提下，
 
 详见 [docs/ENVIRONMENT_AND_REFERENCE_AUDIT.md](docs/ENVIRONMENT_AND_REFERENCE_AUDIT.md)，核心决策摘要如下：
 
-1. **引擎环境**：本地审计未发现可用历史 Godot 工程后，从官方 Release 下载 `Godot_v4.7.2-stable_win64.exe.zip`（`86,013,866 bytes`）并完成官方 `SHA512-SUMS.txt` 逐字节校验，安装至 `C:\Tools\Godot\`（实测版本 `4.7.2.stable.official.ed1daf0bf`）。
+1. **引擎环境**：本地审计未发现可用历史 Godot 工程后，从官方 Release 下载 `Godot_v4.7.2-stable_win64.exe.zip`（`86,013,866 bytes`）并完成官方 `SHA512-SUMS.txt` 逐字节校验，安装至 `<GODOT_INSTALL_DIR>/`（实测版本 `4.7.2.stable.official.ed1daf0bf`）。
 2. **开源参考复用策略**：
    - 参考 `ExtraNick/Chatty_desktop_pet`（MIT）与 `lizi-garden/VPet-Godot`（MIT）的透明置顶、不抢焦点与 `low_processor_mode=true` 配置；
    - 深度借鉴 `sumithmitsuhito-art/xsl-desktop-pet`（Apache-2.0）的 Windows 工程规避方案：`mouse_passthrough_polygon` 底层通过 Win32 `SetWindowRgn` 裁切窗口区域，必须对动作并集求凸包并外扩安全边距、移动后显式刷新轮廓、启用 `gui_embed_subwindows=false` 以防原生菜单被主窗裁切；
@@ -78,7 +78,7 @@ Phase G0 目标是在**完全隔离于现有 Tauri 正式工程**的前提下，
 ### 4. Viewport RGBA 像素画质与关键帧视觉检视
 - 通过 `--dump-frames` 采集实际 OpenGL Viewport RGBA 帧并目检 `F01 / F13 / F21 / F26 / F38 / F40`：
   - 四角 Alpha 均严格为 `0`（真透明无黑底、无灰边、无抗锯齿半透明毛边）；
-  - `2×` Nearest Neighbor 像素棱角 100% 锐利；F13 砸桌、F21 单闭眼并斜向左上舔唇、F26 飞屑火星、F38 帝王绿四角星芒与 F40 温和微笑定格表现完整；HUD 文本（`⏳ 切割中` / `CUT | F21/40` / `SHOW | F38/40` 等）无溢出或截断。
+  - `2×` Nearest Neighbor 像素棱角 100% 锐利；F13 砸桌、F21 单闭眼并斜向左上舔唇（注：该舔唇表现属于历史 Phase G0 版本记录，后续 Stone Cutting V3 已弃用并由闭嘴微笑 `focus_smile` 替代）、F26 飞屑火星、F38 帝王绿四角星芒与 F40 温和微笑定格表现完整；HUD 文本（`⏳ 切割中` / `CUT | F21/40` / `SHOW | F38/40` 等）无溢出或截断。
 
 ![6关键帧实机 Viewport 透明棋盘格对比](docs/screenshots/keyframe_viewport_sheet.png)
 
@@ -106,7 +106,7 @@ Phase G0 目标是在**完全隔离于现有 Tauri 正式工程**的前提下，
 
 1. **未实现动态闲置/多动作循环**：目前 `IDLE` 固定使用 `F01` 静态场景帧（确保起手瞬间与桌面工作台 100% 零偏移对齐）；多动作（呼吸微动、看料手电、行走等）属后续 Phase 动作扩展范围。
 2. **未接入正式游戏逻辑与音效**：无独立音效（切割电锯声/石开叮声）、无随机翡翠品质系统、无经济或对话 AI。
-3. **仅含桌面工程运行配置，未导出独立单文件发布包 (`.exe`/PCK export template)**：当前通过安装至 `C:\Tools\Godot\` 的 Godot 4.7.2 直接运行；若需打包无引擎依赖的单文件分发版，需在后续阶段安装 Export Templates。
+3. **仅含桌面工程运行配置，未导出独立单文件发布包 (`.exe`/PCK export template)**：当前通过安装至 `<GODOT_INSTALL_DIR>/` 的 Godot 4.7.2 直接运行；若需打包无引擎依赖的单文件分发版，需在后续阶段安装 Export Templates。
 4. **未接入单实例互斥锁与跨重启记忆位置**：当前每次启动固定定位到主工作区右下基准位置。
 
 ---
@@ -131,13 +131,13 @@ Phase G0 目标是在**完全隔离于现有 Tauri 正式工程**的前提下，
 
 ```powershell
 # 1. 标准模式启动（带底部可收起测试控制栏）
-C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe --path C:\Users\ASUS\Desktop\Flork-Godot-Prototype
+godot --path <REPO_ROOT>
 
 # 2. 纯净桌宠模式启动（无底部条，仅纯像素角色与右键/托盘操作）
-C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe --path C:\Users\ASUS\Desktop\Flork-Godot-Prototype -- --clean-pet
+godot --path <REPO_ROOT> -- --clean-pet
 
 # 3. 自动触发一次完整 40 帧切石头并保留控制台日志
-C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe --path C:\Users\ASUS\Desktop\Flork-Godot-Prototype -- --auto-cut
+godot-console --path <REPO_ROOT> -- --auto-cut
 ```
 
 ### 建议人工快速核对清单（约 1 分钟）

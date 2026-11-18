@@ -1,8 +1,8 @@
 # Phase G0 环境审计与参考工程评估记录
 
 > 审计日期：2026-11-11  
-> 原型目录：`C:\Users\ASUS\Desktop\Flork-Godot-Prototype`  
-> 原正式工程（只读，零改动）：`c:\Users\ASUS\Desktop\flork`
+> 原型目录：`<REPO_ROOT>`  
+> 原正式工程（只读，零改动）：`<LEGACY_FLORK_REPO>`
 
 ---
 
@@ -14,20 +14,20 @@
 | 检查路径 | 存在情况 | `project.godot` 数量 | 结论 |
 |---|---|---:|---|
 | `D:\Projects\godot-desktop-pet-base` / `D:\Projects` | 目录不存在 | 0 | 无历史工程遗留 |
-| `c:\Users\ASUS\Desktop\flork` | 存在（Tauri + TypeScript 正式工程） | 0 | 无 Godot 工程，含已通过 Gate B 的 `pixel_assets/` |
-| `C:\Users\ASUS\Documents` | 存在 | 0 | 无 Godot 工程 |
-| `C:\Users\ASUS\Downloads` | 存在 | 0 | 无 Godot 工程或安装包 |
-| `C:\Users\ASUS\Desktop` | 存在 | 0（建库前） | 建库前不存在 `Flork-Godot-Prototype` |
+| `<LEGACY_FLORK_REPO>` | 存在（Tauri + TypeScript 正式工程） | 0 | 无 Godot 工程，含已通过 Gate B 的 `pixel_assets/` |
+| `<USER_HOME>/Documents` | 存在 | 0 | 无 Godot 工程 |
+| `<USER_HOME>/Downloads` | 存在 | 0 | 无 Godot 工程或安装包 |
+| `<USER_DESKTOP>` | 存在 | 0（建库前） | 建库前不存在 `Flork-Godot-Prototype` |
 | `%APPDATA%\Godot\projects.cfg` | 不存在 | — | 本机从未运行或登记过 Godot 工程 |
 
 ### 2. Godot 引擎检查与官方安装
-建库前对 `PATH`、`C:\Tools`、`C:\Godot`、`C:\Users\ASUS\AppData\Local\Programs\Godot` 均未检测到 Godot 可执行文件。  
+建库前对 `PATH`、`C:\Tools`、`C:\Godot`、`<LOCALAPPDATA>\Programs\Godot` 均未检测到 Godot 可执行文件。  
 按阶段策略执行**规则 D（新建独立干净原型工程 + 安装官方稳定版 Godot）**：
 
-- 目标安装路径：`C:\Tools\Godot\`
+- 目标安装路径：`<GODOT_INSTALL_DIR>/`
 - 安装版本：**Godot Engine 4.7.2-stable (Windows 64-bit Standard / GDScript)**
 - 官方发布页：`https://github.com/godotengine/godot/releases/tag/4.7.2-stable`
-- 下载校验：下载官方 `Godot_v4.7.2-stable_win64.exe.zip`（`86,013,866 bytes` / 约 `82.0 MiB`）与 `SHA512-SUMS.txt` 并执行 SHA-512 校验（`83decd58fdf67b9d657958...da2259993`，严格匹配），随后解压至 `C:\Tools\Godot\`，实测 `Godot_v4.7.2-stable_win64_console.exe --version` 输出 `4.7.2.stable.official.ed1daf0bf`。
+- 下载校验：下载官方 `Godot_v4.7.2-stable_win64.exe.zip`（`86,013,866 bytes` / 约 `82.0 MiB`）与 `SHA512-SUMS.txt` 并执行 SHA-512 校验（`83decd58fdf67b9d657958...da2259993`，严格匹配），随后解压至 `<GODOT_INSTALL_DIR>/`，实测 `Godot_v4.7.2-stable_win64_console.exe --version` 输出 `4.7.2.stable.official.ed1daf0bf`。
 
 ---
 
@@ -46,6 +46,6 @@
 
 ## 三、资产导入策略与不修改旧工程声明
 
-1. 本原型完整独立位于 `C:\Users\ASUS\Desktop\Flork-Godot-Prototype`，**未改动** `c:\Users\ASUS\Desktop\flork` 下任意 Tauri、Rust、TS 代码或原始美术。
+1. 本原型完整独立位于 `<REPO_ROOT>`，**未改动** `<LEGACY_FLORK_REPO>` 下任意 Tauri、Rust、TS 代码或原始美术。
 2. 直接接入 `pixel_assets/animations/stone_cutting/frames/frame_01.png` ~ `frame_40.png`（40 张 `240×140 RGBA` 透明底 PNG）及 `timeline.json`，**未采用 GIF 扣底**，保证零脏边与严格时间轴一致性。
 3. 全局禁用贴图压缩与 Mipmap，锁定 `CanvasItem.TEXTURE_FILTER_NEAREST` 并以 `480×280`（整数 `2×`）作为逻辑窗口尺寸，确保像素边缘 100% 锐利。

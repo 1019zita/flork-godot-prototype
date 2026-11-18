@@ -82,16 +82,16 @@
 
 ---
 
-## 5. 本轮是否尚未重绘 V3 全套动画
+## 5. 当轮（嘴部深度阶段）是否尚未重绘 V3 全套动画
 
-**是，尚未重绘。**
+**当轮（2026-11-16 嘴部深度专项验收阶段）尚未重绘。**
 
-按照用户指令约束，本轮严格遵循：
-- **只聚焦修嘴型生成器与生成验收对比图**；
-- **禁止覆盖已有 V2/V3 动画帧**；
-- **禁止全量重跑 `build_stone_cutting_v3.py`**（尚未生成 188 帧动画序列）；
-- **禁止改动正式冻结基线与 `project.godot`**；
-- 待本次嘴部深度（尤其是 yelling 与 talking 的深度梯度）通过人工视觉验收后，再在后续阶段进行动画帧的统一重绘。
+> **后续完结注记（2026-11-18）**：在嘴部深度方案通过人工验收后，已于同一分支 `fix/flork-mouth-geometry-v4` 后续提交（`9c48550`、`b7424bf`）完成了 Stone Cutting V3 受影响帧更新、6 层 Z-Order 视觉收尾、`focus_lick` → `focus_smile` 替换，并经 PR #1（`0819603`）合入 `main` 正式冻结。当前 V3 最终状态为 **`FROZEN / ACCEPTED / MAIN`**，最新验收依据请见 [`docs/STONE_CUTTING_V3_VISUAL_QA_REPORT.md`](STONE_CUTTING_V3_VISUAL_QA_REPORT.md) 与 [`docs/animation/FROZEN_ANIMATION_BASELINES.md`](animation/FROZEN_ANIMATION_BASELINES.md)。
+
+当轮严格遵循的阶段约束记录（历史档案）：
+- 只聚焦修嘴型生成器与生成验收对比图；
+- 当轮未覆盖已有 V2/V3 动画帧，未全量重跑 `build_stone_cutting_v3.py`；
+- 未改动正式冻结基线与 `project.godot`。
 
 ---
 

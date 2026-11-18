@@ -1,6 +1,6 @@
 # Flork 动画描述文件规范（`manifest.json` Schema v1.0）
 
-本文档定义 `Flork-Godot-Prototype` 通用动画注册系统的声明式配置规范。后续 Agent 或美术协作者新增动画时，只需按照本规范提供逐帧 PNG 与 `manifest.json`，Godot 运行时与 [`AnimationRegistry`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_registry.gd) 即可自动识别、校验并注册到状态机、碰撞穿透多边形与测试栏。
+本文档定义 `Flork-Godot-Prototype` 通用动画注册系统的声明式配置规范。后续 Agent 或美术协作者新增动画时，只需按照本规范提供逐帧 PNG 与 `manifest.json`，Godot 运行时与 [`AnimationRegistry`](../scripts/animation_registry.gd) 即可自动识别、校验并注册到状态机、碰撞穿透多边形与测试栏。
 
 ## 1. 标准目录结构
 
@@ -29,7 +29,7 @@ assets/animations/
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :---: | :--- | :--- |
 | `schema_version` | `string` | 推荐 | `"1.0"` | 描述文件结构版本号 |
-| `id` | `string` | **是** | — | 全局唯一动画标识（如 `"idle"`、`stone_cutting`）。重复 `id` 将被 [`AnimationRegistry`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_registry.gd) 报错拒绝 |
+| `id` | `string` | **是** | — | 全局唯一动画标识（如 `"idle"`、`stone_cutting`）。重复 `id` 将被 [`AnimationRegistry`](../scripts/animation_registry.gd) 报错拒绝 |
 | `display_name` | `string` | 推荐 | 同 `id` | 测试控制栏按钮与右键/托盘菜单显示名称（简体中文短词，建议 2~4 字） |
 | `description` | `string` | 否 | `""` | 人类可读的动作说明 |
 | `playback_mode` | `string` | **是** | — | 播放模式，严格限定 `"loop"` \| `"one_shot"` \| `"hold"` |
@@ -131,7 +131,7 @@ assets/animations/
 
 ## 5. 注册表自动校验规则
 
-[`AnimationRegistry`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_registry.gd) 执行目录扫描时保证以下失败快检（Fail-Fast）：
+[`AnimationRegistry`](../scripts/animation_registry.gd) 执行目录扫描时保证以下失败快检（Fail-Fast）：
 
 1. 缺失 `id`、`playback_mode` 非法或 `frames` 为空 → 记录错误并拒收该动画。
 2. 存在重复 `id` → 保留先扫描到的有效动画，报错拒收重复项。
