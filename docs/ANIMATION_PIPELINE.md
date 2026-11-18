@@ -10,10 +10,10 @@
 
 核心组件分工：
 
-- [`AnimationRegistry`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_registry.gd)：负责扫描 `assets/animations/*/manifest.json`、校验 schema 与图片尺寸、检查 `on_complete` 引用，并生成通用 `SpriteFrames`。
-- [`FlorkAnimationController`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_controller.gd)：负责按配置执行 `loop` / `one_shot` / `hold` 播放模式、非均匀时长、优先级抢占、`play_sequence` 串联与 `[FLORK_EVT]` 帧事件派发。
-- [`FlorkInteractionController`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/interaction_controller.gd)：在加载或热重载时自动为所有已注册动画计算行极值外凸包与穿透热区，并动态绑定可选快捷键。
-- [`FlorkPetWindow`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/pet_window.gd)：基于 [`get_ui_animations()`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_controller.gd#L168-L169) 自动生成 HUD 测试按钮与右键/托盘菜单项。
+- [`AnimationRegistry`](../scripts/animation_registry.gd)：负责扫描 `assets/animations/*/manifest.json`、校验 schema 与图片尺寸、检查 `on_complete` 引用，并生成通用 `SpriteFrames`。
+- [`FlorkAnimationController`](../scripts/animation_controller.gd)：负责按配置执行 `loop` / `one_shot` / `hold` 播放模式、非均匀时长、优先级抢占、`play_sequence` 串联与 `[FLORK_EVT]` 帧事件派发。
+- [`FlorkInteractionController`](../scripts/interaction_controller.gd)：在加载或热重载时自动为所有已注册动画计算行极值外凸包与穿透热区，并动态绑定可选快捷键。
+- [`FlorkPetWindow`](../scripts/pet_window.gd)：基于 [`get_ui_animations()`](../scripts/animation_controller.gd#L168-L169) 自动生成 HUD 测试按钮与右键/托盘菜单项。
 
 ## 2. 新增一个动画的标准 5 步工作流
 
@@ -29,7 +29,7 @@
 
 ### 第 3 步：编写 `manifest.json`
 
-参照 [ANIMATION_MANIFEST_SCHEMA.md](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/ANIMATION_MANIFEST_SCHEMA.md) 在 `assets/animations/<your_anim_id>/manifest.json` 中填写：
+参照 [ANIMATION_MANIFEST_SCHEMA.md](ANIMATION_MANIFEST_SCHEMA.md) 在 `assets/animations/<your_anim_id>/manifest.json` 中填写：
 
 - 唯一的 `"id"`（建议小写蛇形命名，如 `"greet_customer"`）
 - `"playback_mode"`：`loop` / `one_shot` / `hold`
@@ -41,9 +41,9 @@
 
 1. **离线导入与烘培检验（可选）**：
    ```powershell
-   C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe --path C:\Users\ASUS\Desktop\Flork-Godot-Prototype --headless --import --quit
+   godot-console --path <REPO_ROOT> --headless --import --quit
    ```
-2. **热重载实机试用**：无需修改任何 `.gd` / `.tscn`，直接点击桌宠左下角测试栏的 **`↻`（重载）** 按钮，或调用 `pet_scene.reload_animation_registry()`。注意：即使刚刚新增的 PNG 尚未生成 Godot `.import/.ctex` 缓存，[`AnimationRegistry._load_texture_safe`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_registry.gd#L287-L297) 也会自动回退使用 `Image.load_from_file` 即时加载！
+2. **热重载实机试用**：无需修改任何 `.gd` / `.tscn`，直接点击桌宠左下角测试栏的 **`↻`（重载）** 按钮，或调用 `pet_scene.reload_animation_registry()`。注意：即使刚刚新增的 PNG 尚未生成 Godot `.import/.ctex` 缓存，[`AnimationRegistry._load_texture_safe`](../scripts/animation_registry.gd#L287-L297) 也会自动回退使用 `Image.load_from_file` 即时加载！
 
 ### 第 5 步：动作质量视觉回归门禁
 

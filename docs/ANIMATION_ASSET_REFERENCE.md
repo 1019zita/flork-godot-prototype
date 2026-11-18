@@ -1,14 +1,14 @@
 # Flork 像素桌宠 · 动画正式素材调用手册（Asset Reference）
 
 > **基线版本**：`FLORK_BASELINE_2026-11-12`  
-> **适用范围**：[`Flork-Godot-Prototype/assets/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets) 全部正式资产（共 `127` 张独立素材 PNG + `57` 张既有动画帧/图集 PNG = `184` 张资产 PNG）  
-> **视觉总览对照**：[`flork_character_lock_sheet.png`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/reference_sheets/flork_character_lock_sheet.png) · [`gems/` 展板](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/reference_sheets/gems) · [`text/` 展板](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/reference_sheets/text)
+> **适用范围**：[`Flork-Godot-Prototype/assets/`](../assets) 全部正式资产（共 `127` 张独立素材 PNG + `57` 张既有动画帧/图集 PNG = `184` 张资产 PNG）  
+> **视觉总览对照**：[`flork_character_lock_sheet.png`](reference_sheets/flork_character_lock_sheet.png) · [`gems/` 展板](reference_sheets/gems) · [`text/` 展板](reference_sheets/text)
 
 ---
 
 ## 一、Flork 主体定稿参考姿（`assets/characters/`）
 
-### 1.1 正式冻结母版（[`assets/characters/locked/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/characters/locked) · 7 张 · 唯一视觉标准）
+### 1.1 正式冻结母版（[`assets/characters/locked/`](../assets/characters/locked) · 7 张 · 唯一视觉标准）
 
 均严格符合 `C-SVG 160×160`、`3 px` `#18181B` 硬描边、脚底锁定 `foot_y = 144`、`alpha ∈ {0, 255}`：
 
@@ -31,7 +31,7 @@
 
 ## 二、原石、半成品与玉石制品（`assets/gems/` · Phase A1.5 共 49 件 + 旧兼容 13 件）
 
-### 2.1 原石与切石状态链（[`assets/gems/rough_stones/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/gems/rough_stones) · 22 件 · 严格硬透明）
+### 2.1 原石与切石状态链（[`assets/gems/rough_stones/`](../assets/gems/rough_stones) · 22 件 · 严格硬透明）
 
 | 文件名 | 尺寸 | 所属分类 / 状态 | 物理描述与用途 | 可手持 | 可桌摆 | 同链匹配变体 |
 | --- | :---: | --- | --- | :---: | :---: | --- |
@@ -58,7 +58,7 @@
 | `scrap_jade_splinters.png` | `28×22` | 边角碎料 | 高鲜度绿小碎料（珠胚/散料） | 否（聚拢） | 是 | 适合装进 `prop_jade_tray` |
 | `scrap_table_debris.png` | `36×20` | 边角碎料 | 台面混合石渣与切屑 | 否 | 是 | 切石后清洁动画专用 |
 
-### 2.2 半成品与切抛玉料（[`assets/gems/processed_stones/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/gems/processed_stones) · 11 件 · 严格硬透明）
+### 2.2 半成品与切抛玉料（[`assets/gems/processed_stones/`](../assets/gems/processed_stones) · 11 件 · 严格硬透明）
 
 | 文件名 | 尺寸 | 用途与切工状态 | 可手持 | 可桌摆 | 配对状态链 |
 | --- | :---: | --- | :---: | :---: | --- |
@@ -74,7 +74,7 @@
 | `proc_deep_oldmine_block.png` | `30×28` | 深邃老坑满绿厚方料 | **是** | 是 | 高质老坑代表 |
 | `proc_white_mist_jade.png` | `34×30` | 带白雾棉絮过渡玉石切块 | 是 | 是 | 接续水石切片 |
 
-### 2.3 成品珠宝与小型摆件（[`assets/gems/finished_products/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/gems/finished_products) · 16 件 · 严格硬透明）
+### 2.3 成品珠宝与小型摆件（[`assets/gems/finished_products/`](../assets/gems/finished_products) · 16 件 · 严格硬透明）
 
 | 子类 | 文件名 | 尺寸 | 成品样式描述 | 可手持 | 可桌摆 |
 | --- | --- | :---: | --- | :---: | :---: |
@@ -104,7 +104,7 @@
 
 ## 三、经营道具、场景元素与视觉特效
 
-### 3.1 摊位道具（[`assets/props/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/props) · 14 件）
+### 3.1 摊位道具（[`assets/props/`](../assets/props) · 14 件）
 
 | 文件名 | 尺寸 | 用途说明 | 可手持 | 可桌摆 / 地摆 | 搭配说明 |
 | --- | :---: | --- | :---: | :---: | --- |
@@ -123,7 +123,7 @@
 | `prop_apron.png` | `48×48` | 独立深蓝工作围裙配件 | 否（穿戴件） | 否（叠穿身体层） | 穿围裙切换参考 |
 | `prop_small_stool.png` | `34×36` | 后景小木凳 | 可挪移 | 是（地面 `Y_ground`） | 常驻桌面右后方地面 |
 
-### 3.2 场景底座（[`assets/scene/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/scene) · 5 件 · 均锚定 `(76, 44)` / `Y_ground=114`）
+### 3.2 场景底座（[`assets/scene/`](../assets/scene) · 5 件 · 均锚定 `(76, 44)` / `Y_ground=114`）
 
 | 文件名 | 尺寸 | 场景层功能与使用差异 |
 | --- | :---: | --- |
@@ -133,7 +133,7 @@
 | `scene_table_cloth_drape.png` | `128×72` | 桌布前缘垂坠褶皱层，更强烈遮挡身后的 Flork 下半身 |
 | `scene_table_complete.png` | `128×72` | 桌体与桌布预先合成的一体化背景层 |
 
-### 3.3 视觉特效（[`assets/effects/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/effects) · 4 件 · 全部严格硬透明）
+### 3.3 视觉特效（[`assets/effects/`](../assets/effects) · 4 件 · 全部严格硬透明）
 
 | 文件名 | 尺寸 | 特效语义与绘制层级建议 |
 | --- | :---: | --- |
@@ -146,7 +146,7 @@
 
 ## 四、统一字体重制文字类资产（Phase A1.5 全量硬透明）
 
-### 4.1 摊位主木牌与导览立牌（[`assets/signs/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/signs) · 8 件）
+### 4.1 摊位主木牌与导览立牌（[`assets/signs/`](../assets/signs) · 8 件）
 
 | 文件名 | 尺寸 | 完整显示文案 | 适用场景 / 摆放位置 |
 | --- | :---: | --- | --- |
@@ -159,7 +159,7 @@
 | `sign_grade_imperial.png` | `88×42` | `GRADE A+ / IMPERIAL` | 高货鉴定评级展示牌 |
 | `sign_sold_out.png` | `80×40` | `SOLD OUT` | 售罄收摊状态牌 |
 
-### 4.2 价格、品级与状态标签（[`assets/signs/labels/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/signs/labels) · 10 件）
+### 4.2 价格、品级与状态标签（[`assets/signs/labels/`](../assets/signs/labels) · 10 件）
 
 | 分类 | 文件名 | 尺寸 | 文案 / 语义 |
 | --- | --- | :---: | --- |
@@ -168,7 +168,7 @@
 | 品级标签 | `tag_grade_a_plus.png` / `tag_grade_s.png` / `tag_grade_icy.png` | `57×13` / `57×13` / `55×13` | 翡翠品级角标（`A+` / `S` / `ICY`） |
 | 货品/状态 | `tag_cat_raw.png` / `tag_status_new.png` / `tag_status_sold.png` | `29×13` / `32×13` / `34×13` | `RAW` 原石分类 / `NEW` 上新 / `SOLD` 已售角标 |
 
-### 4.3 角色对话气泡（[`assets/dialogue_bubbles/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/dialogue_bubbles) · 10 件）
+### 4.3 角色对话气泡（[`assets/dialogue_bubbles/`](../assets/dialogue_bubbles) · 10 件）
 
 | 文件名 | 尺寸 | 完整显示文案 | 情绪触发时机 |
 | --- | :---: | --- | --- |
@@ -183,8 +183,8 @@
 | `bubble_oops.png` | `63×29` | 裂石 + `OOPS...` | 意外切歪/切垮震惊 |
 | `bubble_no_luck.png` | `78×29` | `NO LUCK...` | 切出全白废石失落反应 |
 
-### 4.4 统一像素位图字库文件（[`assets/fonts/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/fonts)）
+### 4.4 统一像素位图字库文件（[`assets/fonts/`](../assets/fonts)）
 
-- [`PIXEL_FONT_ATLAS.png`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/fonts/PIXEL_FONT_ATLAS.png)（`1480×1080`）：45 个字符的双字号对照全图集与易混字符比对模板。
-- [`PIXEL_FONT_GUIDE.md`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/fonts/PIXEL_FONT_GUIDE.md)：`FONT_A (display_6x8)` 与 `FONT_B (ui_5x7)` 像素度量、基线及 API 调用规范。
-- 渲染库脚本：[`tools/pixel_font.py`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/tools/pixel_font.py)。
+- [`PIXEL_FONT_ATLAS.png`](../assets/fonts/PIXEL_FONT_ATLAS.png)（`1480×1080`）：45 个字符的双字号对照全图集与易混字符比对模板。
+- [`PIXEL_FONT_GUIDE.md`](../assets/fonts/PIXEL_FONT_GUIDE.md)：`FONT_A (display_6x8)` 与 `FONT_B (ui_5x7)` 像素度量、基线及 API 调用规范。
+- 渲染库脚本：[`tools/pixel_font.py`](../tools/pixel_font.py)。

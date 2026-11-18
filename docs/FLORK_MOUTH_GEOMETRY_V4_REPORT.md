@@ -2,8 +2,8 @@
 
 > **任务定位**：定向纠正 Flork Mouth = Head Opening 几何，交付高保真嘴型视觉样例，不覆盖已有 V2/V3 资产与动画，不直接合并 main。  
 > **分支**：`fix/flork-mouth-geometry-v4`（基于 `origin/main` commit `89e29a7` 创建）  
-> **最高视觉标准**：[`references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png`](file:///C:/Users/ASUS/.gemini/antigravity/worktrees/flork/fix_flork_mouth_geometry/references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png)  
-> **综合全景看板**：[`docs/screenshots/v4_mouth_preview/FLORK_MOUTH_V4_SHOWCASE.png`](file:///C:/Users/ASUS/.gemini/antigravity/worktrees/flork/fix_flork_mouth_geometry/docs/screenshots/v4_mouth_preview/FLORK_MOUTH_V4_SHOWCASE.png)  
+> **最高视觉标准**：[`references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png`](../references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png)  
+> **综合全景看板**：[`docs/screenshots/v4_mouth_preview/FLORK_MOUTH_V4_SHOWCASE.png`](screenshots/v4_mouth_preview/FLORK_MOUTH_V4_SHOWCASE.png)  
 
 ---
 

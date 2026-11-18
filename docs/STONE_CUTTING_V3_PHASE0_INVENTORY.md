@@ -7,12 +7,12 @@
 
 ## 一、双工程状态与版本控制盘点
 
-1. **原始 Flork 协作工程**：`C:\Users\ASUS\Desktop\flork`
+1. **原始 Flork 协作工程**：`<LEGACY_FLORK_REPO>`
    - Git 仓库状态：存在工作区修改与未跟踪目录（含 `老板本体/`、`public/assets/rigs/flork.svg` 等），核心协作文档（`ACTIVE_TASKS.md`, `CHECKPOINT.md`, `PROJECT_STATUS.md`）有效。
    - 权威参考：`老板本体/FLORK_MOUTH_EXPRESSION_LOGIC.png`（SHA256: `18b0eb18367155b9b42231c0e059817f20169925892fbc668de1dc3a9912733f`，1448×1086 RGB）已严格以字节一致方式镜像同步至 Godot 工程 `references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png`。
    - 原始本体矢量：`老板本体/flork.svg`（4,669 字节）保持完全只读保护。
 
-2. **Godot 运行工程**：`C:\Users\ASUS\Desktop\Flork-Godot-Prototype`
+2. **Godot 运行工程**：`<REPO_ROOT>`
    - 工程类型：Godot 4.7.2 G2 像素桌面宠物工程。
    - 冻结基线指纹：`baselines/FLORK_BASELINE_2026-11-12/CHECKSUMS.sha256`（207 项，涵盖初始角色、场景、UI 及旧版动作）。
 

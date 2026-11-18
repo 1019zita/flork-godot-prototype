@@ -1,7 +1,7 @@
 # Flork 角色面部与嘴部物理逻辑规范指南（Phase A1.5 / V3 永久标准）
 
-> **唯一最高视觉参考**：[`references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png)  
-> **配套高清表情图集**：[`docs/screenshots/v3/FLORK_EXPRESSION_ATLAS.png`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/screenshots/v3/FLORK_EXPRESSION_ATLAS.png)
+> **唯一最高视觉参考**：[`references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png`](FLORK_MOUTH_EXPRESSION_LOGIC.png)  
+> **配套高清表情图集**：[`docs/screenshots/v3/FLORK_EXPRESSION_ATLAS.png`](../../../docs/screenshots/v3/FLORK_EXPRESSION_ATLAS.png)
 
 ---
 

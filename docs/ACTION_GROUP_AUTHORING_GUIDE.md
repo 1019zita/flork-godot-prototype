@@ -1,14 +1,14 @@
 # Flork 像素桌宠 · 新动作组制作与接入操作指南（Authoring Guide）
 
 > **适用阶段**：Phase G3+ / 批量动作组扩展期  
-> **前置基线**：`FLORK_BASELINE_2026-11-12`（[`FLORK_BASELINE_FREEZE_REPORT.md`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/FLORK_BASELINE_FREEZE_REPORT.md)）  
+> **前置基线**：`FLORK_BASELINE_2026-11-12`（[`FLORK_BASELINE_FREEZE_REPORT.md`](FLORK_BASELINE_FREEZE_REPORT.md)）  
 > **阅读目标**：让任意新会话 Agent 无需重新研究底层或重构系统，直接依照本手册高质量产出符合冻结标准的新动作组并接入 Godot 自动注册系统。
 
 ---
 
 ## 一、生产铁律（动手画第一帧前必读）
 
-1. **禁止篡改既有基线**：不得覆写 `idle`、`stone_cutting`、`stone_showcase`、`stone_cutting_return` 任意帧或 `manifest.json`；不得重绘或替换 [`assets/characters/locked/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/characters/locked)、[`assets/gems/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/gems)、[`assets/signs/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/signs)、[`assets/dialogue_bubbles/`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/dialogue_bubbles) 等已验收资产源图。
+1. **禁止篡改既有基线**：不得覆写 `idle`、`stone_cutting`、`stone_showcase`、`stone_cutting_return` 任意帧或 `manifest.json`；不得重绘或替换 [`assets/characters/locked/`](../assets/characters/locked)、[`assets/gems/`](../assets/gems)、[`assets/signs/`](../assets/signs)、[`assets/dialogue_bubbles/`](../assets/dialogue_bubbles) 等已验收资产源图。
 2. **禁止低成本水帧投机**：严禁对静态 PNG 做整图平移/旋转/缩放冒充补帧；严禁使用骨骼权重扭曲破坏像素线条；严禁在无合理过渡的情况下令道具瞬间凭空闪现或消失。
 3. **坚持正统制作流派**：**“冻结角色视觉标准 + 引用标准像素零件 + 按关键帧与补间逐帧重绘 / 分层合成 + 非均匀时间轴 `manifest.json` 驱动”**。
 
@@ -20,12 +20,12 @@
 
 Godot 桌面宠物的目标视口与穿透基准为：
 - **`logical_size = [480, 280]`**，`anchor = "bottom_center"`（所有新动作必须保持这两项不变，确保切换动作时桌宠在屏幕中不发生位置跳变或比例突兀变化）。
-- 已有 4 组动画采用 `canvas_size = [240, 140]`（Godot [`AnimationRegistry`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_registry.gd) 根据 `logical_size / canvas_size` 自动计算 `2.0x` 最近邻缩放）。
-- **扩展兼容性优势**：[`AnimationRegistry`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/scripts/animation_registry.gd) 按单个动画的 `manifest.json` 独立读取 `canvas_size` 并对齐到 `480 × 280` 逻辑窗口！
-  - 若沿用 `240 × 140` 场景格栅以直接贴合 `scene_table_complete.png (128×72)`、`prop_*`、`gems/*`：场景中的 Flork 身高按 Phase A1.5 验证尺度（[`FLORK_CHARACTER_LOCK.md`](file:///c:/Users/ASUS/Desktop/flork/pixel_assets/docs/FLORK_CHARACTER_LOCK.md) `0.557x` → 实体高约 `68 px`，脚底位于 `Y_ground = 114`），必须**保留冻结版粗线特征与 `3` 个闭合连通域**（主体一体 + 左眼 + 右眼，零断线），严禁退回旧版 `96×96 / 1px` 弱轮廓细线！
+- 已有 4 组动画采用 `canvas_size = [240, 140]`（Godot [`AnimationRegistry`](../scripts/animation_registry.gd) 根据 `logical_size / canvas_size` 自动计算 `2.0x` 最近邻缩放）。
+- **扩展兼容性优势**：[`AnimationRegistry`](../scripts/animation_registry.gd) 按单个动画的 `manifest.json` 独立读取 `canvas_size` 并对齐到 `480 × 280` 逻辑窗口！
+  - 若沿用 `240 × 140` 场景格栅以直接贴合 `scene_table_complete.png (128×72)`、`prop_*`、`gems/*`：场景中的 Flork 身高按 Phase A1.5 验证尺度（`<LEGACY_FLORK_REPO>/pixel_assets/docs/FLORK_CHARACTER_LOCK.md` `0.557x` → 实体高约 `68 px`，脚底位于 `Y_ground = 114`），必须**保留冻结版粗线特征与 `3` 个闭合连通域**（主体一体 + 左眼 + 右眼，零断线），严禁退回旧版 `96×96 / 1px` 弱轮廓细线！
   - 若需要完整展现 `160 × 160 / 3 px` 粗线全部精微手指与面部细节（尤其近景互动/特写表情），可将动作 `canvas_size` 设为 `[480, 280]`（`1:1` 对齐窗口像素，此时表格与静态零件均按整数 `2x` 最近邻放大融入 `2x` 场景），脚底基线按比例锁定在 `Y_ground = 228`。
 
-> **核心底线**：无论选用 `[240, 140]` 还是 `[480, 280]`，`frames/*.png` 内每张图尺寸必须与该动作 `manifest.json` 的 `canvas_size` **严格全等**，且像素风格必须严格还原 [`flork_locked_idle.png`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/assets/characters/locked/flork_locked_idle.png) 的头身比例、唇檐台阶、`#18181B` 饱满外框、5×5 大豆眼及纯白 `#FFFFFF` 主体。
+> **核心底线**：无论选用 `[240, 140]` 还是 `[480, 280]`，`frames/*.png` 内每张图尺寸必须与该动作 `manifest.json` 的 `canvas_size` **严格全等**，且像素风格必须严格还原 [`flork_locked_idle.png`](../assets/characters/locked/flork_locked_idle.png) 的头身比例、唇檐台阶、`#18181B` 饱满外框、5×5 大豆眼及纯白 `#FFFFFF` 主体。
 
 ---
 
@@ -61,12 +61,12 @@ Godot 桌面宠物的目标视口与穿透基准为：
 ## 四、文字类资产与工具调用铁律
 
 若新动作需要包含新的桌面标牌、对话气泡或 UI 字标：
-1. **优先复用已有 `28` 张定稿**：先查 [`ANIMATION_ASSET_REFERENCE.md`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/ANIMATION_ASSET_REFERENCE.md) 中 `signs/`（8 张）、`signs/labels/`（10 张）和 `dialogue_bubbles/`（10 张）。
-2. **新增文字必须编程生成**：调用 [`tools/pixel_font.py`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/tools/pixel_font.py)，禁止手工画字母像素点：
+1. **优先复用已有 `28` 张定稿**：先查 [`ANIMATION_ASSET_REFERENCE.md`](ANIMATION_ASSET_REFERENCE.md) 中 `signs/`（8 张）、`signs/labels/`（10 张）和 `dialogue_bubbles/`（10 张）。
+2. **新增文字必须编程生成**：调用 [`tools/pixel_font.py`](../tools/pixel_font.py)，禁止手工画字母像素点：
    ```python
    import sys
    from pathlib import Path
-   sys.path.insert(0, r"C:\Users\ASUS\Desktop\Flork-Godot-Prototype\tools")
+   sys.path.insert(0, r"tools")
    from pixel_font import FONT_A, FONT_B, draw_text, render_text_bitmap
 
    # 仅支持 A-Z, 0-9, ! ? . , : ; - + / 及空格
@@ -85,7 +85,7 @@ Godot 桌面宠物的目标视口与穿透基准为：
 | **Step 1：动作剧本与分镜设计** | 确认动作 `id`、起止姿态、核心道具与情绪曲线 | 先核查 `assets/` 内已有道具与玉石状态链（例如拿毛石 → 拿手电打光 → 出绿微笑或切垮叹气），确保动作首帧与尾帧可自然衔接回 `idle`（或按 `on_complete` 链式回位）。 |
 | **Step 2：关键帧（Keyframe）定型** | 关键节点单帧图 + 审视对比表 | 先绘制 4–8 张核心关键帧（起手预备 Anticipation → 接触 Contact → 发力极限 Action Peak → 反馈展示 Follow-through → 回位过渡），人工确认角色比例（不走样）、桌面支撑 `Y∈[62,76]` 与手眼焦点成立后，再补间！ |
 | **Step 3：补间重绘与图层合成** | 全序 `frames/F001.png .. Fxxx.png` | 根据节奏按 `125 ms` 基准步长逐帧补间；重要顿挫帧（蓄力停顿、聚焦舔唇、展示高光）设 `250–600 ms` 独立帧时长；快速动作/震动反馈用 `75–100 ms` 高频节奏。建议在生成后拼装一条 `storyboard` 预览供自检动作连贯度。 |
-| **Step 4：编写 `manifest.json`（Schema 1.0）** | `assets/animations/<id>/manifest.json` | 完整遵循 [`ANIMATION_MANIFEST_SCHEMA.md`](file:///C:/Users/ASUS/Desktop/Flork-Godot-Prototype/docs/ANIMATION_MANIFEST_SCHEMA.md)，核对 `id` 唯一、帧文件名连续、每帧 `duration_ms > 0`、`on_complete` 目标存在、`trigger.order` 不与既有冲突。 |
+| **Step 4：编写 `manifest.json`（Schema 1.0）** | `assets/animations/<id>/manifest.json` | 完整遵循 [`ANIMATION_MANIFEST_SCHEMA.md`](ANIMATION_MANIFEST_SCHEMA.md)，核对 `id` 唯一、帧文件名连续、每帧 `duration_ms > 0`、`on_complete` 目标存在、`trigger.order` 不与既有冲突。 |
 | **Step 5：Godot 导入与实机闭环校验** | 通过引擎编译与自动化 QA | **必跑流程**：① Godot headless `--import --quit` 确认新帧均生成 `compress/mode=0` 无损 `.import`；② 运行 G2 单元测试或热重载检查触发键、优先抢占与碰撞凸包；③ 运行 `verify_baseline.py` 确认旧冻结基线 `0` 破坏。 |
 
 ---
@@ -167,13 +167,13 @@ assets/animations/<action_id>/
 
 ```powershell
 # 1. 重新导入全部新增 PNG（确认全部自动匹配无损 Nearest .import，且无 ERROR）
-& "C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe" --path "C:\Users\ASUS\Desktop\Flork-Godot-Prototype" --headless --import --quit
+& "godot-console" --path "<REPO_ROOT>" --headless --import --quit
 
 # 2. 确认既有 4 组基线冻结文件未遭到任何污染或篡改（扩展动作时 verify_baseline 应只提示新增目录或配合新清单检查）
-python C:\Users\ASUS\Desktop\Flork-Godot-Prototype\tools\verify_baseline.py
+python tools\verify_baseline.py
 
 # 3. 启动真实桌宠检查 HUD 自动出现新按钮、热键触发、非均匀帧节奏、透明无黑边、全帧不被碰撞凸包裁切
-& "C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe" --path "C:\Users\ASUS\Desktop\Flork-Godot-Prototype"
+& "godot" --path "<REPO_ROOT>"
 ```
 
 *(注：若在新增动作目录后运行 `verify_baseline.py`，校验器会显式报错提醒目录清单发生变化；待该新动作组人工验收通过后，需同步升级下一阶段正式基线清单或单独注册扩展清单，严禁私自关闭哈希校验。)*
