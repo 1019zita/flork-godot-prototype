@@ -6,7 +6,7 @@ tools/build_v3_branch_flow.py
 import pathlib
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = pathlib.Path(r"C:\Users\ASUS\Desktop\Flork-Godot-Prototype")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 out_png = ROOT / "docs/screenshots/v3/stone_cutting_v3_branch_flow.png"
 out_png.parent.mkdir(parents=True, exist_ok=True)
 
