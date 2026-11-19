@@ -111,7 +111,7 @@ flowchart LR
 
 ## 二、单一抽样不变式（Single-Sampling Guarantee）与独立模式兼容
 
-### 2.1 现有控制器抽样路径审计（现状与缺陷）
+### 2.1 现有控制器抽样路径审计（现状与三大核心缺陷）
 
 经逐行核查 [`scripts/animation_controller.gd`](../../scripts/animation_controller.gd)，当前存在 **两条** 触发 Stone Cutting V3 的代码路径，其抽样时机截然不同：
 
@@ -124,16 +124,15 @@ flowchart LR
    - 调用 `play_animation("stone_cutting_v3_base", false)`，导致 `_sequence_queue` 为空；
    - 当 `stone_cutting_v3_base` 播完后落入 `animation_controller.gd:629` 的 `if finished_id == "stone_cutting_v3_base":`，此时才调用 `sample_stone_cutting_v3_showcase()` 并把 `followup`（`stone_cutting_v3_return`）压入队列。
 
-**关键缺陷审计：`get_showcase_v3_pool()` 的隐式兜底与材料无验证暴露（Review Fix 02 核心问题）**：
-经逐行核查 `animation_controller.gd:228-241`，当前 `get_showcase_v3_pool()` 存在以下在独立桌宠演示下容错、但在加工业务系统中极具破坏性的逻辑缺陷：
-- 在第 229–233 行，当动画元数据缺失 `result_meta` 字典或其内容为空时，控制器会尝试从动画 ID 字符串执行 `str(rmeta.get("result_id", aid.replace("stone_cutting_v3_showcase_", "")))` 隐式截断推导 `result_id`；
-- 该池在收集候选分支时，**完全未校验该分支是否具备加工材料映射（Material Catalog）**，亦未校验其对应的主产物物料是否处于可用状态；
-- **业务隐患**：因此，**“展示结果池非空”并不等价于“所有候选分支均具备合法的材料产出映射”**。若加工系统在抽样前不进行合规性过滤，一旦 RNG 随机抽中未注册、元数据损坏或物料禁用的分支，启动后的 Fail-Closed 机制虽能防止非法发料，但会导致玩家的切石加工任务遭遇**不可预期的随机失败（Random Task Abort）**；而若在失败后重抽，又会彻底撕裂单次抽样保证。
-- **架构定性**：必须在**正式抽样发生之前**，对所有候选分支进行严格的前置校验，构建 **Eligible Showcase Pool（合规候选展示池）**，唯有池内所有分支 100% 具备有效材料映射时，才允许执行唯一一次抽样。
+**关键缺陷审计：Review Fix 03 识别的三大准入漏洞（代码实证）**：
+核查 `animation_controller.gd:215-280` 与 `L316-324`，现有控制器逻辑在独立桌宠模式下具有容错性，但直接引入加工系统时存在以下三大致命隐患：
+- **缺陷一（Debug 固定分支绕过合规池）**：在 `sample_stone_cutting_v3_showcase()` 第 245–253 行中，只要设置了 `_debug_fixed_showcase_v3_id`，控制器**仅检查 `registry.has_animation(candidate)`**，完全不检查该分支在 Material Catalog 中是否存在映射、主材料及副产物是否处于 `ACTIVE` 状态、静态资源是否存在。若加工模式直接沿用该方法，测试人员指定的 Debug 分支将彻底绕过所有业务准入检查，造成画面强制播出但数据层无料可发（或发废料）的严重脱节。
+- **缺陷二（副产物缺乏完整准入校验）**：在 `get_showcase_v3_pool()` 第 228–241 行中，控制器仅收集了动画层元数据；即便上游配置了 `result_to_material_map`，若仅校验 `primary_material_id`，则 `auto_byproducts` 数组中的副产物物料是否存在、是否 `ACTIVE`、数量是否合法正整数、对应 PNG 资产是否存在均处于**校验盲区**。一旦副产物配置损坏，发料结算时必将发生运行时空指针或脏数据写入。
+- **缺陷三（Followup Animation 多级兜底掩盖配置错误）**：在 `_get_showcase_v3_followup()` 第 316–324 行中，若 Manifest 显式配置了 `followup_animation` 但该动画在注册表中不存在，控制器会依次静默回退到 `on_complete` → `stone_cutting_v3_return` → `idle`。这种多级隐式兜底会导致 Manifest 中的拼写错误（如手抖配错名）被完全掩盖；同时，若 Manifest 中同时配置了互不兼容的 `followup_animation` 与 `on_complete`，现有逻辑无法识别冲突。
 
 ### 2.2 加工模式如何保证“一次抽样、动画与发料严格同源”
 
-**强制规约（设计提议）**：加工编排器（`CraftingOrchestrator`）在启动含切石前置的任务时，**绝不调用 `play_animation("stone_cutting_v3_base")` 单独起播，也绝不自行新建第二套未受控的随机数发生器**，而是执行如下原子步骤：
+**强制规约（设计提议）**：加工编排器（`CraftingOrchestrator`）在启动含切石前置的任务时，**绝不调用 `play_animation("stone_cutting_v3_base")` 单独起播，也绝不自行新建第二套未受控的随机数发生器**，而是执行如下 10 步原子流程：
 
 ```mermaid
 sequenceDiagram
@@ -145,62 +144,137 @@ sequenceDiagram
     participant S as CraftingJobState
 
     U->>O: start_cutting_for_craft(raw_material_id, mode)
-    Note over O: 【阶段 1：抽样前合规池构建】
-    O->>R: 查询所有 stone_cutting_v3_showcase_* 动画及 result_meta
-    O->>M: 交叉校验 result_id 映射及 primary_material_id 可用状态
-    Note over O: 执行 6 项硬准入校验，过滤出 Eligible Showcase Pool
+    Note over O: 【第 1-2 步】执行 14 项全要素硬准入校验，构建 Eligible Showcase Pool
+    O->>R: 查询所有 stone_cutting_v3_showcase_* 动画、Manifest 及 followup
+    O->>M: 交叉校验 result_id 映射、主材料/副产物 ACTIVE 状态及资产物理存在性
     alt Eligible Showcase Pool 为空
-        O-->>U: 返回结构化错误 ERR_NO_ELIGIBLE_SHOWCASE (Fail-Closed, 严禁启动 Base)
-    else Eligible Showcase Pool 非空 (全部候选 100% 合规)
-        Note over O: 【阶段 2：单次权威抽样】
-        O->>C: 在 Eligible Showcase Pool 内执行【唯一一次抽样】
-        Note over C: 严格支持 Debug 固定分支与合规权重表
-        C-->>O: 返回唯一权威 sampled_anim_id 与 sampled_result_id
-        O->>S: 写入 sampled_result_id + 查表生成待入库 MaterialInstance (Stage 草稿态)
-        alt 模式 A：连贯加工 (需切后选配方或已知配方)
-            O->>C: play_sequence(["stone_cutting_v3_base", sampled_anim_id, next_craft_or_wait_anim])
-            Note over C: _sequence_queue 非空 → 拦截 base 兜底重抽 & 拦截 showcase.on_complete
-        else 模式 B：两段解耦 (切完入库再加工)
-            O->>C: play_sequence(["stone_cutting_v3_base", sampled_anim_id, "stone_cutting_v3_return"])
-            Note over C: 播完 Return 回 Idle，同时 S 将同一 result_id 对应材料正式入库
+        O-->>U: 返回结构化错误 ERR_NO_ELIGIBLE_SHOWCASE (Fail-Closed, 绝不启动 Base)
+    else Eligible Showcase Pool 非空 (全部候选 100% 具备物料与动画闭环)
+        Note over O: 【第 3-4 步】检查控制器非忙碌态 & 校验 Debug 固定分支合规性
+        alt Debug 分支已设置但不在 Eligible Pool 中
+            O-->>U: 返回错误 ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE (严禁切换随机, 严禁绕过播放)
+        else Debug 合规或正常随机
+            Note over O: 【第 5-6 步】执行唯一一次抽样，固化权威元组
+            O->>C: sample_eligible_showcase_v3(eligible_pool) [唯一一次抽样!]
+            Note over C: 复用控制器受控 RNG, 严格在 Eligible Pool 内部抽样
+            C-->>O: 返回唯一权威 sampled_anim_id, sampled_result_id, followup_animation
+            Note over O: 【第 7 步】构造 draft_job 内存草稿 (零库存扣减、零材料入库)
+            O->>S: stage_draft_job(sampled_result_id, material_manifest)
+            alt 模式 A：连贯加工 (需切后选配方或已知配方)
+                Note over O: 【第 8 步】启动动画序列
+                O->>C: play_sequence(["stone_cutting_v3_base", sampled_anim_id, next_craft_or_wait_anim])
+                Note over C: _sequence_queue 非空 → 拦截 base 兜底重抽 & 拦截 showcase.on_complete
+            else 模式 B：两段解耦 (切完入库再加工)
+                O->>C: play_sequence(["stone_cutting_v3_base", sampled_anim_id, followup_animation])
+            end
+            alt play_sequence 返回 true
+                Note over O: 【第 9 步】原子提交 active_job = draft_job，扣减原石，置 CUTTING 态
+                O->>S: commit_job()
+                Note over O: 【第 10 步】Showcase 播完后原子结算主材料与全部副产物入库
+            else play_sequence 返回 false (被抢占/阻断)
+                Note over O: 【回滚】丢弃 draft_job，零扣原石，返回 ERR_CONTROLLER_BUSY
+                O->>S: rollback_draft()
+            end
         end
     end
 ```
 
 **关键收益**：
-- **前置准入消除随机失败**：抽样前已完成物料目录与注册表强校验，合规池中每一个条目都确保有完整的动画、元数据与材料映射，从根本上杜绝“因抽中无效分支而被迫任务失败”的运行期瑕疵。
-- **100% 杜绝二次抽样**：因为 `play_sequence()` 保证了 `stone_cutting_v3_base` 结束时 `_sequence_queue` 必非空，所以 `animation_controller.gd:629` 绝不会再次触发 `sample_stone_cutting_v3_showcase()`。
-- **Debug 固定分支自动穿透**：测试人员调用既有 `set_debug_fixed_showcase_v3("deep_oldmine")` 时，经过合规池校验后，加工系统的展示动画与产出材料天然 100% 同步命中 `deep_oldmine`。
-- **独立模式零破坏**：原有点击桌宠 / 按 `Space`/`C` 调用的 `trigger_primary_action()` → `trigger_stone_cutting_v3()` 保持原代码路径不变；只有当用户显式开启“加工经营模式”或通过加工入口触发时，才由 `CraftingOrchestrator` 接管。
-- **附注（控制器现状细节）**：`animation_controller.gd:132` 声明 `play_sequence(anim_ids: Array[String], force: bool = false)`，而第 204 行传入了 `PackedStringArray`；未来 `CraftingOrchestrator` 应显式构造强类型 `Array[String]` 调用 `play_sequence()`，避免 GDScript 严格类型模式下的隐式转换告警。
+- **全要素前置准入消除随机失败**：抽样前对动画、元数据、主材料、副产物及物理资产执行 14 项硬准入校验，彻底杜绝运行时因材料缺失导致的偶发性任务崩溃。
+- **Debug 固定分支与随机分支同权合规**：Debug 固定分支必须 100% 属于合规候选池，未合规时直接拒止，杜绝“调试期能播、运行期报错”的隐形 Bug。
+- **100% 杜绝二次抽样与双 RNG 冲突**：建议 J3 抽象 `sample_eligible_showcase_v3(eligible_pool)` 接口，直接注入控制器现有的受控 RNG（`_showcase_v3_rng`），严禁创建第二套随机数发生器。
+- **独立模式零破坏**：原有点击桌宠 / 按 `Space`/`C`/`B` 调用的原版交互保持原有代码路径不变；仅加工流水线接入此严格契约。
 
-### 2.3 抽样前合规池（Eligible Showcase Pool）与单次抽样不变式（强制安全约束）
+### 2.3 抽样前合规池（Eligible Showcase Pool）与单次抽样不变式（最终准入闭环）
 
 与独立演示模式不同，加工系统将切石结果与库存、资产和配方强绑定。为彻底杜绝“盲目抽样抽中无效分支后被迫任务失败”的运行期缺陷，必须将安全校验移至抽样发生之前，并确立不可动摇的单次抽样不变式：
 
-#### 2.3.1 抽样前合规池构建规则（Eligible Showcase Pool Pre-validation）
+#### 2.3.1 三项核心准入缺陷与修复设计契约（Review Fix 03 核心规范）
 
-加工编排器（`CraftingOrchestrator`）在发起切石抽样前，必须根据动画注册表和材料目录动态构建并校验 `Eligible Showcase Pool`。
-**每个候选分支必须同时满足以下全部 6 项硬准入条件**，方可进入合规候选池：
+##### P1-01：Debug 固定分支必须经过 Eligible Pool
+- **统一准入约束**：加工模式在执行抽样前，必须首先完成 `Eligible Showcase Pool` 的构建与全要素校验。
+- **严格在池校验**：若测试人员或开发环境设置了 Debug 固定分支（`_debug_fixed_showcase_v3_id != ""`）：
+  - 必须校验该目标分支是否**完整存在于已构建的 `Eligible Showcase Pool` 中**；
+  - 若目标分支不在合规池中（如该分支未映射物料、物料为 `DISABLED`/`UNRESOLVED`、或对应副产物配置损坏），**直接中止流程并返回结构化错误代码 `ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE`**；
+  - **严禁**自动降级切换为随机抽样；
+  - **严禁**绕过合规校验直接强行播放 Base 或 Showcase 动画；
+  - **同权原则**：Debug 固定分支与普通随机分支共享同一套准入规则，没有任何特权跳过材料与资产检查。
+- **接口与 RNG 规范**：
+  - 建议 J3 提供独立的加工模式抽样接口：`sample_eligible_showcase_v3(eligible_pool: Array[Dictionary]) -> Dictionary`；
+  - 该接口必须继续复用 `FlorkAnimationController` 现有的受控伪随机发生器 `_showcase_v3_rng`（尊重已设置的随机种子），**严禁创建第二套随机数发生器**；
+  - 保留原有独立桌宠模式下 `sample_stone_cutting_v3_showcase()` 的既有逻辑，完全不破坏原桌宠交互与调试功能。
 
-1. **Showcase 动画已注册**：`registry.has_animation(anim_id)` 返回 `true`，且 `assets/animations/<anim_id>/manifest.json` 结构完整合法；
-2. **`result_meta` 为有效 Dictionary**：`typeof(anim_meta.get("result_meta")) == TYPE_DICTIONARY`，且不为空字典；
-3. **`result_meta.result_id` 非空**：`result_meta.get("result_id", "")` 为非空有效字符串（**绝对禁止**使用 `aid.replace("stone_cutting_v3_showcase_", "")` 等路径或字符串截断做隐式推导兜底）；
-4. **Material Catalog 存在对应 `result_id` 映射**：`result_id` 必须在 `material_catalog.result_to_material_map` 中存在明确条目；
-5. **`primary_material_id` 已注册且处于可用状态**：映射中的 `primary_material_id` 必须已在 `material_catalog.materials` 列表中定义，且其状态为已启用可用（状态为 `ACTIVE`，未处于 `DISABLED` 禁用态或未裁决 `UNRESOLVED` 态）；
-6. **对应权重及必要的后续动画配置合法**：该分支在权重表中配置的权重合法（`weight > 0.0`），且其 `followup_animation` 若非空，该后续动画必须已在 `registry` 中注册（如冻结的 `stone_cutting_v3_return`）。
+##### P1-02：副产物与物料资产完整准入校验
+仅校验 `primary_material_id` 不足以为发料事务提供安全背书。每个候选分支必须同时通过以下 10 项严密校验方可入池：
+1. `primary_material_id` 必须在 `material_catalog.materials` 中存在明确注册；
+2. 主材料状态必须显式为 `ACTIVE`（处于 `DISABLED` 或未裁决 `UNRESOLVED` 态均直接拒止）；
+3. 主材料产出数量 `quantity` 必须为正整数（`int >= 1`，类型与数值严格合法）；
+4. `auto_byproducts` 必须为合法 `Array`（若无副产物则必须为合法空数组 `[]`，不可为 `null` 或未定义）；
+5. 数组中每一个副产物的 `material_id` 均必须在 `material_catalog.materials` 中存在明确注册；
+6. 数组中每一个副产物材料的状态均必须显式为 `ACTIVE`；
+7. 数组中每一个副产物的产出数量 `quantity` 必须为正整数（`int >= 1`）；
+8. 每个参与产出的材料（主材料与所有副产物）必须在 Material Catalog 中声明了非空且合法的 `asset_id`；
+9. 每个材料的物理资产路径 `asset_path` 必须在工程磁盘上真实存在（`FileAccess.file_exists(path) == true`），且能够被 Godot 资源系统读取（PNG 格式完好、硬 Alpha 尺寸合规）；
+10. 不允许存在任何重复、悬空、递归或未裁决的产出物料引用。
 
-> [!CAUTION]
-> **硬准入规则**：任何未能同时满足上述 6 项条件的分支，**一律不得进入 Eligible Showcase Pool**。这样可确保池内的每一个候选分支都是“动画播得出、元数据读得到、材料发得出、归位接得上”的 100% 完整闭环链路。
+**准入检查层级区分与运行时异常处理**：
+- **静态资产准入检查**：在合规池构建阶段完成文件级存在性与路径校验，失败则该候选分支**不得入池**；
+- **材料目录准入检查**：在合规池构建阶段完成 ID 注册、状态字段与数量类型校验，失败则该候选分支**不得入池**；
+- **运行时资源加载失败**：若在抽样通过后的运行时发生罕见底层 IO 损坏或内存耗尽，编排器必须**立即触发 Fail-Closed 两阶段事务回滚（Rollback）**，向 UI 汇报环境异常，**绝对不允许在加载失败时重新抽样或补抽**！
 
-#### 2.3.2 单次抽样不变式（Single-Sampling Invariants）
+新增结构化错误分类：
+- `ERR_PRIMARY_MATERIAL_INVALID`：主材料未注册、状态非 ACTIVE 或元数据损坏；
+- `ERR_BYPRODUCT_MATERIAL_INVALID`：副产物未注册、状态非 ACTIVE 或副产物列表格式非法；
+- `ERR_MATERIAL_ASSET_MISSING`：主材料或副产物的 PNG 物理资产文件缺失或无法读取；
+- `ERR_INVALID_OUTPUT_QUANTITY`：主材料或副产物的产出数量为 0、负数或非整型。
 
-在合规池建立完成后，整个切石加工链路必须无条件遵守以下单次抽样不变式：
+##### P1-03：Followup Animation 配置严格校验与决议
+彻底清理现有 `_get_showcase_v3_followup()` 的隐式兜底风险，明确三类配置判定规则：
+- **情况 A（Manifest 明确声明了 `followup_animation`）**：
+  - 编排器必须严格检查注册表中是否存在该目标动画（`registry.has_animation(followup)`）；
+  - 若显式配置但目标动画未在注册表注册（如拼写错误或文件未加载），**直接判定该候选分支不合规，拒绝入池，并产生结构化诊断 `ERR_FOLLOWUP_ANIM_NOT_FOUND`**；
+  - **严禁**悄悄回退到 `on_complete` 或 `stone_cutting_v3_return`。
+- **情况 B（Manifest 未声明 `followup_animation`）**：
+  - 允许依据业务模式明确规定的默认策略选择后续动画：连贯加工模式默认决议为 `craft_handoff_from_cut`（工位交接）；两段解耦模式默认决议为 `stone_cutting_v3_return`（收切石机回桌）；
+  - 默认候选动画必须已提前在 `AnimationRegistry` 注册并校验通过；
+  - 编排器必须在**构建 Eligible Pool 阶段即完成决议，并将最终确认的 `followup_animation` 固化在候选条目中**，不得将未决状态带入运行时。
+- **情况 C（`on_complete` 与 `followup_animation` 同时存在）**：
+  - 若两者声明的目标动画相同（如均为 `"stone_cutting_v3_return"`），判定为一致无冲突；
+  - 若两者声明不同且互相矛盾的非空动画（例如一个声明 `"stone_cutting_v3_return"`，另一个声明 `"craft_handoff_from_cut"` 或 `"idle"`），**直接判定为配置冲突，禁止入池，并产生结构化错误 `ERR_FOLLOWUP_CONFIG_CONFLICT`**；
+  - 不允许存在两个互相矛盾的后续动画流向。
+
+> [!IMPORTANT]
+> **最终 Followup 契约**：Eligible Showcase Pool 中的每一个候选分支，必须在入池前即具备**唯一、明确、已注册、无冲突的最终 `followup_animation`**。
+
+#### 2.3.2 统一合规准入检查矩阵（Unified Admission Matrix）
+
+在构建 `Eligible Showcase Pool` 时，加工编排器必须针对每个候选展示分支依次执行以下 **14 项全要素硬准入检查**。任何一项检查失败，该分支立即被剔除出合规池，并记录结构化诊断：
+
+| 序号 | 检查层级 | 检查内容 | 准入硬指标与规约 | 失败判定与结构化错误码 |
+|---:|---|---|---|---|
+| **1** | **Animation Registry** | Showcase 动画注册 | `registry.has_animation(anim_id) == true` | 剔除入池，记 `ERR_ANIMATION_NOT_REGISTERED` |
+| **2** | **Manifest Integrity** | Manifest 结构完整性 | `manifest.json` 文件存在、JSON 合法且包含必要字段 | 剔除入池，记 `ERR_MANIFEST_INVALID` |
+| **3** | **Result Metadata** | `result_meta` 字典有效性 | `typeof(meta.get("result_meta")) == TYPE_DICTIONARY` 且非空 | 剔除入池，记 `ERR_RESULT_META_INVALID` |
+| **4** | **Result Identity** | `result_id` 显式非空 | `str(rmeta.get("result_id", "")) != ""`（严禁字符串截断推导） | 剔除入池，记 `ERR_MISSING_RESULT_ID` |
+| **5** | **Material Mapping** | `result_id` 材料映射存在 | `result_id` 在 `material_catalog.result_to_material_map` 中存在 | 剔除入池，记 `ERR_UNMAPPED_RESULT_ID` |
+| **6** | **Primary Material** | 主材料注册与状态 | 主材料在 `materials` 中注册且 `status == "ACTIVE"` | 剔除入池，记 `ERR_PRIMARY_MATERIAL_INVALID` |
+| **7** | **Primary Quantity** | 主材料产出数量合法 | `int(primary_entry.get("quantity", 0)) >= 1`（正整数） | 剔除入池，记 `ERR_INVALID_OUTPUT_QUANTITY` |
+| **8** | **Byproducts List** | 副产物数组合法性与状态 | `auto_byproducts` 为合法 Array，每个副产物物料注册且 `status == "ACTIVE"` | 剔除入池，记 `ERR_BYPRODUCT_MATERIAL_INVALID` |
+| **9** | **Byproduct Quantity**| 副产物产出数量合法 | 每个副产物 `int(byprod_entry.get("quantity", 0)) >= 1`（正整数） | 剔除入池，记 `ERR_INVALID_OUTPUT_QUANTITY` |
+| **10**| **Asset Binding** | 产出物料资产绑定明确 | 主材料与所有副产物均包含非空有效的 `asset_id` | 剔除入池，记 `ERR_MATERIAL_ASSET_MISSING` |
+| **11**| **Asset Availability**| 物理资产在磁盘真实存在 | `FileAccess.file_exists(asset_path)` 为 `true` 且资源可正常读取 | 剔除入池，记 `ERR_MATERIAL_ASSET_MISSING` |
+| **12**| **Branch Weight** | 分支权重合法性 | 权重配置合法（`float(weight) > 0.0`） | 剔除入池，记 `ERR_INVALID_WEIGHT` |
+| **13**| **Followup Animation**| 后续动画唯一合规无冲突 | 显式声明已在注册表注册；未声明按默认策略固化；与 `on_complete` 无冲突 | 剔除入池，记 `ERR_FOLLOWUP_ANIM_NOT_FOUND` 或 `ERR_FOLLOWUP_CONFIG_CONFLICT` |
+| **14**| **Debug Override** | Debug 指定分支在池验证 | 若启用 Debug 指定，该目标分支必须属于上述 1–13 项校验通过的合规池 | 拒止启动，直接返回 `ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE` |
+
+#### 2.3.3 单次抽样不变式（Single-Sampling Invariants）
+
+在合规候选池建立完成后，整个切石加工链路必须无条件遵守以下单次抽样不变式：
 
 1. **Eligible Pool 为空：直接返回结构化错误，禁止启动 Base**：
    若合规候选池为空（`eligible_pool.is_empty()`，例如所有分支均未配置物料映射或物料被全部禁用），编排器**直接返回结构化错误代码 `ERR_NO_ELIGIBLE_SHOWCASE`**，**绝对禁止启动 `stone_cutting_v3_base`**（无论是单播还是压入序列），不扣减任何原石库存，不产生任何脏状态。
 2. **Eligible Pool 非空：只允许抽样一次**：
-   在合规池非空的前提下，**只允许在 Eligible Showcase Pool 内部执行唯一一次加权随机抽样**（或命中预设的 Debug 固定分支）。
+   在合规池非空的前提下，**只允许在 Eligible Showcase Pool 内部执行唯一一次加权随机抽样**（或命中通过 14 项准入的合法 Debug 固定分支）。
 3. **抽样结果成为本次任务唯一权威 `result_id`**：
    该次抽样产出的 `sampled_result_id` 与 `sampled_anim_id` 立即成为本次加工任务**唯一且不可篡改的权威结果**。
 4. **展示动画、材料生成和后续任务全部复用该结果**：
@@ -210,21 +284,34 @@ sequenceDiagram
 6. **不允许回退为单播 Base**：
    在任何校验失败、抽样失败或动画启动被抢占时，**绝对禁止**照搬独立模式 `animation_controller.gd:201-202` 的回退逻辑 `play_animation("stone_cutting_v3_base", false)`！空队列单播 `base` 会在播完时落入 `animation_controller.gd:629` 触发控制器的兜底二次抽样，彻底破坏“单次抽样”不变式，导致画面播出了开料结果而加工状态机既无任务又无对应材料。
 
-#### 2.3.3 全流程 Fail-Closed 门禁与两阶段提交 / 回滚策略
+#### 2.3.4 全流程 10 步调用链、Fail-Closed 门禁与两阶段提交 / 回滚策略
+
+**加工模式 10 步标准化调度调用链**：
+1. **构建 Eligible Pool**：读取注册表与材料目录，对所有候选分支执行 14 项全要素硬准入校验；
+2. **校验池状态**：检查过滤后合规条目数，若为空直接返回 `ERR_NO_ELIGIBLE_SHOWCASE`（拒止）；
+3. **检查控制器状态**：确认控制器当前未处于长序列不可中断忙碌态，若忙碌返回 `ERR_CONTROLLER_BUSY`（拒止）；
+4. **校验 Debug 固定分支**：若开启了 Debug 指定分支，校验其是否在合规池中，若不在返回 `ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE`（拒止，严禁切换随机，严禁绕过）；
+5. **执行单次抽样**：调用 `sample_eligible_showcase_v3(eligible_pool)`，基于控制器现有 RNG 执行唯一一次加权抽样；
+6. **固化权威三元组**：提取并固化权威事实 `(sampled_anim_id, sampled_result_id, followup_animation)`；
+7. **构造 draft_job 草稿**：在内存中建立草稿对象，暂不扣原石、暂不写活跃任务状态、暂不派发材料；
+8. **启动动画序列**：构造 `["stone_cutting_v3_base", sampled_anim_id, followup_animation]`，调用 `controller.play_sequence(seq, false)`；
+9. **提交活跃任务**：仅当 `play_sequence` 返回 `true` 时，原子提交 `active_job = draft_job`，扣减输入原石，置状态为 `CUTTING`；若返回 `false` 立即丢弃草稿、零扣库存回退；
+10. **结算发料与归位**：监听 `sampled_showcase_anim_id` 播完事件，原子派发主材料与全部副产物入库，随后根据 `followup_animation` 自动衔接归位或下一加工阶段。
 
 | 检查阶段 | 序号 | 校验项 | 触发失败条件 | 强制处置（Fail-Closed） |
 |---|---:|---|---|---|
 | **抽样前门禁** | **1** | **合规池准入校验** | `build_eligible_showcase_v3_pool()` 过滤后条目数 == 0 | **禁止抽样、禁止启动切石动画**，直接中止并返回 `ERR_NO_ELIGIBLE_SHOWCASE` |
 | **抽样前门禁** | **2** | **主动作基座校验** | `not registry.has_animation("stone_cutting_v3_base")` | **禁止抽样、禁止启动切石动画**，直接中止并返回 `ERR_BASE_ANIM_NOT_FOUND` |
 | **抽样前门禁** | **3** | **控制器状态校验** | 控制器当前处于不可中断播放状态（如正在播放其他长序列） | **禁止抽样、禁止启动切石动画**，直接中止并返回 `ERR_CONTROLLER_BUSY` |
-| **抽样执行** | **4** | **合规单次抽样** | 在合规池中执行抽样；抽样返回值为空字符串 | **禁止启动切石动画**，直接中止并返回 `ERR_SAMPLING_FAILED` |
-| **启动前门禁** | **5** | **全量校验锁闭** | 上述门禁未全部通过前 | **严禁调用 `play_sequence()`**，严禁写入活跃任务状态或扣减任何输入原石 |
-| **启动执行** | **6** | **严禁单播 Base** | 任何前置校验或抽样未通过时 | **绝对禁止**调用 `play_animation("stone_cutting_v3_base", false)` 降级偷跑 |
-| **运行时处置** | **7** | **原子提交与回滚** | `play_sequence()` 返回 `false` 或播放中途被强行中断（`preempted`/`stopped`） | 触发两阶段事务回滚（见下方策略） |
+| **抽样前门禁** | **4** | **Debug 分支在池校验**| 设置了 Debug 分支但该分支不在构建好的合规池中 | **禁止抽样、禁止启动切石动画**，直接中止并返回 `ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE` |
+| **抽样执行** | **5** | **合规单次抽样** | 在合规池中执行抽样；抽样返回值为空或不合法 | **禁止启动切石动画**，直接中止并返回 `ERR_SAMPLING_FAILED` |
+| **启动前门禁** | **6** | **全量校验锁闭** | 上述门禁未全部通过前 | **严禁调用 `play_sequence()`**，严禁写入活跃任务状态或扣减任何输入原石 |
+| **启动执行** | **7** | **严禁单播 Base** | 任何前置校验或抽样未通过时 | **绝对禁止**调用 `play_animation("stone_cutting_v3_base", false)` 降级偷跑 |
+| **运行时处置** | **8** | **原子提交与回滚** | `play_sequence()` 返回 `false` 或播放中途被强行中断（`preempted`/`stopped`） | 触发两阶段事务回滚（见下方策略） |
 
 **任务状态与动画启动的两阶段提交 / 回滚策略（Design Proposal）**：
-1. **Stage（预备草稿）**：合规池抽样产出唯一的 `sampled_result_id` 后，仅在内存中构造临时 `draft_job`（记录 `sampled_result_id`、`sampled_anim_id` 与待生成的 `primary_material_id`），**不扣减原石库存、不写入 `active_job`、不派发材料入库事件**。
-2. **Start（发起播放）**：构造包含完整已校验动画 ID 的强类型 `Array[String]`（`["stone_cutting_v3_base", sampled_anim_id, followup]`），执行 `var started := controller.play_sequence(seq, false)`。
+1. **Stage（预备草稿）**：合规池抽样产出唯一的 `sampled_result_id` 后，仅在内存中构造临时 `draft_job`（记录 `sampled_result_id`、`sampled_anim_id`、主材料与全部副产物清单），**不扣减原石库存、不写入 `active_job`、不派发材料入库事件**。
+2. **Start（发起播放）**：构造包含完整已校验动画 ID 的强类型 `Array[String]`（`["stone_cutting_v3_base", sampled_anim_id, followup_animation]`），执行 `var started := controller.play_sequence(seq, false)`。
 3. **Commit（仅启动成功提交）**：仅当 `started == true` 时，才原子提交 `active_job = draft_job`、扣减对应输入原石（如适用）、将 `pipeline_status` 置为 `CUTTING`；材料正式入库与副产物结算延后至 `sampled_showcase_anim_id` 播放完毕（`animation_finished(sampled_showcase_anim_id, "chained" | "completed")`）时执行。
 4. **Rollback（启动失败或中途异常回滚）**：
    - 若 `started == false`：立即丢弃 `draft_job`，保持 `active_job = null`、`pipeline_status = IDLE`，零库存扣减、零残留 `sampled_result_id`，向 UI 发出结构化拒绝原因。
@@ -419,6 +506,30 @@ flork-godot-prototype/
       "asset_id": "split_pair_dud_gray",
       "asset_path": "assets/gems/rough_stones/split_pair_dud_gray.png",
       "material_type": "plain_gray_rock",
+      "material_state": "WASTE_SCRAP",
+      "quality_tier": "scrap",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_dispose_dud_scrap"]
+    },
+    {
+      "material_id": "mat_waste_table_debris",
+      "display_name": "切石台碎石杂渣",
+      "status": "ACTIVE",
+      "asset_id": "scrap_table_debris",
+      "asset_path": "assets/gems/processed_stones/scrap_table_debris.png",
+      "material_type": "debris_scrap",
+      "material_state": "WASTE_SCRAP",
+      "quality_tier": "scrap",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_dispose_dud_scrap"]
+    },
+    {
+      "material_id": "mat_waste_crust_chips",
+      "display_name": "剥落废皮碎壳",
+      "status": "ACTIVE",
+      "asset_id": "scrap_crust_chips",
+      "asset_path": "assets/gems/processed_stones/scrap_crust_chips.png",
+      "material_type": "crust_scrap",
       "material_state": "WASTE_SCRAP",
       "quality_tier": "scrap",
       "requires_pre_processing": false,
@@ -695,3 +806,114 @@ flowchart TD
 7. **分支基线与后续 J2 开工基线确认（状态：`OPEN`）**：
    - 现状：本次四份 J0/J1 文档已在独立审阅分支 `docs/jade-crafting-j0-j1`（基于 `origin/main` `0188097`）完成修订；原本地旧分支 `jade_crafting_design` 与本地 `main` 仍停留于 `f48ec40`。
    - 待确认：请研究者审阅验收本分支并确认是否合入 `main`，以及是否以对齐 `origin/main` 后的最新 `main` 作为 J2 独立开发分支的唯一起点。
+
+---
+
+## 九、Phase J3 自动化测试用例设计规范（Test Suite Specification — 供 J3 落地实现）
+
+> **工程定位声明**：本节为 Phase J3 自动化测试套件的**规范设计契约**。当前阶段（J0/J1）仅完成测试用例的设计与断言定义，**尚未编写实际测试脚本，尚未修改生产代码**。在 J3 正式立项后，测试工程师应依据本契约在 `tests/test_crafting_orchestrator.py`（或 Godot GUT 单元测试）中实现以下 17 项全覆盖用例。
+
+### 9.1 测试用例矩阵总览
+
+| 用例 ID | 测试名称 | 验证关注点 | 预期核心断言 |
+|---|---|---|---|
+| **TC-01** | `test_sampling_normal_random` | 正常加权随机抽样 | Eligible Pool 全要素通过；任务生命周期仅抽样 1 次；动画与物料严格同源 |
+| **TC-02** | `test_sampling_debug_eligible` | 合规 Debug 固定分支 | Debug 分支在池中；100% 精确命中指定分支；产出材料与指定分支严格一致 |
+| **TC-03** | `test_sampling_debug_ineligible` | Debug 指定分支不合规 | 拒绝起播，返回 `ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE`；严禁偷跑或降级随机 |
+| **TC-04** | `test_admission_primary_material_missing` | 主材料在 Catalog 缺失 | 准入矩阵拦截，该分支不得入池，记录 `ERR_PRIMARY_MATERIAL_INVALID` |
+| **TC-05** | `test_admission_primary_material_disabled` | 主材料处于 DISABLED 态 | 准入矩阵拦截，该分支不得入池，记录 `ERR_PRIMARY_MATERIAL_INVALID` |
+| **TC-06** | `test_admission_primary_material_unresolved`| 主材料处于 UNRESOLVED 态 | 准入矩阵拦截，未裁决分支不得入池，记录 `ERR_PRIMARY_MATERIAL_INVALID` |
+| **TC-07** | `test_admission_byproduct_missing` | 副产物物料在 Catalog 缺失 | 准入矩阵拦截，该分支不得入池，记录 `ERR_BYPRODUCT_MATERIAL_INVALID` |
+| **TC-08** | `test_admission_byproduct_disabled` | 副产物物料处于 DISABLED 态 | 准入矩阵拦截，该分支不得入池，记录 `ERR_BYPRODUCT_MATERIAL_INVALID` |
+| **TC-09** | `test_admission_byproduct_quantity_invalid` | 副产物产出数量非法 (<=0/非整) | 准入矩阵拦截，该分支不得入池，记录 `ERR_INVALID_OUTPUT_QUANTITY` |
+| **TC-10** | `test_admission_primary_asset_missing` | 主材料 PNG 物理资产文件缺失 | 静态资产检查拦截，该分支不得入池，记录 `ERR_MATERIAL_ASSET_MISSING` |
+| **TC-11** | `test_admission_byproduct_asset_missing` | 副产物 PNG 物理资产文件缺失 | 静态资产检查拦截，该分支不得入池，记录 `ERR_MATERIAL_ASSET_MISSING` |
+| **TC-12** | `test_admission_followup_declared_not_found`| 显式配置的 followup 不存在 | 注册表检查拦截，禁止隐式回退，记录 `ERR_FOLLOWUP_ANIM_NOT_FOUND` |
+| **TC-13** | `test_admission_followup_and_on_complete_conflict` | followup 与 on_complete 冲突 | 冲突检测拦截，禁止矛盾流向，记录 `ERR_FOLLOWUP_CONFIG_CONFLICT` |
+| **TC-14** | `test_sampling_eligible_pool_empty` | 合规候选池为空 | 拒绝启动，返回 `ERR_NO_ELIGIBLE_SHOWCASE`；严禁单播 Base；零扣原石 |
+| **TC-15** | `test_transaction_start_failed` | 抽样后启动失败 (被更高优先级抢占) | 丢弃 draft_job；零扣库存；任务状态归还为 IDLE；严禁残留脏数据 |
+| **TC-16** | `test_transaction_preempted_during_playback`| 播放中途被外部强行中断 | 状态置 ABORTED；已预扣原石按未完成退回；绝对不发放半截产物 |
+| **TC-17** | `test_legacy_standalone_v3_regression` | 现有独立桌宠模式回归验证 | 按键 B / 空格点击直接播放；原有兜底重抽与 Debug 行为 100% 保持 |
+
+---
+
+### 9.2 详细用例规格说明（Detailed Test Specifications）
+
+#### TC-01: `test_sampling_normal_random`（正常加权随机抽样）
+- **前置条件**：Material Catalog 与动画注册表均完成初始化，合规池构建出 10 个有效分支，未设置 Debug 固定分支。
+- **执行动作**：调用 `orchestrator.start_cutting_for_craft("raw_round_egg", MODE_DISCOUPLED)`。
+- **断言要求**：
+  1. `eligible_pool.size() > 0`，且所有条目满足 14 项准入指标；
+  2. 任务执行期间，控制器 RNG 仅被调用**恰好 1 次**；
+  3. 最终产出的 `sampled_anim_id`、`sampled_result_id` 与生成的材料实例 ID 100% 同源；
+  4. 切割动画播放结束时，主材料及副产物数量准确入库。
+
+#### TC-02: `test_sampling_debug_eligible`（合规 Debug 固定分支）
+- **前置条件**：设置 `controller.set_debug_fixed_showcase_v3("deep_oldmine")`，该分支在合规池中存在且物料 ACTIVE。
+- **执行动作**：发起切石加工任务。
+- **断言要求**：
+  1. 抽样结果必为 `stone_cutting_v3_showcase_deep_oldmine`；
+  2. 产出的材料实例必为 `mat_deep_oldmine_block`；
+  3. 副产物结算列表与 Catalog 声明完全吻合；
+  4. 未产生任何重抽或警告。
+
+#### TC-03: `test_sampling_debug_ineligible`（Debug 指定分支不合规）
+- **前置条件**：设置 `controller.set_debug_fixed_showcase_v3("invalid_unmapped_showcase")`，该动画已注册但未在 Material Catalog 映射。
+- **执行动作**：发起切石加工任务。
+- **断言要求**：
+  1. `orchestrator.start_cutting_for_craft()` 返回 `false`；
+  2. 错误码断言为 `ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE`；
+  3. **严禁**自动降级切换至其他随机分支；
+  4. **严禁**调用 `play_sequence()` 或 `play_animation()`；
+  5. 原石库存无扣减，任务状态保持 `IDLE`。
+
+#### TC-04 ~ TC-06: 主材料准入异常测试组
+- **测试动作**：模拟 Material Catalog 中主材料缺失（TC-04）、主材料 `status == "DISABLED"`（TC-05）、主材料 `status == "UNRESOLVED"`（TC-06，如未决的 `icy_slice`）。
+- **断言要求**：
+  1. 该异常分支在 `build_eligible_showcase_v3_pool()` 中被**精准过滤排除**；
+  2. 诊断日志准确记录 `ERR_PRIMARY_MATERIAL_INVALID`；
+  3. 其余正常分支不受影响，若其他分支合规仍可正常抽样；
+  4. 绝不会抽中被排除的异常分支。
+
+#### TC-07 ~ TC-09: 副产物准入异常测试组
+- **测试动作**：模拟某分支的 `auto_byproducts` 中副产物 ID 未注册（TC-07）、副产物 `status == "DISABLED"`（TC-08）、副产物 `quantity <= 0` 或为浮点数（TC-09）。
+- **断言要求**：
+  1. 包含损坏副产物声明的分支被剔除出合规池；
+  2. 分别记录 `ERR_BYPRODUCT_MATERIAL_INVALID` 与 `ERR_INVALID_OUTPUT_QUANTITY`；
+  3. 杜绝发料时因副产物损坏引发底层异常。
+
+#### TC-10 ~ TC-11: 物理资产缺失异常测试组
+- **测试动作**：在临时测试环境中将某主材料（TC-10）或某副产物（TC-11）的静态 PNG 文件重命名模拟文件丢失。
+- **断言要求**：
+  1. 静态资产准入校验识别出 `FileAccess.file_exists(path) == false`；
+  2. 该分支不得进入 Eligible Showcase Pool，抛出 `ERR_MATERIAL_ASSET_MISSING`；
+  3. 杜绝运行时出现紫黑穿帮块或无法加载材质崩溃。
+
+#### TC-12 ~ TC-13: 后续动画配置严格测试组
+- **测试动作**：在测试 Manifest 中显式声明了不存在的 `followup_animation`（TC-12）；或同时声明了互斥的 `followup_animation: "A"` 与 `on_complete: "B"`（TC-13）。
+- **断言要求**：
+  1. TC-12 拦截 `ERR_FOLLOWUP_ANIM_NOT_FOUND`，**断言控制器绝不静默兜底回退到 return 或 idle**；
+  2. TC-13 拦截 `ERR_FOLLOWUP_CONFIG_CONFLICT`，断言冲突分支直接拒加入池；
+  3. 入池分支的最终 followup ID 必为唯一已注册动画。
+
+#### TC-14: `test_sampling_eligible_pool_empty`（合规候选池为空）
+- **前置条件**：模拟所有 10 个分支因材料禁用全部未通过准入，合规池条目数为 0。
+- **执行动作**：发起切石加工任务。
+- **断言要求**：
+  1. 立即返回 `ERR_NO_ELIGIBLE_SHOWCASE`；
+  2. **绝对未调用** `play_animation("stone_cutting_v3_base", false)`；
+  3. 原石库存零扣减，活跃任务为 `null`。
+
+#### TC-15 ~ TC-16: 两阶段事务与异常中断测试组
+- **测试动作**：模拟在单次抽样完成后，`play_sequence` 因动画总线忙碌返回 `false`（TC-15）；或在 `CUTTING` 中途外部调用 `stop_animation()` 强行打断（TC-16）。
+- **断言要求**：
+  1. TC-15 中 `draft_job` 立即被清理，原石未扣，不遗留脏数据；
+  2. TC-16 中 `pipeline_status` 置为 `ABORTED`，触发回滚归还已扣原石，**绝对不发放材料或副产物**。
+
+#### TC-17: `test_legacy_standalone_v3_regression`（原有独立桌宠模式全回归）
+- **前置条件**：不开启加工编排器，通过独立桌面热键 `B` 或 UI 按钮触发 V3。
+- **执行动作**：触发 `controller.trigger_stone_cutting_v3()` 与直接播 Base。
+- **断言要求**：
+  1. 原有控制器代码路径完整执行；
+  2. 原有独立展示、音效、气泡及兜底回退行为 100% 保持原有表现；
+  3. 独立模式与加工模式完全互不污染。
