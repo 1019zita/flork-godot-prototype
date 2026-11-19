@@ -68,6 +68,9 @@ flowchart LR
 核心字段：
 - `recipe_id`：唯一配方 ID（如 `rcp_bangle_deep_round`、`rcp_cabochon_imperial`）
 - `category`：`bangle` | `pendant_plaque` | `cabochon_ring_bead` | `carving_ornament` | `showpiece` | `disposal`
+- `material_match_confidence`：材料与成品色系/视觉匹配可信度（`VERIFIED` / `PROPOSED` / `UNRESOLVED`）
+- `process_chain_confidence`：完整工艺链（中间坯料、关键工具、外部配件）静态素材完备度可信度（`VERIFIED` / `PROPOSED` / `UNRESOLVED`）
+- `confidence`：综合可信度（保留兼容字段，严格取 `min(material_match_confidence, process_chain_confidence)`）
 - `input_materials`：数组，支持多备选材料或“主料 + 数量”（如手串需 ≥4 份 `mat_jade_splinters` 或 1 份 `mat_vivid_emerald_ingot`）以及 `required_state` 校验
 - `external_accessories`：非玉石外部装配件声明（如 `ext_gold_ring_setting`、`ext_mahogany_stand`、`ext_gold_bail_red_cord`），与玉石材料解耦
 - `processing_stages`：有序 `stage_id` 数组（引用第三层 Animation Binding）
@@ -154,6 +157,38 @@ sequenceDiagram
 - **独立模式零破坏**：原有点击桌宠 / 按 `Space`/`C` 调用的 `trigger_primary_action()` → `trigger_stone_cutting_v3()` 保持原代码路径不变；只有当用户显式开启“加工经营模式”或通过加工入口触发时，才由 `CraftingOrchestrator` 接管。
 - **附注（控制器现状细节）**：`animation_controller.gd:132` 声明 `play_sequence(anim_ids: Array[String], force: bool = false)`，而第 204 行传入了 `PackedStringArray`；未来 `CraftingOrchestrator` 应显式构造强类型 `Array[String]` 调用 `play_sequence()`，避免 GDScript 严格类型模式下的隐式转换告警。
 
+### 2.3 单次抽样与启动前 Fail-Closed 保护机制（强制约束）
+
+与独立演示模式不同，加工系统将切石结果与库存/配方强绑定，因此启动链路必须严格执行 **Fail-Closed（遇错即拒、绝不降级偷跑）** 约束：
+
+| 序号 | 强制校验项 | 触发失败条件 | 强制处置（Fail-Closed） |
+|---:|---|---|---|
+| **1** | **结果池非空校验** | `controller.get_showcase_v3_pool()` 为空（或无任何有效展示分支） | **禁止启动切石动画**，直接中止并返回 `ERR_EMPTY_V3_POOL` |
+| **2** | **Showcase 动画存在校验** | `sampled_anim_id` 为空，或 `not registry.has_animation(sampled_anim_id)`，或 `not registry.has_animation("stone_cutting_v3_base")`，或目标衔接/归位动画未注册 | **禁止启动切石动画**，直接中止并返回 `ERR_ANIMATION_NOT_REGISTERED` |
+| **3** | **`result_meta.result_id` 完整性校验** | `registry.get_animation(sampled_anim_id)` 缺失 `result_meta` 字典或 `result_id` 为空字符串（**禁止**用路径/字符串截断做隐式兜底） | **禁止启动切石动画**，直接中止并返回 `ERR_MISSING_RESULT_ID` |
+| **4** | **Material Catalog 映射校验** | `result_id` 在 `material_catalog.result_to_material_map` 中无对应条目，或其 `primary_material_id` 未在 `materials` 中注册（或处于未裁决禁用态） | **禁止启动切石动画**，直接中止并返回 `ERR_UNMAPPED_RESULT_ID` |
+| **5** | **全量校验前置门禁** | 上述 1–4 项（及控制器非不可中断忙碌态校验）未全部通过前 | **严禁调用 `play_sequence()`**，严禁写入活跃任务状态或扣减任何输入原石 |
+| **6** | **严禁失败回退为单播 `stone_cutting_v3_base`** | 任何前置校验或抽样失败时 | **绝对禁止**照搬独立模式 `animation_controller.gd:201-202` 的回退逻辑 `play_animation("stone_cutting_v3_base", false)`！空队列单播 `base` 会在播完时触发 `animation_controller.gd:629` 兜底二次抽样，彻底破坏“单次抽样”不变式，导致画面播出了开料结果而加工状态机既无任务又无对应材料 |
+| **7** | **原子提交与失败回滚策略** | `play_sequence(seq, false)` 返回 `false`（如被更高优先级动作阻断）或播放中途被外部强行中断（`preempted` / `stopped`） | 见下方两阶段事务回滚流程 |
+
+**任务状态与动画启动的两阶段提交 / 回滚策略（Design Proposal）**：
+1. **Stage（预备草稿）**：完成校验 1–4 后，仅在内存中构造临时 `draft_job`（记录 `sampled_result_id` 与待生成的 `primary_material_id`），**不扣减原石库存、不写入 `active_job`、不派发材料入库事件**。
+2. **Start（发起播放）**：构造包含完整已校验动画 ID 的强类型 `Array[String]`，执行 `var started := controller.play_sequence(seq, false)`。
+3. **Commit（仅启动成功提交）**：仅当 `started == true` 时，才原子提交 `active_job = draft_job`、扣减对应输入原石（如适用）、将 `pipeline_status` 置为 `CUTTING`；材料正式入库与副产物结算延后至 `sampled_showcase_anim_id` 播放完毕（`animation_finished(sampled_showcase_anim_id, "chained" | "completed")`）时执行。
+4. **Rollback（启动失败或中途异常回滚）**：
+   - 若 `started == false`：立即丢弃 `draft_job`，保持 `active_job = null`、`pipeline_status = IDLE`，零库存扣减、零残留 `sampled_result_id`，并向 UI 发出结构化拒绝原因。
+   - 若在 `CUTTING` / `SHOWCASING` 阶段中途收到 `animation_finished(_, "preempted" | "stopped")`：立即将 `pipeline_status` 置为 `ABORTED`，清空未结算的 `pending_byproducts` 与 `active_job`，已预扣原石按“未完成回退”归还（或按后续经营规则明确记账），**绝不允许在未播完展示时凭空发放成品或残留半截任务状态**。
+
+### 2.4 原石输入与 V3 Base 视觉契约（Visual Contract）
+
+经代码实证（`tools/build_stone_cutting_v3.py:405`），冻结的共享主动作 `stone_cutting_v3_base`（56 帧）**全程固定加载并渲染 `assets/gems/rough_stones/raw_round_egg.png`（水石圆卵苔皮毛石）**。由此确立以下不可违背的视觉契约：
+
+1. **V3 的真实能力边界（Observed Fact）**：当前 Stone Cutting V3 是**“通用原石随机开料演示”**，而不是“针对玩家任意指定不同外皮/形状原石（如 `raw_flat_elongated`、`raw_angular_crest`、`raw_medium_block`、`raw_small_pebble`）的物理对应切石模拟”。
+2. **MVP 阶段强制约束**：在 MVP（J2/J3）阶段，**严禁**在交互界面中允许玩家选择与 V3 Base 视觉不符的特定原石类型（例如选中扁长黄皮板料或棱角黑乌砂）后仍直接播放当前固定绘制 `raw_round_egg.png` 的 `stone_cutting_v3_base`，以免造成明显的图文穿帮与物理割裂。MVP 切石入口必须限定为**单一“通用水石毛料 / 随机开料”输入**（UI 图标与语义对齐 `raw_round_egg.png`）。
+3. **未来扩展“指定原石加工”的合规路径**：如果后续阶段（J4+）决定支持按原石种类区分切石（例如选扁长板料高概率出手镯料、选黑乌砂高风险赌老坑），**绝对不得通过修改或覆盖已冻结的 `stone_cutting_v3_base` 来解决**，必须选择以下独立扩展方案之一：
+   - **扩展方案 A（多 Base 一级目录分支）**：在 `assets/animations/` 下新建独立一级目录（如 `stone_cutting_v4_base_flat`、`stone_cutting_v4_base_black`、`stone_cutting_v4_base_gray`），按输入原石 `asset_id` 路由到视觉一致的 Base 动画；
+   - **扩展方案 B（空夹具 Base + 动态原石叠层）**：新建独立的无石夹具动画目录，由帧事件驱动原石贴图在夹具中的坐标同步，实现一套动画承载多款原石（与决策 #5 动态叠层架构一并评估）。
+
 ---
 
 ## 三、动画调用架构的深度约束与 `Return` / `Handoff` 方案论证
@@ -193,9 +228,9 @@ sequenceDiagram
 | **方案 2：两段式库存解耦（`V3 Return` 仅负责收切石机，加工从空桌起步）** | 阶段一：`V3 Base → V3 Showcase → V3 Return → Idle`（同时材料入库）；<br>阶段二（从 `Idle` 起播）：`[选料上桌 → 各加工工序 → 成品展示 → 专用工具归位] → Idle` | **完全可行（零过渡新帧、MVP 成本最低）** | 100% 复用冻结的 `V3 Return` 完成“收切石机回空桌”，且完美匹配“切完后玩家慢慢看仓库、选配方再加工”的桌宠经营节奏；唯一瑕疵是 `Showcase F012 → Return F001` 时玉石会像原版一样瞬间收起（视作收入库位） |
 | **方案 3：连贯流水线专用 `Handoff` + 分工位 `Return`** | `V3 Base → V3 Showcase → craft_handoff_from_cut`（收切石机但保留玉石/托盘在桌）→ `craft_wait_recipe_select (hold)` / 后续加工工序 → **`craft_workbench_return`**（收当前加工工具回空桌）→ `Idle` | **推荐为正式完整形态（体验最连贯）** | 利用 `_sequence_queue` 优先于 `on_complete` 的机制，**无需改动 V3 Manifest** 即可在 `Showcase F012` 后接入 `craft_handoff_from_cut`：精准承接 `F012`“左玉石 + 右切石机”的画面，自然收走切石机并把玉石留在桌中进入下一工序；最终由各工位共用的 `craft_workbench_return` 收起托盘/工具回 `Idle` |
 
-**最终架构建议（分阶段演进，两套模式并存）**：
-- **J2/J3 第一阶段（MVP 垂直切片）**：优先落地方案 2（**库存解耦两段式**），因为切石后直接复用冻结的 `stone_cutting_v3_return`，零额外 Handoff 帧即可跑通“切石 → 单一 `result_id` 入库 → 选配方 → 打磨/雕刻/展示 → `craft_workbench_return` → `idle`”闭环。
-- **J3/J4 增强阶段（无缝连贯加工模式）**：新增 `craft_handoff_from_cut`（10–12 帧）与 `craft_wait_recipe_select`（`hold` 模式），通过 `play_sequence()` 队列拦截 `on_complete`，支持“切完不离桌、直接收切石机转入加工”的无缝演出。
+**推荐演进方案（`RECOMMENDED`，最终选型待研究者在第八节决策 #6 拍板）**：
+- **J2/J3 第一阶段（MVP 垂直切片，建议优先方案 2）**：建议优先采用方案 2（**库存解耦两段式**），因为切石后可直接复用冻结的 `stone_cutting_v3_return`，零额外 Handoff 帧即可跑通“切石 → 单一 `result_id` 入库 → 选配方 → 打磨/雕刻/展示 → `craft_workbench_return` → `idle`”闭环（若研究者决定在 MVP 直接走连贯流水线，则前置制作方案 3 的 Handoff/Wait 动画）。
+- **J3/J4 增强阶段（无缝连贯加工模式，方案 3）**：新增 `craft_handoff_from_cut`（10–12 帧）与 `craft_wait_recipe_select`（`hold` 模式），通过 `play_sequence()` 队列拦截 `on_complete`，支持“切完不离桌、直接收切石机转入加工”的无缝演出。
 - **关于分工位收回动作的建议**：不建议为 10+ 种工序分别画 10 套独立 `return` 动画（资产膨胀过高）；建议按**桌面工具大类**收敛为最多 **3 套归位动作**：
   1. 既有 `stone_cutting_v3_return`（冻结，专用收切石机）；
   2. 新增 `craft_workbench_return`（通用收起桌面托盘/小型手工具如抛光布、刻刀、记号笔、喷壶、放大镜，回空桌接 `idle`）；
@@ -349,7 +384,9 @@ flork-godot-prototype/
       "recipe_id": "rcp_cabochon_imperial",
       "display_name": "高鼓帝王绿大蛋面",
       "category": "cabochon_ring_bead",
-      "confidence": "VERIFIED",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "PROPOSED",
+      "confidence": "PROPOSED",
       "input_materials": [
         {
           "accepted_material_ids": ["mat_imperial_core_block", "mat_vivid_emerald_ingot", "mat_multifacet_jade_block"],
@@ -358,7 +395,9 @@ flork-godot-prototype/
         }
       ],
       "external_accessories": [],
-      "intermediate_assets": ["proc_polished_oval_preform"],
+      "intermediate_assets": [
+        { "asset_id": "proc_polished_oval_preform", "status": "EXISTING" }
+      ],
       "processing_stages": [
         "stage_portion_small",
         "stage_round_cabochon",
@@ -379,7 +418,9 @@ flork-godot-prototype/
       "recipe_id": "rcp_bangle_deep_round",
       "display_name": "老坑浓绿经典圆条镯",
       "category": "bangle",
-      "confidence": "VERIFIED",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "PROPOSED",
+      "confidence": "PROPOSED",
       "input_materials": [
         {
           "accepted_material_ids": ["mat_deep_oldmine_block"],
@@ -388,7 +429,10 @@ flork-godot-prototype/
         }
       ],
       "external_accessories": [],
-      "intermediate_assets": ["proc_bangle_slab_deep", "proc_bangle_ring_rough_deep"],
+      "intermediate_assets": [
+        { "asset_id": "proc_bangle_slab_deep", "status": "PROPOSED_MISSING" },
+        { "asset_id": "proc_bangle_ring_rough_deep", "status": "PROPOSED_MISSING" }
+      ],
       "processing_stages": [
         "stage_inspect_select",
         "stage_slice_slab",
@@ -539,8 +583,8 @@ flowchart TD
     DEC["研究者评审与关键决策拍板\n(解决 3 项 UNRESOLVED 与方案选型)"]
     J2A["Phase J2-A：首批核心静态补齐\n去皮/手镯/雕刻中间坯 + 核心工具道具"]
     J2B["Phase J2-B：P0 动画动作组制作\nstone_inspection / jade_polishing / cleaning_stall\ncraft_decrust_trim / craft_product_showcase / craft_workbench_return"]
-    J3["Phase J3：数据配置与运行编排层\ndata/jade_crafting/*.json + scripts/crafting/*\n单次抽样联调 + 两段式垂直切片验收"]
-    J4["Phase J4：连贯模式与四类专精扩展\ncraft_handoff_from_cut / wait(hold) + 手镯掏芯/雕刻/打孔/镶嵌"]
+    J3["Phase J3：数据配置与运行编排层\ndata/jade_crafting/*.json + scripts/crafting/*\n单次抽样 Fail-Closed 联调 + MVP 垂直切片验收"]
+    J4["Phase J4：四类专精与可选连贯 Handoff 扩展\ncraft_handoff_from_cut / wait(hold) + 手镯掏芯/雕刻/打孔/镶嵌"]
     J5["Phase J5：经营循环整合\ngreet_customer / celebrate_sale / 标牌定价与库存存档"]
 
     J01 --> DEC
@@ -555,30 +599,45 @@ flowchart TD
 | 阶段 | 前置依赖 | 核心交付 | 验收门禁 |
 |---|---|---|---|
 | **J2（P0 静态补齐 + 首批动画）** | 研究者确认本文第八节决策项 | 补齐首批高优先中间坯与工具图；制作 6 组 P0 一级目录动画 | 全部新帧 `480×280` 硬 Alpha `{0,255}`、`focus_smile` 规范、`test_stone_cutting_v3_qa.py` 全绿、Godot `--import` 0 ERROR |
-| **J3（数据层 + 垂直切片代码）** | J2 完成至少 1 条端到端动作组（推荐：帝王绿蛋面线 + 废石清扫线） | 落地 `data/jade_crafting/*.json` 与 `scripts/crafting/*`，打通单次抽样 → 材料生成 → 选配方 → 加工 → 成品入库 | 独立 V3 模式回归 100% 保留；单次抽样 500 次一致性自动化测试通过；升级 `test_01` 为文件级冻结校验 |
-| **J4（连贯 Handoff + 四类专精）** | J3 垂直切片稳定 | 补齐 `craft_handoff_from_cut`、`craft_wait_recipe_select (hold)` 及 A/B/C/D 专精动作与配件素材 | 四类全配方（含解冻后的高冰/双色/散珠）可完整演绎 |
+| **J3（数据层 + 垂直切片代码）** | J2 完成至少 1 条端到端动作组（建议：废石清扫线 + 帝王绿蛋面线） | 落地 `data/jade_crafting/*.json` 与 `scripts/crafting/*`，打通单次抽样 Fail-Closed → 材料生成 → 选配方 → 加工 → 成品入库 | 独立 V3 模式回归 100% 保留；单次抽样 500 次一致性与 Fail-Closed 失败回滚自动化测试通过；升级 `test_01` 为文件级冻结校验 |
+| **J4（连贯 Handoff + 四类专精）** | J3 垂直切片稳定 | 按研究者决策补齐 `craft_handoff_from_cut`、`craft_wait_recipe_select (hold)` 及 A/B/C/D 专精动作与配件素材 | 四类全配方（含经研究者裁决解锁后的高冰/双色/散珠）可完整演绎 |
 | **J5（摊位经营闭环）** | J4 完成 | 接入 `greet_customer`、`celebrate_sale`、`prop_payment_sign` 与价格/品级标签系统 | 完整桌宠“切石 → 加工 → 展示 → 售卖 → 清洁”日常循环 |
 
 ---
 
-## 八、尚需研究者确认的关键决策事项（Open Decisions）
+## 八、尚需研究者确认的关键决策事项（Open Decisions — 全部保持开放待拍板）
 
-在进入 Phase J2 动画制作或 Phase J3 代码实现前，需由研究者明确以下 **7 项决策**：
+> **治理声明**：以下 7 项决策**目前均处于未决状态（OPEN / PENDING RESEARCHER DECISION）**。标注 `RECOMMENDED` 的选项仅代表架构师基于当前资产与最小改造成本提出的建议方案，**并非已批准事实**；最终拍板权完全保留给研究者。在研究者明确批复前，不得进入 J2 动画制作或 J3 代码实现。
 
-1. **`icy_slice` 严重视觉-语义错位裁决（`UNRESOLVED #1`）**：
+1. **`icy_slice` 严重视觉-语义错位裁决（`UNRESOLVED #1` · 状态：`OPEN`）**：
    - 现状：V3 `stone_cutting_v3_showcase_icy_slice` 冻结动画实际绘制了褐皮绿面石板 `proc_cut_single_slab.png`，而仓库中真正的高冰飘花 `proc_icy_blue_flower.png` 与纯高冰 `proc_icy_clear_crystal.png` 未接入 V3，导致 `prod_bangle_icy_clear.png` 断链。
-   - 决策选项：**A.** 数据层按语义将 `icy_slice` 映射至 `mat_icy_blue_flower`（容忍 V3 展示图视觉旧债，留待 V4 修复）；**B.** 严格尊重 V3 实图，`icy_slice` 映射为绿面切板，另为高冰料开辟独立获取途径（如高阶开窗鉴石或新增 V4 切石分支）。
-2. **`prod_bangle_two_tone`（绿+黄翡双色镯）原料缺口裁决（`UNRESOLVED #2`）**：
+   - 候选选项：
+     - **A.** 数据层按语义将 `icy_slice` 映射至 `mat_icy_blue_flower`（容忍 V3 展示图视觉旧债，留待 V4 修复）；
+     - **B. (`RECOMMENDED`)** 严格尊重 V3 现有像素视觉（避免图文撒谎），`icy_slice` 映射为绿面切板，另为高冰料开辟独立获取途径（如高阶开窗鉴石或新增 V4 切石分支）。
+2. **`prod_bangle_two_tone`（绿+黄翡双色镯）原料缺口裁决（`UNRESOLVED #2` · 状态：`OPEN`）**：
    - 现状：全仓无任何黄翡/黄加绿原石或半成品素材。
-   - 决策选项：**A.** 在 J2 新增 1 套黄加绿原石/半成品素材并接入后续扩展池；**B.** 暂将该成品标记为“远期/特殊事件解锁”，首版不纳入基础配方池。
-3. **`prod_round_beads_set`（含紫罗兰珠的 4 色散珠）缺紫料裁决（`UNRESOLVED #3`）**：
+   - 候选选项：
+     - **A.** 在 J2 新增 1 套黄加绿原石/半成品素材并接入后续扩展池；
+     - **B. (`RECOMMENDED`)** 暂将该成品标记为“远期/特殊事件解锁”，首版 MVP 不纳入基础配方池，待补齐黄翡原料后再解冻。
+3. **`prod_round_beads_set`（含紫罗兰珠的 4 色散珠）缺紫料裁决（`UNRESOLVED #3` · 状态：`OPEN`）**：
    - 现状：该图含 1 颗明显紫珠（27 px 紫色），而 `proc_pastel_spring_cube.png` 实测 0 紫色，全仓无紫料源。
-   - 决策选项：**A.** 新增紫罗兰/真春彩半成品（或修正未来春彩素材）以支撑混色散珠；**B.** 新增单一翠绿色散珠图 `prod_green_beads_set` 承接纯绿边角料，将混色 `prod_round_beads_set` 保留为高阶混料合成产物。
-4. **`cracked_mixed`（裂纹杂色瑕疵料）拆解回收策略**：
-   - 确认 `cut_half_moss_broke` 是作为纯废料直接走 `cleaning_stall`，还是允许经 `craft_salvage_sort` 低概率/固定拆出微量 `scrap_jade_splinters` 以区别于 `dud_plain`。
-5. **成品展示动画的渲染架构选择（预烘帧 vs 动态叠层）**：
-   - 现有 `FlorkAnimationController` 是单 `AnimatedSprite2D` 预烘全画面帧（`480×280`）。16 种成品若逐一预烘独立展示目录，将新增 16 个动画目录；若在 J3 为 `PetScene` 增加一个受动画帧事件（`manifest.json` 的 `frames[].events`）驱动的 **`OverlayGemSprite` 子节点**，即可用 1 组通用 `craft_product_showcase` 动画动态承载全部 16 件成品与半成品，大幅降低 J2 动画资产量。需确认是否允许在 J3 引入该动态叠层节点。
-6. **切石转加工的交互节奏选型**：
-   - 确认 MVP 优先采用 **方案 2（库存解耦两段式：切完播 `V3 Return` 入库，玩家随时从仓库选料开做）**，还是直接制作 `craft_handoff_from_cut` + `craft_wait_recipe_select` 走 **方案 3（切后不离桌连贯加工）**。
-7. **分支基线与后续 J2 开工基线**：
-   - 本次四份 J0/J1 文档已基于 `origin/main`（`0188097`）切出独立审阅分支 `docs/jade-crafting-j0-j1` 推送供审阅（原本地旧分支 `jade_crafting_design` 与本地 `main` 仍停留于 `f48ec40`）；确认验收合并后，请在对齐 `origin/main` 的基础上再开启 J2 独立开发分支。
+   - 候选选项：
+     - **A.** 新增紫罗兰/真春彩半成品以支撑混色散珠；
+     - **B. (`RECOMMENDED`)** 新增单一翠绿色散珠图 `prod_green_beads_set` 承接纯绿边角料，将混色 `prod_round_beads_set` 保留为高阶混料合成产物（待补齐紫料后开放）。
+4. **`cracked_mixed`（裂纹杂色瑕疵料）拆解回收策略（状态：`OPEN`）**：
+   - 现状：`cut_half_moss_broke.png` 视觉上呈干灰裂纹石，与“局部微翠”文案有轻度落差。
+   - 候选选项：
+     - **A. (`RECOMMENDED`)** 允许经 `craft_salvage_sort` 低概率/固定拆出微量 `scrap_jade_splinters`（同时主产废渣），从而在玩法上区分于纯废石 `dud_plain`；
+     - **B.** 与 `dud_plain` 统一视作废料，直接走 `cleaning_stall` 清扫，不产任何可回收绿碎料。
+5. **成品展示动画的渲染架构选择（预烘帧 vs 动态叠层 · 状态：`OPEN`）**：
+   - 现状：现有 `FlorkAnimationController` 是单 `AnimatedSprite2D` 预烘全画面帧（`480×280`）。16 种成品若逐一预烘独立展示目录，将新增 16 个动画目录。
+   - 候选选项：
+     - **A. (`RECOMMENDED`)** 在 J3 为 `PetScene` 增加受 `manifest.json` 帧事件（`frames[].events`）驱动的 **`OverlayGemSprite` 子节点**，以 1 组通用 `craft_product_showcase` 动画动态承载全部 16 件成品与半成品；
+     - **B.** 坚持纯预烘全画面帧规范，按需分批为每类或每件成品制作独立一级动画目录。
+6. **切石转加工的交互节奏选型（状态：`OPEN`）**：
+   - 候选选项：
+     - **A. (`RECOMMENDED` for MVP)** 先采用 **方案 2（库存解耦两段式）**：切石复用冻结 `stone_cutting_v3_return` 将材料入库，玩家随时从仓库选料开做，零 Handoff 新帧最快跑通垂直切片；
+     - **B.** 直接在首版制作 `craft_handoff_from_cut` + `craft_wait_recipe_select (hold)`，一步到位走 **方案 3（切后不离桌连贯加工）**。
+7. **分支基线与后续 J2 开工基线确认（状态：`OPEN`）**：
+   - 现状：本次四份 J0/J1 文档已在独立审阅分支 `docs/jade-crafting-j0-j1`（基于 `origin/main` `0188097`）完成修订；原本地旧分支 `jade_crafting_design` 与本地 `main` 仍停留于 `f48ec40`。
+   - 待确认：请研究者审阅验收本分支并确认是否合入 `main`，以及是否以对齐 `origin/main` 后的最新 `main` 作为 J2 独立开发分支的唯一起点。

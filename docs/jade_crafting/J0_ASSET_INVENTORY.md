@@ -235,9 +235,9 @@
 
 ### 5.1 所有半成品是否有对应的原材料来源？
 
-审计 `processed_stones/` 共 **11** 件半成品：
+审计 `processed_stones/` 共 **11** 件半成品（`5 + 4 + 2 = 11`，无重叠）：
 - **已有明确 V3 切石入口（5 件）**：`proc_cut_single_slab`（但与 `icy_slice` 名称错位）、`proc_cut_multifacet_block`（`multifacet_prism`）、`proc_white_mist_jade`（`white_mist_jade`）、`proc_pastel_spring_cube`（`spring_floating_flower`，但无紫色）、`proc_deep_oldmine_block`（`deep_oldmine`）。
-- **可通过二级去皮/修形从 V3 结果衍生（3 件）**：
+- **可通过二级去皮/修形从 V3 结果衍生（4 件）**：
   - `proc_vivid_emerald_ingot`（可作为 `split_pair` / `imperial_round` 去皮取肉后的标准阳绿方砖坯）；
   - `proc_polished_oval_preform`（可作为 `imperial_round` / `split_pair` / `multifacet_prism` 修形半抛后的椭圆精坯）；
   - `proc_polished_cushion_bar`（可作为 `proc_cut_single_slab` 去底皮修形或 `spring_floating_flower` 加工后的晴水长条坯）；
@@ -249,13 +249,28 @@
 
 ### 5.2 所有成品是否能找到合理的加工前置材料？
 
-审计 `finished_products/` 共 **16** 件成品：
-- **前置材料充分或可经二级去皮推导（12 件）**：`prod_bangle_deep_round`、`prod_bangle_light_flat`、`prod_pendant_plaque`、`prod_pendant_safety_buckle`、`prod_pendant_waterdrop`（若取白雾料）、`prod_pendant_leaf`、`prod_pendant_bean`、`prod_cabochon_imperial`、`prod_bead_bracelet`（取统一翠绿料/绿碎料）、`prod_ring_inlaid`（取蛋面+外部戒托）、`prod_carving_pixiu`、`prod_carving_cabbage`、`prod_display_stand_disc`（共 13 件中，`prod_bangle_icy_clear` 入口断链，其余 12 件在色系上可衔接）。
-- **上游入口断链（1 件）**：
-  - `prod_bangle_icy_clear`：虽有完美匹配的 `proc_icy_blue_flower` / `proc_icy_clear_crystal`，但这两件半成品目前没有 V3 切石产出途径。
+逐项核对 `finished_products/` 全量 **16** 件成品（`13 + 1 + 2 = 16`，分类互斥、无遗漏无重叠）：
+
+- **前置玉石材料色系可衔接或可经二级去皮/装配推导（13 件）**：
+  1. `prod_bangle_deep_round`（接 `proc_deep_oldmine_block`）
+  2. `prod_bangle_light_flat`（接 `proc_polished_cushion_bar` / 白雾或去皮板料，体量与入口细节待定）
+  3. `prod_pendant_plaque`（接 `split_pair` / `imperial_round` 去皮料或 `proc_deep_oldmine_block`）
+  4. `prod_pendant_safety_buckle`（接 `proc_pastel_spring_cube` 或手镯掏芯副产）
+  5. `prod_pendant_waterdrop`（若取 `proc_white_mist_jade` 路径可通；高冰路径受限于入口断链）
+  6. `prod_pendant_leaf`（接 `split_pair` / `imperial_round` 去皮料或 `proc_deep_oldmine_block`）
+  7. `prod_pendant_bean`（接 `proc_pastel_spring_cube` / `proc_polished_cushion_bar`）
+  8. `prod_cabochon_imperial`（接 `imperial_round` / `split_pair` → `proc_polished_oval_preform`）
+  9. `prod_bead_bracelet`（接同色系翠绿料 / 足量 `scrap_jade_splinters`；缺金隔珠与纯绿散珠中间图）
+  10. `prod_ring_inlaid`（二级装配：前置 `prod_cabochon_imperial`；缺独立 18K 金戒托）
+  11. `prod_carving_pixiu`（接 `proc_white_mist_jade` / `proc_polished_cushion_bar` / `proc_pastel_spring_cube`）
+  12. `prod_carving_cabbage`（接 `proc_white_mist_jade` 白绿巧色）
+  13. `prod_display_stand_disc`（接 `proc_white_mist_jade`；缺独立红木底座）
+  > **重要区分**：上述 13 件仅代表“玉石色系与前置原料方向可衔接”，**不等于完整加工工艺链已验证**——其中绝大多数仍缺少中间加工坯料、专用工具道具或外部配件，工艺链可信度（`process_chain_confidence`）在 [`J1_RECIPE_MATRIX.md`](J1_RECIPE_MATRIX.md) 中单独严格评估。
+- **上游 V3 切石入口断链（1 件）**：
+  14. `prod_bangle_icy_clear`：静态库中虽存在视觉高度匹配的 `proc_icy_blue_flower` / `proc_icy_clear_crystal`，但这两件半成品目前没有任何 V3 切石产出途径。
 - **完全缺少对应色系原材料（2 件，严禁强行凑数）**：
-  - **`prod_bangle_two_tone`**（绿+黄翡双色手镯）：全仓无任何黄翡/黄加绿原石或半成品。
-  - **`prod_round_beads_set`**（多色散珠，含 1 颗紫罗兰珠）：全仓无任何春彩/紫罗兰色原石或半成品。
+  15. **`prod_bangle_two_tone`**（绿+黄翡双色手镯）：全仓无任何黄翡/黄加绿原石或半成品。
+  16. **`prod_round_beads_set`**（多色散珠，含 1 颗紫罗兰珠）：全仓无任何春彩/紫罗兰色原石或半成品。
 
 ### 5.3 重复、近似或用途不明资产检查
 
@@ -267,15 +282,26 @@
 | `raw_small_pebble` (`24×20`) | 沙皮小卵石，未进入任何 `04_stone_state_progression.png` 链或 V3 流程 | 标记为“待纳入”（可用于低成本新手小毛石或小珠专用料） |
 | `scene_table_cloth_gray` / `runner` / `drape` / `complete` | 4 种桌布组合形态 | 统一以 `scene_table_wood` + `scene_table_cloth_runner` 作为加工主线标准背景（与 V3 一致），避免切场跳变 |
 
-### 5.4 尚未进入任何加工路线的现有资产清单
+### 5.4 尚未进入任何加工路线的现有资产清单（49 件玉石资产完整对账）
 
-共发现 **17 件玉石资产**（占 `assets/gems/` 49 件的 **34.7%**）目前尚未接入 V3 主线：
-- **未切原石（4 件）**：`raw_small_pebble`、`raw_medium_block`、`raw_flat_elongated`、`raw_angular_crest`（注：后 3 件仅在文档概念映射中出现，V3 `base` 实际统一渲染 `raw_round_egg`）
+经逐一比对 `assets/gems/` 全部 **49** 件 PNG 与 `tools/build_stone_cutting_v3.py` 实际渲染引用，确认各分类**严格互斥、无任何重叠**，全量对账如下：
+
+| 类别 | 数量 | 占比（/49） | 包含明细 |
+|---|---:|---:|---|
+| **已实际接入 V3 冻结帧的资产** | **11** | **22.4%** | `rough_stones/` 6 件（`raw_round_egg`、`split_face_showpiece`、`split_pair_imperial_green`、`win_big_imperial`、`split_pair_dud_gray`、`cut_half_moss_broke`）+ `processed_stones/` 5 件（`proc_cut_single_slab`、`proc_white_mist_jade`、`proc_pastel_spring_cube`、`proc_deep_oldmine_block`、`proc_cut_multifacet_block`） |
+| **尚未接入 V3 主线的原石/切石料/半成品** | **22** | **44.9%** | 下方 6 组互斥清单：`4 + 3 + 3 + 2 + 4 + 6 = 22` 件（`rough_stones/` 16 件 + `processed_stones/` 6 件） |
+| **尚未接入加工线的最终成品** | **16** | **32.7%** | `finished_products/` 全量 16 件（V3 仅覆盖切石前置，全部成品均需待 J2/J3 加工线接入） |
+| **合计（`assets/gems/` 全量）** | **49** | **100.0%** | **`11 + 22 + 16 = 49`（零遗漏、零重叠）** |
+
+其中，**尚未接入 V3 主线的 22 件原石/切石料/半成品**（占 `assets/gems/` 49 件的 **44.9%**）逐一明细如下：
+- **未切原石（4 件）**：`raw_small_pebble`、`raw_medium_block`、`raw_flat_elongated`、`raw_angular_crest`（注：后 3 件仅在旧文档概念映射中出现，V3 `base` 实际统一渲染 `raw_round_egg`）
 - **开窗原石（3 件）**：`win_small_peek`、`win_side_slab`、`win_multi_eyes`
 - **半切过渡态（3 件）**：`cut_half_hinged_green`、`cut_half_icy_white`、`cut_half_wedge_dark`
 - **切开明料（2 件）**：`split_pair_light_spring`、`split_holdable_half`
 - **边角碎料（4 件）**：`scrap_crust_chips`、`scrap_trim_slices`、`scrap_jade_splinters`、`scrap_table_debris`
-- **未接入 V3 的高价值半成品（6 件中 2 件完全断链、4 件待作中间坯接入）**：`proc_icy_clear_crystal`、`proc_icy_blue_flower`、`proc_vivid_emerald_ingot`、`proc_polished_oval_preform`、`proc_polished_cushion_bar`、`proc_showpiece_imperial_prism`
+- **未接入 V3 的高价值半成品（6 件：2 件完全断链 + 4 件待作中间坯接入）**：`proc_icy_clear_crystal`、`proc_icy_blue_flower`、`proc_vivid_emerald_ingot`、`proc_polished_oval_preform`、`proc_polished_cushion_bar`、`proc_showpiece_imperial_prism`
+
+> 复核等式：`4 + 3 + 3 + 2 + 4 + 6 = 22`；若把尚无运行时加工线的 `finished_products/` 16 件一并计入，当前全仓未进入运行态 V3 链路的玉石资产合计为 `22 + 16 = 38` 件（`77.6%`）。
 
 ### 5.5 加工系统缺失的关键素材缺口汇总（供 J2/J3 美术排期）
 

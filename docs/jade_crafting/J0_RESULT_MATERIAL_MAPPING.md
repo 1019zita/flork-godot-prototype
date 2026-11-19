@@ -17,7 +17,8 @@
    - `result_id`、`display_name`、`result_tier`、`material_type`、`cut_type`、`suggested_weight`、`followup_animation`（固定 `"stone_cutting_v3_return"`）、`optional_bubble`。
    - **当前不存在 `output_asset`、`material_id` 或 `recipe_id` 字段**。未来加工系统必须通过独立的外部配置目录（Material Catalog + Result-to-Material 映射表）按 `result_id` 查表关联，严禁假设 Manifest 已携带这些字段，亦不得修改已冻结的 V3 Manifest。
 2. **Showcase 展示资产 ≠ 实际可直接加工的精坯**：10 个 V3 展示分支中，有 5 个分支展示的是**仍包裹厚皮壳、尚未分半、尚未开切或已切垮**的原始切面形态（`imperial_round`、`icy_slice`、`split_pair`、`windowed_good`、`cracked_mixed`），另有 1 个为完全废石（`dud_plain`）。只有 4 个分支展示的资产属于已去皮毛坯块（`white_mist_jade`、`spring_floating_flower`、`deep_oldmine`、`multifacet_prism`）。
-3. **概念原石 ≠ V3 实播原石**：[`docs/JADE_RESULT_MAPPING.md`](../JADE_RESULT_MAPPING.md) 为 10 种结果分配了 5 种不同的概念原石（甚至将半切图 `cut_half_wedge_dark.png` 误标为“原石”）；但经核查 `tools/build_stone_cutting_v3.py:405`，冻结的共享前置动画 `stone_cutting_v3_base`（56 帧）**实际全程固定绘制 `raw_round_egg.png`**。下表将严格区分“概念规划原石”与“V3 实播原石”。
+3. **概念原石 ≠ V3 实播原石（V3 Base 视觉契约）**：[`docs/JADE_RESULT_MAPPING.md`](../JADE_RESULT_MAPPING.md) 为 10 种结果分配了 5 种不同的概念原石（甚至将半切图 `cut_half_wedge_dark.png` 误标为“原石”）；但经核查 `tools/build_stone_cutting_v3.py:405`，冻结的共享前置动画 `stone_cutting_v3_base`（56 帧）**实际全程固定绘制 `raw_round_egg.png`**。因此 V3 当前是**通用原石随机开料演示**，而非针对任意指定原石的物理模拟；MVP 阶段不得让玩家指定非圆卵苔皮原石后仍直接播放当前 Base（详见 [`J1_PIPELINE_ARCHITECTURE.md`](J1_PIPELINE_ARCHITECTURE.md) 第 2.4 节）。下表将严格区分“概念规划原石”与“V3 实播原石”。
+4. **证据等级口径声明**：本文中的 `证据等级`（`VERIFIED` / `PROPOSED` / `UNRESOLVED`）仅评估**切石结果到直接材料/色系归属的映射证据**，**不代表下游完整加工工艺链已获素材验证**；成品加工的“材料匹配可信度 (`material_match_confidence`)”与“完整工艺链可信度 (`process_chain_confidence`)”在 [`J1_RECIPE_MATRIX.md`](J1_RECIPE_MATRIX.md) 中已严格拆分评估。
 
 ---
 
@@ -105,8 +106,8 @@
 
 | 证据等级 | 数量 | 包含的 `result_id` | 说明 |
 |---|---:|---|---|
-| **`VERIFIED`** | 4 | `split_pair`、`dud_plain`、`white_mist_jade`、`deep_oldmine` | 现有文件、像素视觉、`04_stone_state_progression.png` 演变链与目标成品高度一致 |
-| **`PROPOSED`** | 5 | `imperial_round`、`windowed_good`、`spring_floating_flower`、`multifacet_prism`、`cracked_mixed` | 路径具备合理性，但存在中间去皮步骤未具象化、命名与色系轻度偏差或体量/分拣规则待确认 |
+| **`VERIFIED`** | 4 | `split_pair`、`dud_plain`、`white_mist_jade`、`deep_oldmine` | 现有文件、像素视觉、`04_stone_state_progression.png` 演变链与目标材料/色系归属高度一致（**注**：仅代表材料映射证据，下游成品工艺链仍受 `J1_RECIPE_MATRIX.md` 的 `process_chain_confidence` 约束） |
+| **`PROPOSED`** | 5 | `imperial_round`、`windowed_good`、`spring_floating_flower`、`multifacet_prism`、`cracked_mixed` | 映射具备合理性，但存在中间去皮步骤未具象化、命名与色系轻度偏差或体量/分拣规则待研究者确认 |
 | **`UNRESOLVED`** | 1 | `icy_slice` | V3 实播图（褐皮绿板）与高冰飘花语义及仓库未接入高冰半成品之间存在直接矛盾，须研究者裁定 |
 
 ### 副产物与废料闭环原则
