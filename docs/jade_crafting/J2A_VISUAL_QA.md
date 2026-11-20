@@ -37,7 +37,7 @@ python -m unittest tests/test_flork_mouth_v4.py tests/test_stone_cutting_v3_qa.p
 ### 当前环境未能运行
 
 - `godot-console --headless --path . --import --quit` 和 `godot --headless --path . --import --quit` 均未执行成功，当前环境没有 Godot 可执行文件。因此不能把 Godot 资源导入或运行时扫描宣称为 PASS。
-- 仓库基线 `origin/main` 没有 `package.json`，也没有 `src-tauri/Cargo.toml`。`pnpm build` 因无 `build` 脚本失败，Rust `cargo check --manifest-path src-tauri/Cargo.toml` 因路径不存在失败。这两个命令不属于当前 Godot 仓库的可执行门禁。
+- 仓库基线 `origin/main` 没有 `package.json`，也没有 `src-tauri/Cargo.toml`。`pnpm test` 没有项目测试脚本输出，不能计为 PASS；`pnpm build` 因无 `build` 脚本失败，Rust `cargo check --manifest-path src-tauri/Cargo.toml` 因路径不存在失败。这些命令不属于当前 Godot 仓库的可执行门禁。
 
 ## 需要研究者确认的视觉问题
 
