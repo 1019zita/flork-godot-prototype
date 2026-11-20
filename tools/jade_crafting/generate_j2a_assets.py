@@ -181,7 +181,7 @@ def draw_polishing_pad() -> Image.Image:
     return image
 
 
-def draw_decrust_tool() -> Image.Image:
+def draw_decrust_tool_legacy() -> Image.Image:
     image = canvas((28, 20))
     draw = ImageDraw.Draw(image)
     polygon(draw, [(3, 13), (7, 9), (16, 3), (20, 5), (12, 12), (8, 16)], INK)
@@ -228,6 +228,11 @@ def draw_decrust_tool_vB() -> Image.Image:
     return image
 
 
+def draw_decrust_tool() -> Image.Image:
+    """Formal tool selection, promoted from the vA concept."""
+    return draw_decrust_tool_vA()
+
+
 def draw_two_tone_green_yellow_original() -> Image.Image:
     """The pre-repair concept, retained only for the comparison preview."""
     image = canvas((34, 28))
@@ -260,6 +265,17 @@ def draw_two_tone_green_yellow() -> Image.Image:
     rect(draw, (23, 12, 24, 13), YELLOW_DARK)
     rect(draw, (20, 11, 21, 12), (201, 183, 47, 255))
     rect(draw, (18, 9, 19, 10), GREEN_PALE)
+    # Small floating inclusions echo the main vein without forming pasted-on blobs.
+    rect(draw, (11, 10, 12, 11), OLIVE)
+    rect(draw, (12, 10, 13, 10), YELLOW_GREEN)
+    rect(draw, (12, 11, 12, 11), YELLOW_LIGHT)
+    rect(draw, (8, 17, 9, 18), OLIVE_DARK)
+    rect(draw, (9, 18, 10, 19), YELLOW_GREEN)
+    rect(draw, (10, 18, 10, 18), YELLOW_DARK)
+    rect(draw, (15, 16, 16, 17), OLIVE)
+    rect(draw, (16, 16, 17, 16), YELLOW_GREEN)
+    rect(draw, (25, 17, 26, 18), OLIVE)
+    rect(draw, (26, 18, 27, 18), YELLOW_DARK)
     rect(draw, (9, 7, 13, 8), GREEN_PALE)
     rect(draw, (6, 15, 8, 18), GREEN)
     rect(draw, (17, 7, 19, 8), GREEN_PALE)
@@ -374,7 +390,7 @@ def make_tool_sheet() -> None:
     tools = [
         ("prop_polishing_wheel", existing("assets/crafting/tools/prop_polishing_wheel.png"), "42×28"),
         ("prop_polishing_pad", existing("assets/crafting/tools/prop_polishing_pad.png"), "26×20"),
-        ("prop_decrust_tool", existing("assets/crafting/tools/prop_decrust_tool.png"), "28×20"),
+        ("prop_decrust_tool", existing("assets/crafting/tools/prop_decrust_tool.png"), "34×20"),
     ]
     for i, (name, tool, dims) in enumerate(tools):
         x = 25 + i * 405
@@ -415,15 +431,26 @@ def make_new_material_colors() -> None:
 
 
 def make_two_tone_revision_compare() -> None:
-    surface = Image.new("RGBA", (1120, 440), (31, 35, 43, 255))
+    surface = Image.new("RGBA", (1450, 440), (31, 35, 43, 255))
     draw = ImageDraw.Draw(surface)
     f = font()
     draw.text((24, 18), "J2A TWO-TONE REVISION", fill=(245, 248, 250, 255), font=f)
-    draw.text((24, 38), "old patch-like concept → blended natural color band", fill=(180, 190, 202, 255), font=f)
+    draw.text((24, 38), "old patch-like concept → blended material band + dispersed floating inclusions", fill=(180, 190, 202, 255), font=f)
+    target_guide = existing("assets/gems/finished_products/prod_bangle_two_tone.png")
+    guide_draw = ImageDraw.Draw(target_guide)
+    guide_draw.rectangle((9, 7, 10, 7), fill=OLIVE)
+    guide_draw.rectangle((10, 7, 10, 7), fill=YELLOW_GREEN)
+    guide_draw.rectangle((8, 12, 9, 12), fill=OLIVE_DARK)
+    guide_draw.rectangle((9, 12, 9, 13), fill=YELLOW_GREEN)
+    guide_draw.rectangle((9, 18, 10, 18), fill=OLIVE)
+    guide_draw.rectangle((10, 18, 10, 19), fill=YELLOW_DARK)
+    guide_draw.rectangle((22, 16, 23, 16), fill=OLIVE)
+    guide_draw.rectangle((23, 16, 23, 17), fill=YELLOW_GREEN)
     items = [
         ("OLD", draw_two_tone_green_yellow_original(), "isolated yellow patch"),
-        ("NEW", draw_two_tone_green_yellow(), "olive → honey transition"),
-        ("TARGET", existing("assets/gems/finished_products/prod_bangle_two_tone.png"), "finished bangle reference"),
+        ("NEW", draw_two_tone_green_yellow(), "band + floating inclusions"),
+        ("TARGET REF", existing("assets/gems/finished_products/prod_bangle_two_tone.png"), "frozen finished bangle"),
+        ("TARGET GUIDE", target_guide, "more dispersed yellow inclusions"),
     ]
     for i, (label, image, note) in enumerate(items):
         x = 42 + i * 350
@@ -432,8 +459,11 @@ def make_two_tone_revision_compare() -> None:
         tile(image, (x + 150 - image.width * 8 // 2, 205 - image.height * 8 // 2), 8, surface)
         draw.text((x + 12, 306), note, fill=(230, 235, 242, 255), font=f)
         if i == 1:
-            draw.text((x + 12, 322), "3 stepped transition layers", fill=(142, 220, 172, 255), font=f)
+            draw.text((x + 12, 322), "3 transition layers", fill=(142, 220, 172, 255), font=f)
             draw.text((x + 12, 338), "shared highlight + shadow", fill=(142, 220, 172, 255), font=f)
+        if i == 3:
+            draw.text((x + 12, 322), "preview guidance only", fill=(244, 210, 120, 255), font=f)
+            draw.text((x + 12, 338), "existing product stays frozen", fill=(244, 210, 120, 255), font=f)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     surface.save(PREVIEW_DIR / "J2A_two_tone_revision_compare.png")
 

@@ -15,7 +15,7 @@
 | 05 | `byprod_bangle_core_deep` | `assets/crafting/materials/byprod_bangle_core_deep.png` | 18×12 | `proc_bangle_slab_deep` 取芯副产 | 与粗环同用深老坑调色板，核心外轮廓约 16×8 像素，留出透明边后可放入粗环中心孔，表达物料守恒。当前只作为副产静帧，可后续承接平安扣路线研究。 |
 | 06 | `prop_polishing_wheel` | `assets/crafting/tools/prop_polishing_wheel.png` | 42×28 | 新工具，服务 `proc_cabochon_rough`、`proc_bangle_ring_rough_deep` | 小型台式轮、低矮底座、青绿色轮面和金属轴，桌面占地接近现有切石机，适合 Flork 侧身操作。 |
 | 07 | `prop_polishing_pad` | `assets/crafting/tools/prop_polishing_pad.png` | 26×20 | 新工具，服务椭圆精坯与成品复抛 | 独立软垫/抛光布，扁平且有折叠边与浅色接触面，尺寸可由单手托取，不复用现有喷壶、手电或手套语义。 |
-| 08 | `prop_decrust_tool` | `assets/crafting/tools/prop_decrust_tool.png` | 28×20 | 原正式稿保留；返修候选为 `prop_decrust_tool_vA` / `prop_decrust_tool_vB` | 原稿保持不变。vA/vB 改为清晰的手持式修料磨头笔，分别使用圆柱磨头和圆头磨头，供研究者选择后再决定正式替换。 |
+| 08 | `prop_decrust_tool` | `assets/crafting/tools/prop_decrust_tool.png` | 34×20 | 正式稿已采用 `prop_decrust_tool_vA`；`prop_decrust_tool_vB` 保留为备选 | vA 为清晰的手持式修料磨头笔，带圆柱金属磨头。vB 使用收窄握柄和圆头磨头，继续保留供对照。 |
 | 09 | `proc_two_tone_green_yellow` | `assets/crafting/materials/proc_two_tone_green_yellow.png` | 34×28 | 新视觉试样 → `prod_bangle_two_tone` | 黄翡色从右上边缘沿内部结构侵入，经过橄榄绿、黄绿色和蜜黄三层阶梯过渡，和整块玉料共享高光与暗面，不再呈现独立贴片。只做静态样张，不接 V3、不改变结果权重。 |
 | 10 | `proc_violet_jade_block` | `assets/crafting/materials/proc_violet_jade_block.png` | 32×28 | 新视觉试样 → `prod_round_beads_set` 的紫色珠 | 使用现有紫罗兰珠的深紫、紫和浅紫层次绘制明确紫色玉肉，补足未来混色珠子潜在料源。只做静态样张，不宣称配方链已完成。 |
 
@@ -46,7 +46,7 @@
 
 ### 去皮修料笔
 
-原 `prop_decrust_tool.png` 保留在原路径且未被 vA/vB 覆盖。新增 `prop_decrust_tool_vA.png`（34×20，稳妥笔状、圆柱磨头）和 `prop_decrust_tool_vB.png`（32×20，收窄握柄、圆头磨头），均采用 32–34 像素级的单手工具轮廓。对比图见 `docs/jade_crafting/previews/J2A_decrust_tool_options.png`。研究者选定其一后，才考虑将候选稿纳入正式命名。
+`prop_decrust_tool.png` 现已采用 vA 的 34×20 像素稿。`prop_decrust_tool_vA.png` 保留为同图源文件，`prop_decrust_tool_vB.png`（32×20，收窄握柄、圆头磨头）继续作为备选。两者均采用 32–34 像素级的单手工具轮廓。对比图见 `docs/jade_crafting/previews/J2A_decrust_tool_options.png`。
 
 ## 强制物理状态链
 
@@ -84,4 +84,4 @@
 python tools/jade_crafting/generate_j2a_assets.py
 ```
 
-该命令会重建 10 件正式 PNG、2 件去皮笔候选 PNG 和 6 张验收预览，不会调用或覆盖既有生成器。原 `prop_decrust_tool.png` 的绘制函数仍保留，候选稿使用独立函数和文件名。
+该命令会重建 10 件正式 PNG、2 件去皮笔稿件和 6 张验收预览，不会调用或覆盖既有生成器。正式 `prop_decrust_tool.png` 与 vA 保持同图源，vB 使用独立函数和文件名。
