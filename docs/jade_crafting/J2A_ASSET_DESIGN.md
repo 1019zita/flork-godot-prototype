@@ -15,8 +15,8 @@
 | 05 | `byprod_bangle_core_deep` | `assets/crafting/materials/byprod_bangle_core_deep.png` | 18×12 | `proc_bangle_slab_deep` 取芯副产 | 与粗环同用深老坑调色板，核心外轮廓约 16×8 像素，留出透明边后可放入粗环中心孔，表达物料守恒。当前只作为副产静帧，可后续承接平安扣路线研究。 |
 | 06 | `prop_polishing_wheel` | `assets/crafting/tools/prop_polishing_wheel.png` | 42×28 | 新工具，服务 `proc_cabochon_rough`、`proc_bangle_ring_rough_deep` | 小型台式轮、低矮底座、青绿色轮面和金属轴，桌面占地接近现有切石机，适合 Flork 侧身操作。 |
 | 07 | `prop_polishing_pad` | `assets/crafting/tools/prop_polishing_pad.png` | 26×20 | 新工具，服务椭圆精坯与成品复抛 | 独立软垫/抛光布，扁平且有折叠边与浅色接触面，尺寸可由单手托取，不复用现有喷壶、手电或手套语义。 |
-| 08 | `prop_decrust_tool` | `assets/crafting/tools/prop_decrust_tool.png` | 28×20 | 新工具，服务帝王绿去皮修料 | 木柄短凿配金属尖端和少量石屑提示，和现有锯片切石机区分开，适合 `craft_decrust_trim` 的近距离修皮动作。 |
-| 09 | `proc_two_tone_green_yellow` | `assets/crafting/materials/proc_two_tone_green_yellow.png` | 34×28 | 新视觉试样 → `prod_bangle_two_tone` | 以现有翡翠绿为主体，在右上切入橙黄/黄翡色带和棕黄过渡，形成可辨认的绿加黄翡双色料。只做静态样张，不接 V3、不改变结果权重。 |
+| 08 | `prop_decrust_tool` | `assets/crafting/tools/prop_decrust_tool.png` | 28×20 | 原正式稿保留；返修候选为 `prop_decrust_tool_vA` / `prop_decrust_tool_vB` | 原稿保持不变。vA/vB 改为清晰的手持式修料磨头笔，分别使用圆柱磨头和圆头磨头，供研究者选择后再决定正式替换。 |
+| 09 | `proc_two_tone_green_yellow` | `assets/crafting/materials/proc_two_tone_green_yellow.png` | 34×28 | 新视觉试样 → `prod_bangle_two_tone` | 黄翡色从右上边缘沿内部结构侵入，经过橄榄绿、黄绿色和蜜黄三层阶梯过渡，和整块玉料共享高光与暗面，不再呈现独立贴片。只做静态样张，不接 V3、不改变结果权重。 |
 | 10 | `proc_violet_jade_block` | `assets/crafting/materials/proc_violet_jade_block.png` | 32×28 | 新视觉试样 → `prod_round_beads_set` 的紫色珠 | 使用现有紫罗兰珠的深紫、紫和浅紫层次绘制明确紫色玉肉，补足未来混色珠子潜在料源。只做静态样张，不宣称配方链已完成。 |
 
 ## 整数锚点
@@ -33,8 +33,20 @@
 | `prop_polishing_wheel` | `(21, 25)` | 设备底座落桌 |
 | `prop_polishing_pad` | `(13, 17)` | 单手抓取中心 |
 | `prop_decrust_tool` | `(8, 13)` | Flork 手掌握持处 |
+| `prop_decrust_tool_vA` | `(10, 14)` | Flork 手掌握持处 |
+| `prop_decrust_tool_vB` | `(9, 14)` | Flork 手掌握持处 |
 | `proc_two_tone_green_yellow` | `(17, 23)` | 桌面放置 |
 | `proc_violet_jade_block` | `(16, 22)` | 桌面放置 / 托盘中心 |
+
+## 定向返修记录
+
+### 双色玉料
+
+旧稿的黄区是封闭的橙黄色块，边缘与绿色主体过于直接。当前稿把黄区改成从右上外缘进入的折线色带，依次经过深橄榄、橄榄黄绿、黄绿色、蜜黄和橙黄。黄区总带宽控制在主体约四分之一，顶部保留共享的浅色高光，底部继续使用绿色深阴影。对比图见 `docs/jade_crafting/previews/J2A_two_tone_revision_compare.png`。
+
+### 去皮修料笔
+
+原 `prop_decrust_tool.png` 保留在原路径且未被 vA/vB 覆盖。新增 `prop_decrust_tool_vA.png`（34×20，稳妥笔状、圆柱磨头）和 `prop_decrust_tool_vB.png`（32×20，收窄握柄、圆头磨头），均采用 32–34 像素级的单手工具轮廓。对比图见 `docs/jade_crafting/previews/J2A_decrust_tool_options.png`。研究者选定其一后，才考虑将候选稿纳入正式命名。
 
 ## 强制物理状态链
 
@@ -72,4 +84,4 @@
 python tools/jade_crafting/generate_j2a_assets.py
 ```
 
-该命令会重建 10 件正式 PNG 和 4 张验收预览，不会调用或覆盖既有生成器。
+该命令会重建 10 件正式 PNG、2 件去皮笔候选 PNG 和 6 张验收预览，不会调用或覆盖既有生成器。原 `prop_decrust_tool.png` 的绘制函数仍保留，候选稿使用独立函数和文件名。

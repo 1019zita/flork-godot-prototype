@@ -1,7 +1,7 @@
 """Generate the Phase J2-A static jade-crafting pilot assets.
 
 The drawings deliberately use integer polygons and rectangles instead of resampling
-existing files.  Existing PNGs are loaded only for the four audit sheets.
+existing files.  Existing PNGs are loaded only for the audit sheets.
 """
 
 from __future__ import annotations
@@ -37,6 +37,9 @@ YELLOW_SHADOW = (161, 82, 8, 255)
 YELLOW_DARK = (217, 119, 6, 255)
 YELLOW = (245, 158, 11, 255)
 YELLOW_LIGHT = (254, 240, 138, 255)
+OLIVE_DARK = (75, 96, 30, 255)
+OLIVE = (112, 132, 36, 255)
+YELLOW_GREEN = (183, 176, 55, 255)
 VIOLET_SHADOW = (68, 22, 110, 255)
 VIOLET_DARK = (107, 33, 168, 255)
 VIOLET = (147, 51, 234, 255)
@@ -192,7 +195,41 @@ def draw_decrust_tool() -> Image.Image:
     return image
 
 
-def draw_two_tone_green_yellow() -> Image.Image:
+def draw_decrust_tool_vA() -> Image.Image:
+    """Conservative pen-shaped rotary decrusting tool with a cylindrical bit."""
+    image = canvas((34, 20))
+    draw = ImageDraw.Draw(image)
+    polygon(draw, [(3, 14), (6, 9), (17, 4), (24, 4), (29, 7), (31, 11), (26, 14), (18, 16), (8, 18)], INK)
+    polygon(draw, [(6, 13), (9, 10), (18, 6), (23, 6), (26, 8), (23, 11), (16, 13), (9, 16)], TEAL_DARK)
+    polygon(draw, [(8, 10), (18, 6), (23, 6), (24, 8), (18, 10), (11, 14)], TEAL_LIGHT)
+    polygon(draw, [(8, 14), (16, 12), (23, 10), (26, 8), (26, 11), (22, 13), (16, 15), (10, 17)], TEAL)
+    rect(draw, (14, 9, 16, 10), (239, 68, 68, 255))
+    rect(draw, (17, 8, 19, 9), (226, 232, 240, 255))
+    polygon(draw, [(23, 6), (27, 6), (29, 8), (27, 12), (24, 12), (25, 9)], METAL_LIGHT)
+    rect(draw, (27, 7, 30, 10), METAL)
+    rect(draw, (29, 8, 31, 9), (226, 232, 240, 255))
+    rect(draw, (31, 8, 32, 9), STONE_LIGHT)
+    return image
+
+
+def draw_decrust_tool_vB() -> Image.Image:
+    """Compact tapered rotary pen with a visibly rounded abrasive head."""
+    image = canvas((32, 20))
+    draw = ImageDraw.Draw(image)
+    polygon(draw, [(3, 14), (6, 9), (15, 5), (21, 5), (26, 8), (27, 12), (21, 15), (12, 17), (6, 17)], INK)
+    polygon(draw, [(6, 13), (8, 10), (16, 7), (20, 7), (23, 9), (21, 12), (14, 14), (8, 16)], METAL_DARK)
+    polygon(draw, [(8, 10), (16, 7), (20, 7), (21, 9), (16, 11), (10, 14)], METAL_LIGHT)
+    polygon(draw, [(8, 14), (14, 12), (21, 10), (23, 9), (24, 11), (20, 13), (13, 16), (8, 16)], TEAL_DARK)
+    rect(draw, (13, 10, 15, 11), TEAL_LIGHT)
+    rect(draw, (16, 9, 18, 10), (239, 68, 68, 255))
+    polygon(draw, [(21, 7), (25, 7), (28, 9), (27, 12), (23, 12), (22, 10)], METAL)
+    polygon(draw, [(26, 8), (28, 8), (30, 10), (28, 13), (26, 12)], METAL_LIGHT)
+    rect(draw, (28, 10, 30, 11), (226, 232, 240, 255))
+    return image
+
+
+def draw_two_tone_green_yellow_original() -> Image.Image:
+    """The pre-repair concept, retained only for the comparison preview."""
     image = canvas((34, 28))
     draw = ImageDraw.Draw(image)
     polygon(draw, [(5, 4), (25, 3), (32, 8), (30, 22), (24, 26), (8, 24), (2, 17), (2, 9)], INK)
@@ -204,6 +241,28 @@ def draw_two_tone_green_yellow() -> Image.Image:
     rect(draw, (25, 6, 27, 7), YELLOW_LIGHT)
     rect(draw, (9, 7, 13, 8), GREEN_PALE)
     rect(draw, (6, 15, 8, 18), GREEN)
+    return image
+
+
+def draw_two_tone_green_yellow() -> Image.Image:
+    image = canvas((34, 28))
+    draw = ImageDraw.Draw(image)
+    polygon(draw, [(5, 4), (25, 3), (32, 8), (30, 22), (24, 26), (8, 24), (2, 17), (2, 9)], INK)
+    polygon(draw, [(6, 5), (24, 5), (30, 9), (28, 20), (23, 23), (9, 22), (4, 16), (4, 10)], GREEN_DEEP)
+    polygon(draw, [(7, 6), (22, 6), (27, 9), (23, 14), (10, 14), (5, 11)], GREEN_LIGHT)
+    polygon(draw, [(5, 14), (11, 14), (23, 14), (28, 9), (28, 20), (22, 23), (9, 22)], GREEN_DARK)
+    polygon(draw, [(30, 7), (30, 14), (28, 15), (26, 16), (24, 15), (23, 16), (21, 15), (20, 14), (18, 14), (17, 12), (19, 10), (21, 10), (23, 8), (25, 7), (28, 7)], OLIVE_DARK)
+    polygon(draw, [(30, 8), (29, 12), (27, 14), (25, 14), (24, 15), (22, 13), (20, 13), (19, 12), (21, 11), (23, 10), (25, 8), (28, 8)], OLIVE)
+    polygon(draw, [(29, 9), (28, 11), (26, 13), (24, 13), (23, 12), (21, 12), (22, 11), (24, 10), (26, 9)], YELLOW_GREEN)
+    polygon(draw, [(30, 9), (29, 11), (27, 12), (25, 12), (25, 10), (27, 9)], YELLOW_SHADOW)
+    rect(draw, (27, 9, 28, 10), YELLOW)
+    rect(draw, (26, 9, 26, 9), YELLOW_LIGHT)
+    rect(draw, (23, 12, 24, 13), YELLOW_DARK)
+    rect(draw, (20, 11, 21, 12), (201, 183, 47, 255))
+    rect(draw, (18, 9, 19, 10), GREEN_PALE)
+    rect(draw, (9, 7, 13, 8), GREEN_PALE)
+    rect(draw, (6, 15, 8, 18), GREEN)
+    rect(draw, (17, 7, 19, 8), GREEN_PALE)
     return image
 
 
@@ -233,6 +292,11 @@ ASSET_DRAWERS = {
     "prop_decrust_tool.png": (TOOL_DIR, draw_decrust_tool),
     "proc_two_tone_green_yellow.png": (MATERIAL_DIR, draw_two_tone_green_yellow),
     "proc_violet_jade_block.png": (MATERIAL_DIR, draw_violet_jade_block),
+}
+
+OPTION_DRAWERS = {
+    "prop_decrust_tool_vA.png": (TOOL_DIR, draw_decrust_tool_vA),
+    "prop_decrust_tool_vB.png": (TOOL_DIR, draw_decrust_tool_vB),
 }
 
 
@@ -350,6 +414,57 @@ def make_new_material_colors() -> None:
     surface.save(PREVIEW_DIR / "J2A_NEW_MATERIAL_COLORS.png")
 
 
+def make_two_tone_revision_compare() -> None:
+    surface = Image.new("RGBA", (1120, 440), (31, 35, 43, 255))
+    draw = ImageDraw.Draw(surface)
+    f = font()
+    draw.text((24, 18), "J2A TWO-TONE REVISION", fill=(245, 248, 250, 255), font=f)
+    draw.text((24, 38), "old patch-like concept → blended natural color band", fill=(180, 190, 202, 255), font=f)
+    items = [
+        ("OLD", draw_two_tone_green_yellow_original(), "isolated yellow patch"),
+        ("NEW", draw_two_tone_green_yellow(), "olive → honey transition"),
+        ("TARGET", existing("assets/gems/finished_products/prod_bangle_two_tone.png"), "finished bangle reference"),
+    ]
+    for i, (label, image, note) in enumerate(items):
+        x = 42 + i * 350
+        draw.rectangle((x, 82, x + 300, 350), outline=(77, 88, 105, 255), width=1)
+        draw.text((x + 12, 96), label, fill=(255, 255, 255, 255), font=f)
+        tile(image, (x + 150 - image.width * 8 // 2, 205 - image.height * 8 // 2), 8, surface)
+        draw.text((x + 12, 306), note, fill=(230, 235, 242, 255), font=f)
+        if i == 1:
+            draw.text((x + 12, 322), "3 stepped transition layers", fill=(142, 220, 172, 255), font=f)
+            draw.text((x + 12, 338), "shared highlight + shadow", fill=(142, 220, 172, 255), font=f)
+    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    surface.save(PREVIEW_DIR / "J2A_two_tone_revision_compare.png")
+
+
+def make_decrust_tool_options() -> None:
+    surface = Image.new("RGBA", (1240, 520), (31, 35, 43, 255))
+    draw = ImageDraw.Draw(surface)
+    f = font()
+    draw.text((24, 18), "J2A DECRUST TOOL OPTIONS", fill=(245, 248, 250, 255), font=f)
+    draw.text((24, 38), "handheld rotary pen concepts · vA has a cylindrical bit, vB a rounded abrasive head", fill=(180, 190, 202, 255), font=f)
+    items = [
+        ("vA", draw_decrust_tool_vA(), "steady pen grip + cylindrical bit"),
+        ("vB", draw_decrust_tool_vB(), "tapered grip + rounded bit"),
+        ("STONE CUTTER", existing("assets/props/prop_stone_cutter.png"), "large table machine"),
+        ("POLISHING WHEEL", existing("assets/crafting/tools/prop_polishing_wheel.png"), "bench wheel"),
+    ]
+    for i, (label, image, note) in enumerate(items):
+        x = 30 + i * 300
+        draw.rectangle((x, 82, x + 270, 390), outline=(77, 88, 105, 255), width=1)
+        draw.text((x + 12, 96), label, fill=(255, 255, 255, 255), font=f)
+        factor = 8 if i < 2 else 5
+        tile(image, (x + 135 - image.width * factor // 2, 218 - image.height * factor // 2), factor, surface)
+        draw.text((x + 12, 322), note, fill=(230, 235, 242, 255), font=f)
+        if i < 2:
+            draw.text((x + 12, 340), "single-hand scale", fill=(142, 220, 172, 255), font=f)
+            draw.text((x + 12, 356), "metal functional end", fill=(142, 220, 172, 255), font=f)
+    draw.text((30, 428), "Both concepts read as small rotary dressing pens, separate from the large cutter and bench wheel.", fill=(215, 221, 230, 255), font=f)
+    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    surface.save(PREVIEW_DIR / "J2A_decrust_tool_options.png")
+
+
 def make_all_new_assets() -> None:
     surface = Image.new("RGBA", (1200, 620), (31, 35, 43, 255))
     draw = ImageDraw.Draw(surface)
@@ -375,11 +490,15 @@ def make_all_new_assets() -> None:
 def main() -> None:
     for filename, (directory, drawer) in ASSET_DRAWERS.items():
         save_asset(drawer(), directory / filename)
+    for filename, (directory, drawer) in OPTION_DRAWERS.items():
+        save_asset(drawer(), directory / filename)
     make_material_progression()
     make_tool_sheet()
     make_new_material_colors()
     make_all_new_assets()
-    print(f"generated {len(ASSET_DRAWERS)} assets and 4 previews")
+    make_two_tone_revision_compare()
+    make_decrust_tool_options()
+    print(f"generated {len(ASSET_DRAWERS)} formal assets, {len(OPTION_DRAWERS)} option assets and 6 previews")
 
 
 if __name__ == "__main__":
