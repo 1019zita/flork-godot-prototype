@@ -19,6 +19,23 @@
 | 09 | `proc_two_tone_green_yellow` | `assets/crafting/materials/proc_two_tone_green_yellow.png` | 34×28 | 新视觉试样 → `prod_bangle_two_tone` | 以现有翡翠绿为主体，在右上切入橙黄/黄翡色带和棕黄过渡，形成可辨认的绿加黄翡双色料。只做静态样张，不接 V3、不改变结果权重。 |
 | 10 | `proc_violet_jade_block` | `assets/crafting/materials/proc_violet_jade_block.png` | 32×28 | 新视觉试样 → `prod_round_beads_set` 的紫色珠 | 使用现有紫罗兰珠的深紫、紫和浅紫层次绘制明确紫色玉肉，补足未来混色珠子潜在料源。只做静态样张，不宣称配方链已完成。 |
 
+## 整数锚点
+
+坐标原点均为各 PNG 左上角。以下锚点是后续动作合成的建议接触点，均落在已绘制轮廓内或紧邻桌面接触边，不代表本轮已经接入动画：
+
+| asset ID | 建议锚点 `(x, y)` | 用途 |
+|---|---:|---|
+| `proc_imperial_decrust_half` | `(17, 29)` | 桌面放置 / 双手托底 |
+| `proc_cabochon_rough` | `(16, 24)` | 抛光垫中心 |
+| `proc_bangle_slab_deep` | `(21, 22)` | 片料桌面接触边 |
+| `proc_bangle_ring_rough_deep` | `(19, 23)` | 粗环桌面接触边 |
+| `byprod_bangle_core_deep` | `(9, 9)` | 镯芯中心孔对齐 |
+| `prop_polishing_wheel` | `(21, 25)` | 设备底座落桌 |
+| `prop_polishing_pad` | `(13, 17)` | 单手抓取中心 |
+| `prop_decrust_tool` | `(8, 13)` | Flork 手掌握持处 |
+| `proc_two_tone_green_yellow` | `(17, 23)` | 桌面放置 |
+| `proc_violet_jade_block` | `(16, 22)` | 桌面放置 / 托盘中心 |
+
 ## 强制物理状态链
 
 ### 帝王绿蛋面链
