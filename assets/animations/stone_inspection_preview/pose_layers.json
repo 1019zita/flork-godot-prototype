@@ -1,0 +1,342 @@
+{
+  "canvas_size": [
+    480,
+    280
+  ],
+  "poses": [
+    {
+      "id": "P01",
+      "title": "Idle 起始",
+      "expression": "neutral_closed",
+      "stone_state": "table",
+      "stone_pos": [
+        218,
+        110
+      ],
+      "flashlight_pos": null,
+      "magnifier_pos": null,
+      "arm_l_target": null,
+      "arm_r_target": null,
+      "contact": null,
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "伸手取手电筒",
+      "expression": "neutral_closed",
+      "stone_state": "table",
+      "stone_pos": [
+        218,
+        110
+      ],
+      "flashlight_pos": [
+        294,
+        101
+      ],
+      "magnifier_pos": null,
+      "arm_l_target": null,
+      "arm_r_target": [
+        300,
+        128
+      ],
+      "contact": [
+        300,
+        128
+      ],
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "手持手电筒",
+      "expression": "focus_smile",
+      "stone_state": "table",
+      "stone_pos": [
+        218,
+        110
+      ],
+      "flashlight_pos": [
+        282,
+        94
+      ],
+      "magnifier_pos": null,
+      "arm_l_target": null,
+      "arm_r_target": [
+        304,
+        117
+      ],
+      "contact": [
+        304,
+        117
+      ],
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "拿起原石",
+      "expression": "focus_smile",
+      "stone_state": "held",
+      "stone_pos": [
+        215,
+        91
+      ],
+      "flashlight_pos": [
+        300,
+        124
+      ],
+      "magnifier_pos": null,
+      "arm_l_target": [
+        229,
+        126
+      ],
+      "arm_r_target": [
+        272,
+        126
+      ],
+      "contact": null,
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "手电照射原石",
+      "expression": "focus_smile",
+      "stone_state": "held",
+      "stone_pos": [
+        214,
+        92
+      ],
+      "flashlight_pos": [
+        282,
+        101
+      ],
+      "magnifier_pos": null,
+      "arm_l_target": [
+        228,
+        125
+      ],
+      "arm_r_target": [
+        303,
+        120
+      ],
+      "contact": [
+        303,
+        120
+      ],
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "转动原石观察",
+      "expression": "skeptical",
+      "stone_state": "held",
+      "stone_pos": [
+        215,
+        94
+      ],
+      "flashlight_pos": [
+        301,
+        124
+      ],
+      "magnifier_pos": null,
+      "arm_l_target": [
+        229,
+        127
+      ],
+      "arm_r_target": [
+        272,
+        124
+      ],
+      "contact": null,
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P07",
+      "title": "放下手电、拿起放大镜",
+      "expression": "neutral_closed",
+      "stone_state": "table",
+      "stone_pos": [
+        218,
+        110
+      ],
+      "flashlight_pos": [
+        300,
+        124
+      ],
+      "magnifier_pos": [
+        284,
+        102
+      ],
+      "arm_l_target": null,
+      "arm_r_target": [
+        286,
+        126
+      ],
+      "contact": [
+        286,
+        126
+      ],
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P08",
+      "title": "放大镜检查开窗",
+      "expression": "confused",
+      "stone_state": "table",
+      "stone_pos": [
+        218,
+        110
+      ],
+      "flashlight_pos": null,
+      "magnifier_pos": [
+        240,
+        89
+      ],
+      "arm_l_target": [
+        230,
+        129
+      ],
+      "arm_r_target": [
+        263,
+        124
+      ],
+      "contact": [
+        263,
+        124
+      ],
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P09",
+      "title": "满意表情候选",
+      "expression": "happy",
+      "stone_state": "table",
+      "stone_pos": [
+        218,
+        110
+      ],
+      "flashlight_pos": [
+        304,
+        124
+      ],
+      "magnifier_pos": [
+        286,
+        124
+      ],
+      "arm_l_target": null,
+      "arm_r_target": null,
+      "contact": null,
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    },
+    {
+      "id": "P10",
+      "title": "工具归位并恢复 Idle",
+      "expression": "neutral_closed",
+      "stone_state": "table",
+      "stone_pos": [
+        218,
+        110
+      ],
+      "flashlight_pos": [
+        294,
+        104
+      ],
+      "magnifier_pos": [
+        326,
+        104
+      ],
+      "arm_l_target": null,
+      "arm_r_target": null,
+      "contact": null,
+      "layer_order": [
+        "legs",
+        "body",
+        "rear_props",
+        "scene_table",
+        "table_props",
+        "stone_held",
+        "arms_fg",
+        "fx"
+      ]
+    }
+  ]
+}
