@@ -1,0 +1,1008 @@
+# -*- coding: utf-8 -*-
+"""J3-A production: full stone_inspection frame-by-frame animation.
+
+Produces the complete 64-frame one-shot (segments A-F) from the accepted
+key-pose design and the J3-A0 confirmed FX rules, using per-frame parameter
+composition — every frame re-renders arms, grips, stone orientation, beam,
+magnifier lens content and occlusion from its own pose parameters; nothing
+is pixel-interpolated between poses.
+
+Read-only imports the frozen key-pose generator for measured anchors and
+composition primitives. Writes ONLY into assets/animations/stone_inspection/
+(frames/, layers/, manifest.json) and the j3a production previews — the
+accepted stone_inspection_preview/ deliverable is never touched.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOLS_DIR = ROOT / "tools"
+OUT_DIR = ROOT / "assets" / "animations" / "stone_inspection"
+FRAMES_DIR = OUT_DIR / "frames"
+LAYERS_DIR = OUT_DIR / "layers"
+PREVIEW_DIR = ROOT / "docs" / "animations" / "previews"
+BASE_FPS = 6
+BASE_MS = round(1000 / BASE_FPS)
+
+sys.path.insert(0, str(TOOLS_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tools/animation
+import generate_stone_inspection_key_poses as kp  # noqa: E402  read-only reuse
+
+CANVAS = (480, 280)
+
+# --- confirmed J3-A0 beam palette (see-through pixel trapezoid) --------------
+BEAM_OUTER = (244, 208, 120, 255)
+BEAM_MID = (252, 228, 168, 255)
+BEAM_INNER = (255, 244, 220, 255)
+BEAM_PALETTE = (BEAM_OUTER[:3], BEAM_MID[:3], BEAM_INNER[:3])
+BEAM_LEN = 64
+BEAM_W0 = 6
+BEAM_W1 = 30
+BEAM_COVER_MAX = 0.55
+LIT_PATCH_INNER = (255, 244, 220, 255)
+LIT_PATCH_MID = (252, 228, 168, 255)
+
+STONE_REST = kp.STONE_REST                      # (218, 110)
+HELD_CENTER = (kp.STONE_REST[0] + kp.STONE["size"][0] / 2 - 1.5,
+               90 + kp.STONE["size"][1] / 2 - 2.0)  # held stone visual centre (~240.5, 109.5)
+STONE_CONTENT_REST = (STONE_REST[0] + kp.STONE["bbox"][0] - 1, STONE_REST[1] + kp.STONE["bbox"][1] - 1,
+                      STONE_REST[0] + kp.STONE["bbox"][2] + 1, STONE_REST[1] + kp.STONE["bbox"][3] + 1)
+PAN_POINTS = ((252, 136), (241, 138))           # segment B initial-lighting pan points (on the skin)
+INSPECT_PAN = ((243, 131), (252, 130))          # segment F lens inspection pans
+TARGET_REST = (STONE_REST[0] + kp.STONE["surface_detail_target"][0],
+               STONE_REST[1] + kp.STONE["surface_detail_target"][1])
+FLASH_TABLE = (300, 124)                        # accepted tabletop flashlight spot
+MAG_TABLE = (286, 124)                          # accepted tabletop magnifier spot (P09)
+FLASH_STOW = (240, 112)                         # accepted P10 release spot
+MAG_STOW = (306, 95)                            # accepted P10 release spot (flipped)
+MAG_DRAW = (306, 92)                            # accepted P07B draw-out spot (flipped)
+
+AIM_WRIST = (316, 116)                          # accepted P03 aiming hand
+AIM_HANG = kp.HAND_R_AIM["ang"]                 # fist wrapping the aimed flashlight
+
+
+# ---------------------------------------------------------------------------
+# composition helpers
+# ---------------------------------------------------------------------------
+
+def blank() -> Image.Image:
+    return kp.blank()
+
+
+def compose_layers(layers: dict[str, Image.Image]) -> Image.Image:
+    frame = blank()
+    frame.alpha_composite(kp.v3.img_stool_2x, kp.v3.STOOL_POS)
+    frame.alpha_composite(layers["legs"])
+    frame.alpha_composite(layers["body"])
+    frame.alpha_composite(layers["rear_props"])
+    frame.alpha_composite(layers["scene_table"])
+    frame.alpha_composite(layers["table_props"])
+    frame.alpha_composite(layers["held_props"])
+    frame.alpha_composite(layers["arms_fg"])
+    frame.alpha_composite(layers["fx"])
+    return kp.hard_alpha(frame)
+
+
+def body_for(expr: str, hands: dict[str, Any]) -> Image.Image:
+    rendered = kp.v3.render_character_layers(
+        expr_id=expr,
+        arm_l_pose="custom_none" if hands.get("l") else "down",
+        arm_r_pose="custom_none" if hands.get("r") else "down",
+    )
+    body = kp.hard_alpha(rendered["body"])
+    if expr == "happy":  # SI-03: the atlas jade sparkle accent never appears here
+        body = kp._strip_jade_accent(body)
+    return body
+
+
+def legs_for(expr: str, hands: dict[str, Any]) -> Image.Image:
+    return kp.hard_alpha(kp.v3.render_character_layers(
+        expr_id=expr,
+        arm_l_pose="custom_none" if hands.get("l") else "down",
+        arm_r_pose="custom_none" if hands.get("r") else "down",
+    )["legs"])
+
+
+def arms_layer(hands: dict[str, Any], thumbs: dict[str, dict[str, Any]] | None = None) -> Image.Image:
+    layer = kp.render_arms_layer(hands)
+    if thumbs:
+        draw = ImageDraw.Draw(layer)
+        for side, spec in thumbs.items():
+            kp_draw_thumb(draw, spec["palm"], spec["tip"])
+    return kp.hard_alpha(layer)
+
+
+def kp_draw_thumb(draw: ImageDraw.ImageDraw, palm: tuple[int, int], tip: tuple[int, int]) -> None:
+    draw.line([palm, tip], fill=kp.v3.COLOR_OUTLINE, width=2)
+    draw.ellipse([tip[0] - 3, tip[1] - 2, tip[0] + 3, tip[1] + 2], fill=kp.HAND_FILL, outline=kp.v3.COLOR_OUTLINE, width=1)
+
+
+def place_flashlight(deg: float, wrist: tuple[int, int], aim_target: tuple[float, float] | None = None) -> dict[str, Any]:
+    """Flashlight carried in the right hand: grip anchor on the wrist.
+
+    With aim_target the rotation is solved so the emitter points at the target
+    (accepted P03 rule); otherwise the explicit deg is used (carry/swing frames).
+    """
+    if aim_target is not None:
+        placed = kp.place_rotated_aiming(kp.FLASH, False, wrist, aim_target)
+        placed["deg"] = round(placed["deg"], 1)
+        return placed
+    img = kp.FLASH["img"]
+    size = img.size
+    grip = kp.FLASH["grip_anchor"]
+    emitter = kp.FLASH["beam_origin"]
+    new_size = kp.rotated_size(size[0], size[1], deg) if abs(deg % 360) > 1e-9 else size
+    rot = kp.rotate_hard(img, deg) if abs(deg % 360) > 1e-9 else img
+    grip_rot = kp.xform_point(grip, deg, size, new_size)
+    pos = (int(round(wrist[0] - grip_rot[0])), int(round(wrist[1] - grip_rot[1])))
+    emitter_abs = tuple(v + p for v, p in zip(kp.xform_point(emitter, deg, size, new_size), pos))
+    return {"img": rot, "pos": pos, "deg": round(deg, 1), "flip": False,
+            "grip_anchor_abs": tuple(v + p for v, p in zip(grip_rot, pos)),
+            "beam_origin_abs": emitter_abs, "aim_unit": (1.0, 0.0)}
+
+
+def stone_rotated(theta: float, center: tuple[float, float]) -> dict[str, Any]:
+    """Raw stone rotated by theta about its visual centre (genuine re-render)."""
+    rot = kp.rotate_hard(kp.STONE["img"], theta)
+    pos = (int(round(center[0] - rot.width / 2)), int(round(center[1] - rot.height / 2)))
+    tgt_local = kp.xform_point(kp.STONE["surface_detail_target"], theta, kp.STONE["size"], rot.size)
+    return {"img": rot, "pos": pos, "theta": round(theta, 1),
+            "target_abs": (tgt_local[0] + pos[0], tgt_local[1] + pos[1])}
+
+
+def draw_beam(fx: Image.Image, emitter: tuple[float, float], unit: tuple[float, float],
+              ignite: bool = False) -> tuple[float, float]:
+    """Confirmed J3-A0 see-through pixel trapezoid beam."""
+    draw = ImageDraw.Draw(fx)
+    ux, uy = unit
+    sx, sy = emitter[0] + ux * 2, emitter[1] + uy * 2
+    pxx, pyy = -uy, ux
+    shells = (
+        (BEAM_LEN, BEAM_W0, BEAM_W1, BEAM_OUTER, "edge"),
+        (BEAM_LEN * 0.85, BEAM_W0 * 0.7, BEAM_W1 * 0.72, BEAM_MID, "checker"),
+        (BEAM_LEN * 0.5, BEAM_W0 * 0.5, BEAM_W1 * 0.35, BEAM_INNER, "solid"),
+    )
+
+    def _slice(a: tuple[float, float], b: tuple[float, float], color: tuple[int, int, int, int], mode: str) -> None:
+        if mode == "solid":
+            draw.line([a, b], fill=color, width=1)
+            return
+        ax, ay = a
+        bx, by = b
+        steps = max(abs(int(bx) - int(ax)), abs(int(by) - int(ay)))
+        if steps == 0:
+            draw.point((int(ax), int(ay)), fill=color)
+            return
+        for k in range(steps + 1):
+            t = k / steps
+            px = int(round(ax + (bx - ax) * t))
+            py = int(round(ay + (by - ay) * t))
+            if mode == "checker" and k % 2 == 0:
+                draw.point((px, py), fill=color)
+            elif mode == "edge" and k in (0, steps):
+                draw.point((px, py), fill=color)
+
+    front = (0.0, 0.0)
+    for shell_len, w_back, w_front, color, mode in shells:
+        steps = max(2, int(round(shell_len)))
+        for i in range(steps):
+            t = i / max(1, steps - 1)
+            half = (w_back + (w_front - w_back) * t) / 2
+            half = max(1, int(round(half / 2)) * 2)
+            if mode == "edge" and i % 2 == 1:
+                continue
+            cx = sx + ux * i
+            cy = sy + uy * i
+            _slice((cx + pxx * half, cy + pyy * half),
+                   (cx - pxx * half, cy - pyy * half), color, mode)
+            if i == steps - 1:
+                front = (cx, cy)
+    if ignite:
+        for k in (-1, 0, 1):
+            draw.point((sx + ux * 1 + pxx * k, sy + uy * 1 + pyy * k), fill=BEAM_INNER)
+    return front
+
+
+def draw_lit_patch(fx: Image.Image, target: tuple[float, float]) -> None:
+    draw = ImageDraw.Draw(fx)
+    x, y = int(round(target[0])), int(round(target[1]))
+    draw.ellipse([x - 4, y - 2, x + 4, y + 2], fill=LIT_PATCH_INNER)
+    draw.ellipse([x - 2, y - 1, x + 2, y + 1], fill=LIT_PATCH_MID)
+
+
+def magnifier_placed(lens_center: tuple[float, float], stone_at: tuple[int, int] | None,
+                     zoom: bool) -> dict[str, Any]:
+    """Flipped magnifier with its lens centred at lens_center; optional zoom.
+
+    zoom=True composes the confirmed 2x NEAREST patch of the stone surface
+    under the lens (content follows the lens position, J3-A0 M03 rule);
+    zoom=False keeps the opaque lens (transit frames off the stone).
+    """
+    lens_local = kp.mirror_point(kp.MAG["lens_center"], kp.MAG["size"])
+    pos = (int(round(lens_center[0] - lens_local[0])), int(round(lens_center[1] - lens_local[1])))
+    placed = kp.place_fixed(kp.MAG, True, 0, pos)
+    handle = placed["handle_grip_anchor_abs"]
+    out: dict[str, Any] = {"placed": placed, "pos": pos, "lens_center": lens_center,
+                           "handle_abs": handle, "zoom": False}
+    if zoom and stone_at is not None:
+        local = (lens_center[0] - stone_at[0], lens_center[1] - stone_at[1])
+        patch = kp.magnified_surface_patch(kp.STONE["img"], local)
+        hollow = kp.derive_hollow_magnifier()
+        held = blank()
+        held.alpha_composite(patch["img"],
+                             (int(round(pos[0] + hollow["lens_center"][0] - patch["img"].width / 2)),
+                              int(round(pos[1] + hollow["lens_center"][1] - patch["img"].height / 2))))
+        held.alpha_composite(hollow["img"], pos)
+        out["held_img"] = kp.hard_alpha(held)
+        out["patch"] = patch
+        out["zoom"] = True
+    else:
+        out["held_img"] = placed["img"]
+    return out
+
+
+def lens_over_stone(lens_center: tuple[float, float], stone_pos: tuple[int, int]) -> bool:
+    x0, y0, x1, y1 = STONE_CONTENT_REST
+    dx = stone_pos[0] - STONE_REST[0]
+    dy = stone_pos[1] - STONE_REST[1]
+    return (x0 + dx) <= lens_center[0] <= (x1 + dx) and (y0 + dy) <= lens_center[1] <= (y1 + dy)
+
+
+# ---------------------------------------------------------------------------
+# frame table — 64 frames, six segments, explicit per-frame parameters
+# ---------------------------------------------------------------------------
+
+STORAGE_HOLD_WRIST = (265, 116)   # accepted P02 grip on the stowed flashlight
+STORAGE_GRIP = {"wrist": STORAGE_HOLD_WRIST, "ang": math.pi / 2}
+OPEN_RELEASE = {"ang": math.pi / 2, "spread": 0.62, "mode": "open"}
+L_SUPPORT = {"wrist": (222, 129), "ang": -1.15}    # accepted P05 left support
+R_SUPPORT = {"wrist": (258, 129), "ang": -1.99}    # accepted P04/P06 right support
+L_STABILIZE = {"wrist": (224, 130), "ang": 1.35}   # accepted P08 left stabilizer
+
+FRAMES: list[dict[str, Any]] = []
+
+
+def F(seg: str, expr: str, **kw: Any) -> None:
+    fid = f"{seg}{kw.pop('idx'):02d}"
+    FRAMES.append({"seg": seg, "fid": fid, "expr": expr, **kw})
+
+
+# --- Segment A: take out the flashlight (unlit) — 10 frames -----------------
+F("A", "neutral_closed", idx=1, idle=True)
+F("A", "neutral_closed", idx=2, hands={"r": {"wrist": (278, 104), "ang": math.pi / 2}}, flash_stow=True)
+F("A", "neutral_closed", idx=3, hands={"r": {"wrist": (268, 112), "ang": math.pi / 2}}, flash_stow=True)
+F("A", "neutral_closed", idx=4, hands={"r": dict(STORAGE_GRIP)}, flash_stow=True)
+F("A", "neutral_closed", idx=5, hands={"r": dict(STORAGE_GRIP)}, flash_stow=True)
+F("A", "neutral_closed", idx=6, hands={"r": {"wrist": (272, 112), "ang": AIM_HANG}}, flash_carry=(0.0, (272, 112)))
+F("A", "neutral_closed", idx=7, hands={"r": {"wrist": (284, 110), "ang": AIM_HANG}}, flash_carry=(-60.0, (284, 110)))
+F("A", "neutral_closed", idx=8, hands={"r": {"wrist": (294, 108), "ang": AIM_HANG}}, flash_carry=(-120.0, (294, 108)))
+F("A", "neutral_closed", idx=9, hands={"r": {"wrist": (306, 112), "ang": AIM_HANG}}, flash_carry=(-160.0, (306, 112)))
+F("A", "neutral_closed", idx=10, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST)
+
+# --- Segment B: press the button + ignite + first lighting pan — 8 frames ---
+F("B", "focus_smile", idx=1, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+  thumb={"r": {"phase": 0.72}})
+F("B", "focus_smile", idx=2, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+  thumb={"r": {"phase": 1.0}})
+F("B", "focus_smile", idx=3, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+  thumb={"r": {"phase": 1.0}}, press_hold=True)
+F("B", "focus_smile", idx=4, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+  thumb={"r": {"phase": 1.0}}, beam={"ignite": True, "target": TARGET_REST})
+F("B", "focus_smile", idx=5, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+  thumb={"r": {"phase": 1.0}}, beam={"target": TARGET_REST}, lit=True)
+F("B", "focus_smile", idx=6, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=PAN_POINTS[0],
+  thumb={"r": {"phase": 1.0}}, beam={"target": PAN_POINTS[0]}, lit=True)
+F("B", "focus_smile", idx=7, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=PAN_POINTS[1],
+  thumb={"r": {"phase": 1.0}}, beam={"target": PAN_POINTS[1]}, lit=True)
+F("B", "focus_smile", idx=8, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+  thumb={"r": {"phase": 1.0}}, beam={"target": TARGET_REST}, lit=True, marker=True)
+
+# --- Segment C: lift the stone with the left hand, beam follows — 10 frames --
+LIFT_PATH = ((217, 104), (216, 96), (216, 90))
+for i, (seg_idx, stone_y, l_wrist) in enumerate([(1, None, (216, 106)), (2, None, (215, 120)), (3, None, (216, 127)),
+                                                 (4, LIFT_PATH[0], (221, 124)), (5, LIFT_PATH[1], (222, 126)),
+                                                 (6, LIFT_PATH[2], L_SUPPORT["wrist"])]):
+    sp = dict(L_SUPPORT) if stone_y == (216, 90) else {"wrist": l_wrist, "ang": -1.15}
+    F("C", "focus_smile", idx=seg_idx,
+      hands={"l": sp, "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+      flash_aim=(TARGET_REST if stone_y is None else
+                 (stone_y[0] + kp.STONE["surface_detail_target"][0], stone_y[1] + kp.STONE["surface_detail_target"][1])),
+      thumb={"r": {"phase": 1.0}},
+      beam={"target": (TARGET_REST if stone_y is None else
+                       (stone_y[0] + kp.STONE["surface_detail_target"][0], stone_y[1] + kp.STONE["surface_detail_target"][1]))},
+      lit=True, stone_lift=(stone_y if stone_y is not None else (STONE_REST[0], STONE_REST[1])),
+      stone_on_table=(stone_y is None))
+F("C", "focus_smile", idx=7, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0] - 2, TARGET_REST[1] - 2), thumb={"r": {"phase": 1.0}},
+  beam={"target": (TARGET_REST[0] - 2, TARGET_REST[1] - 2)}, lit=True,
+  stone_held=(216, 90, 0.0))
+F("C", "focus_smile", idx=8, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0] + 2, TARGET_REST[1] - 3), thumb={"r": {"phase": 1.0}},
+  beam={"target": (TARGET_REST[0] + 2, TARGET_REST[1] - 3)}, lit=True,
+  stone_held=(216, 90, 0.0))
+F("C", "focus_smile", idx=9, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0], TARGET_REST[1] - 6), thumb={"r": {"phase": 1.0}},
+  beam={"target": (TARGET_REST[0], TARGET_REST[1] - 6)}, lit=True,
+  stone_held=(216, 90, 0.0))
+F("C", "focus_smile", idx=10, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0], TARGET_REST[1] - 7), thumb={"r": {"phase": 1.0}},
+  beam={"target": (TARGET_REST[0], TARGET_REST[1] - 7)}, lit=True, marker=True,
+  stone_held=(216, 90, 0.0))
+
+# --- Segment D: turn the stone to its other side — 9 frames -----------------
+HELD_CENTER = (216 + kp.STONE["size"][0] / 2, 90 + kp.STONE["size"][1] / 2)
+for i, theta in enumerate((0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0)):
+    rot = stone_rotated(theta, HELD_CENTER)
+    expr = "focus_smile" if i == 0 else "skeptical"
+    F("D", expr, idx=i + 1, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+      flash_aim=rot["target_abs"], thumb={"r": {"phase": 1.0}},
+      beam={"target": rot["target_abs"]}, lit=True, marker=(i == 0 or i == 7),
+      stone_held=(216, 90, theta))
+F("D", "skeptical", idx=8, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0] - 8, TARGET_REST[1] - 10), thumb={"r": {"phase": 1.0}},
+  beam={"target": (TARGET_REST[0] - 8, TARGET_REST[1] - 10)}, lit=True,
+  stone_held=(216, 90, 180.0))
+F("D", "skeptical", idx=9, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), thumb={"r": {"phase": 1.0}},
+  beam={"target": (TARGET_REST[0] - 6, TARGET_REST[1] - 11)}, lit=True, marker=True,
+  stone_held=(216, 90, 180.0))
+
+# --- Segment E: toggle off, put tools and stone down, draw the magnifier — 12
+F("E", "skeptical", idx=1, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), thumb={"r": {"phase": 1.0}},
+  beam={"target": (TARGET_REST[0] - 6, TARGET_REST[1] - 11)}, lit=True, marker=True,
+  stone_held=(216, 90, 180.0))
+F("E", "skeptical", idx=2, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), thumb={"r": {"phase": 1.0}},
+  stone_held=(216, 90, 180.0))
+F("E", "neutral_closed", idx=3, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), stone_held=(216, 90, 180.0))
+F("E", "neutral_closed", idx=4, hands={"l": dict(L_SUPPORT), "r": {"wrist": (308, 122), "ang": AIM_HANG}},
+  flash_carry=(-90.0, (308, 122)), stone_held=(216, 90, 180.0))
+F("E", "neutral_closed", idx=5, hands={"l": dict(L_SUPPORT), "r": {"wrist": (306, 120), "ang": math.pi / 2}},
+  flash_table=True, stone_held=(216, 90, 180.0))
+F("E", "neutral_closed", idx=6, hands={"l": {"wrist": (224, 128), "ang": -1.15}},
+  stone_rot_down=(135.0, (234, 116)))
+F("E", "neutral_closed", idx=7, hands={"l": {"wrist": (228, 126), "ang": -1.15}},
+  stone_rot_down=(90.0, (227, 120)))
+F("E", "neutral_closed", idx=8, hands={"l": {"wrist": (234, 112), "ang": 1.35}},
+  stone_rot_down=(45.0, (222, 114)))
+F("E", "neutral_closed", idx=9, hands={"l": {"wrist": (234, 112), "ang": 1.35}}, stone_table=True)
+F("E", "neutral_closed", idx=10, hands={"r": {"wrist": (340, 108), "ang": math.pi / 2}}, stone_table=True)
+F("E", "neutral_closed", idx=11, hands={"r": {"wrist": (351, 116), "ang": math.pi / 2}},
+  magnifier_stow_grip=MAG_DRAW, stone_table=True)
+F("E", "neutral_closed", idx=12, hands={"r": {"wrist": (344, 110), "ang": AIM_HANG}},
+  magnifier_carry=((298, 100), False), stone_table=True)
+
+# --- Segment F: inspect, verdict, stow, idle — 15 frames --------------------
+LENS_PATH = ((285, 103), (266, 106), (256, 118), (252, 124), (247.8, 129.2),
+             (243, 131), (252, 130), (247.8, 129.2), (247.8, 124), (247.8, 124))
+F("F", "confused", idx=1, hands={"r": {"wrist": (330, 104), "ang": AIM_HANG}},
+  magnifier_carry=((285, 103), False), stone_table=True)
+F("F", "confused", idx=2, hands={"r": {"wrist": (312, 108), "ang": AIM_HANG}},
+  magnifier_carry=((266, 106), False), stone_table=True)
+F("F", "confused", idx=3, hands={"l": dict(L_STABILIZE),
+                                 "r": {"wrist": (294, 118), "ang": AIM_HANG}},
+  magnifier_inspect=((256, 118), True), stone_table=True)
+F("F", "confused", idx=4, hands={"l": dict(L_STABILIZE),
+                                 "r": {"wrist": (288, 122), "ang": AIM_HANG}},
+  magnifier_inspect=((252, 124), True), stone_table=True)
+F("F", "confused", idx=5, hands={"l": dict(L_STABILIZE),
+                                 "r": {"wrist": (274, 139), "ang": -1.14}},
+  magnifier_inspect=((247.8, 129.2), True), stone_table=True)
+F("F", "confused", idx=6, hands={"l": dict(L_STABILIZE),
+                                 "r": {"wrist": (269, 141), "ang": -1.14}},
+  magnifier_inspect=((243, 131), True), stone_table=True)
+F("F", "confused", idx=7, hands={"l": dict(L_STABILIZE),
+                                 "r": {"wrist": (278, 140), "ang": -1.14}},
+  magnifier_inspect=((252, 130), True), stone_table=True)
+F("F", "confused", idx=8, hands={"l": dict(L_STABILIZE),
+                                 "r": {"wrist": (274, 139), "ang": -1.14}},
+  magnifier_inspect=((247.8, 129.2), True), stone_table=True)
+F("F", "happy", idx=9, hands={"l": dict(L_STABILIZE),
+                              "r": {"wrist": (274, 135), "ang": -1.14}},
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True)
+F("F", "happy", idx=10, hands={"l": dict(L_STABILIZE),
+                               "r": {"wrist": (274, 135), "ang": -1.14}},
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True)
+F("F", "neutral_closed", idx=11, hands={"r": {"wrist": (292, 116), "ang": math.pi / 2}},
+  magnifier_table=True, stone_table=True)
+F("F", "neutral_closed", idx=12, hands={"l": {"wrist": (300, 118), "ang": math.pi / 2},
+                                        "r": {"wrist": (292, 118), "ang": math.pi / 2}},
+  flash_grip_table=True, magnifier_grip_table=True, stone_table=True)
+F("F", "neutral_closed", idx=13, hands={"l": {"wrist": (284, 116), "ang": math.pi / 2},
+                                        "r": {"wrist": (318, 108), "ang": AIM_HANG}},
+  flash_carry=(0.0, (284, 116)), magnifier_carry=((306, 104), True), stone_table=True)
+F("F", "neutral_closed", idx=14, hands={"l": {"wrist": (265, 116), **OPEN_RELEASE},
+                                        "r": {"wrist": (351, 116), **OPEN_RELEASE}},
+  flash_stow_release=FLASH_STOW, magnifier_stow_release=MAG_STOW, stone_table=True)
+F("F", "neutral_closed", idx=15, idle=True)
+
+# ---------------------------------------------------------------------------
+# per-frame composition
+# ---------------------------------------------------------------------------
+
+def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
+    expr = spec["expr"]
+    hands: dict[str, Any] = {}
+    thumbs: dict[str, dict[str, Any]] = {}
+    for side in ("l", "r"):
+        spec_h = spec.get("hands", {}).get(side)
+        if spec_h:
+            hands[side] = dict(spec_h)
+    if spec.get("thumb"):
+        for side, t in spec["thumb"].items():
+            if hands.get(side):
+                wrist = hands[side]["wrist"]
+                if spec.get("flash_aim"):
+                    placed = place_flashlight(0.0, wrist, spec["flash_aim"])
+                elif spec.get("flash_carry"):
+                    deg, _w = spec["flash_carry"]
+                    placed = place_flashlight(deg, wrist)
+                else:
+                    placed = place_flashlight(0.0, wrist)
+                button = tuple(b + p for b, p in zip(
+                    kp.xform_point(kp.BUTTON_LOCAL if hasattr(kp, "BUTTON_LOCAL") else (0, 0),
+                                   placed["deg"], kp.FLASH["img"].size, placed["img"].size),
+                    placed["pos"])) if False else j3_button_abs(placed)
+                phase = t["phase"]
+                tip = (int(round(wrist[0] + (button[0] - wrist[0]) * phase)),
+                       int(round(wrist[1] + (button[1] - wrist[1]) * phase)))
+                thumbs[side] = {"palm": (int(wrist[0]), int(wrist[1])), "tip": tip,
+                                "button": button, "tip_dist": math.dist(tip, button)}
+
+    layers = {
+        "legs": legs_for(expr, hands),
+        "body": body_for(expr, hands),
+        "rear_props": blank(),
+        "scene_table": blank(),
+        "table_props": blank(),
+        "held_props": blank(),
+        "arms_fg": arms_layer(hands, thumbs),
+        "fx": blank(),
+    }
+    layers["scene_table"].alpha_composite(kp.v3.img_table_wood_2x, kp.v3.TABLE_POS)
+    layers["scene_table"].alpha_composite(kp.v3.img_table_runner_2x, kp.v3.TABLE_POS)
+    layers["scene_table"].alpha_composite(kp.v3.img_sign, kp.v3.SIGN_POS)
+
+    meta: dict[str, Any] = {"seg": spec["seg"], "fid": spec["fid"], "expr": expr}
+
+    # --- stone ------------------------------------------------------------
+    stone_pos = STONE_REST
+    stone_theta = 0.0
+    stone_img = kp.STONE["img"]
+    if spec.get("stone_table"):
+        layers["table_props"].alpha_composite(stone_img, STONE_REST)
+        meta["stone"] = {"layer": "table", "pos": list(STONE_REST), "theta": 0.0}
+    elif spec.get("stone_lift") is not None:
+        sp = spec["stone_lift"]
+        stone_img = kp.STONE["img"]
+        if sp[1] != STONE_REST[1]:  # airborne while being lifted
+            layers["held_props"].alpha_composite(stone_img, sp)
+            meta["stone"] = {"layer": "held", "pos": list(sp), "theta": 0.0}
+            stone_pos = sp
+        else:
+            layers["table_props"].alpha_composite(stone_img, sp)
+            meta["stone"] = {"layer": "table", "pos": list(sp), "theta": 0.0}
+            stone_pos = sp
+    elif spec.get("stone_held") is not None:
+        sx, sy, theta = spec["stone_held"]
+        rot = stone_rotated(theta, HELD_CENTER)
+        layers["held_props"].alpha_composite(rot["img"], rot["pos"])
+        stone_pos, stone_theta = rot["pos"], theta
+        stone_img = rot["img"]
+        meta["stone"] = {"layer": "held", "pos": list(rot["pos"]), "theta": theta}
+    elif spec.get("stone_rot_down") is not None:
+        theta, center = spec["stone_rot_down"]
+        rot = stone_rotated(theta, center)
+        layers["held_props"].alpha_composite(rot["img"], rot["pos"])
+        stone_pos, stone_theta, stone_img = rot["pos"], theta, rot["img"]
+        meta["stone"] = {"layer": "held", "pos": list(rot["pos"]), "theta": theta}
+    else:
+        layers["table_props"].alpha_composite(stone_img, STONE_REST)
+        meta["stone"] = {"layer": "table", "pos": list(STONE_REST), "theta": 0.0}
+
+    stone_target_abs = None
+    if meta["stone"]["layer"] == "table":
+        stone_target_abs = (stone_pos[0] + kp.STONE["surface_detail_target"][0],
+                            stone_pos[1] + kp.STONE["surface_detail_target"][1])
+    else:
+        if spec.get("stone_held") is not None:
+            rot = stone_rotated(spec["stone_held"][2], HELD_CENTER)
+            stone_target_abs = rot["target_abs"]
+        elif spec.get("stone_rot_down") is not None:
+            rot = stone_rotated(spec["stone_rot_down"][0], spec["stone_rot_down"][1])
+            stone_target_abs = rot["target_abs"]
+        elif spec.get("stone_lift") is not None:
+            stone_target_abs = (stone_pos[0] + kp.STONE["surface_detail_target"][0],
+                                stone_pos[1] + kp.STONE["surface_detail_target"][1])
+        else:
+            stone_target_abs = TARGET_REST
+
+    # --- flashlight ---------------------------------------------------------
+    flash_meta = None
+    if spec.get("flash_stow"):
+        layers["rear_props"].alpha_composite(kp.FLASH["img"], (240, 106))
+        flash_meta = {"layer": "rear", "pos": [240, 106], "deg": 0.0}
+    elif spec.get("flash_carry") is not None:
+        deg, wrist = spec["flash_carry"]
+        placed = place_flashlight(deg, wrist)
+        layers["held_props"].alpha_composite(placed["img"], placed["pos"])
+        flash_meta = {"layer": "held", "pos": list(placed["pos"]), "deg": placed["deg"],
+                      "grip_abs": list(placed["grip_anchor_abs"]), "emitter_abs": list(placed["beam_origin_abs"])}
+    elif spec.get("flash_aim") is not None:
+        placed = place_flashlight(0.0, hands["r"]["wrist"] if "r" in hands else AIM_WRIST, spec["flash_aim"])
+        layers["held_props"].alpha_composite(placed["img"], placed["pos"])
+        flash_meta = {"layer": "held", "pos": list(placed["pos"]), "deg": placed["deg"],
+                      "grip_abs": list(placed["grip_anchor_abs"]), "emitter_abs": list(placed["beam_origin_abs"])}
+    elif spec.get("flash_table"):
+        layers["table_props"].alpha_composite(kp.FLASH["img"], FLASH_TABLE)
+        flash_meta = {"layer": "table", "pos": list(FLASH_TABLE), "deg": 0.0}
+    elif spec.get("flash_grip_table"):
+        pass  # lying on the table, gripped by the hand drawn in arms_fg
+    meta["flashlight"] = flash_meta
+
+    # --- beam ---------------------------------------------------------------
+    beam_meta = None
+    if spec.get("beam"):
+        b = spec["beam"]
+        target = b["target"]
+        if flash_meta and flash_meta.get("emitter_abs"):
+            emitter = flash_meta["emitter_abs"]
+            unit = _aim_unit(emitter, target)
+            front = draw_beam(layers["fx"], emitter, unit, ignite=b.get("ignite", False))
+            if spec.get("lit"):
+                draw_lit_patch(layers["fx"], target)
+            beam_meta = {"on": True, "target_abs": [round(v, 1) for v in target],
+                         "emitter_abs": [round(v, 1) for v in emitter],
+                         "unit": [round(u, 3) for u in unit], "ignite": b.get("ignite", False)}
+        else:
+            beam_meta = {"on": False, "reason": "no held flashlight"}
+    meta["beam"] = beam_meta
+    if spec.get("marker") and beam_meta and beam_meta["on"]:
+        kp.draw_inspection_marker(layers["fx"], spec["beam"]["target"])
+
+    # --- magnifier ------------------------------------------------------------
+    mag_meta = None
+    if spec.get("magnifier_stow_grip"):
+        spot = spec["magnifier_stow_grip"]
+        layers["rear_props"].alpha_composite(kp.flip_hard(kp.MAG["img"]), spot)
+        mag_meta = {"layer": "rear", "pos": list(spot), "flip": True, "zoom": False}
+    elif spec.get("magnifier_carry") is not None:
+        center, flip = spec["magnifier_carry"]
+        placed = magnifier_at_lens(center, flip, zoom=False)
+        layers["held_props"].alpha_composite(placed["held_img"], (0, 0))
+        mag_meta = {"layer": "held", "pos": list(placed["pos"]), "flip": flip, "zoom": False}
+    elif spec.get("magnifier_inspect") is not None:
+        center, zoom = spec["magnifier_inspect"]
+        placed = magnifier_at_lens(center, True, zoom=zoom, stone_at=STONE_REST)
+        layers["held_props"].alpha_composite(placed["held_img"], (0, 0))
+        mag_meta = {"layer": "held", "pos": list(placed["pos"]), "flip": True,
+                    "zoom": placed["zoom"], "lens_center": list(center)}
+    elif spec.get("magnifier_table"):
+        layers["table_props"].alpha_composite(kp.MAG["img"], MAG_TABLE)
+        mag_meta = {"layer": "table", "pos": list(MAG_TABLE), "flip": False, "zoom": False}
+    elif spec.get("magnifier_grip_table"):
+        pass  # gripped from the tabletop by the hand drawn in arms_fg
+    elif spec.get("magnifier_stow_release"):
+        layers["rear_props"].alpha_composite(kp.flip_hard(kp.MAG["img"]), spec["magnifier_stow_release"])
+        mag_meta = {"layer": "rear", "pos": list(spec["magnifier_stow_release"]), "flip": True, "zoom": False}
+    meta["magnifier"] = mag_meta
+
+    # --- fx extras ------------------------------------------------------------
+    if spec.get("bubble"):
+        layers["fx"].alpha_composite(Image.open(ROOT / kp.BUBBLE_PRELIMINARY).convert("RGBA"), kp.v3.BUBBLE_POS)
+
+    frame = compose_layers(layers)
+    meta["hands"] = {s: {"wrist": list(h["wrist"])} for s, h in hands.items()}
+    meta["thumbs"] = {s: {"tip": list(t["tip"]), "button": [round(v, 1) for v in t["button"]],
+                          "tip_dist": round(t["tip_dist"], 1)} for s, t in thumbs.items()}
+    return {"frame": frame, "layers": layers, "meta": meta}
+
+
+def _aim_unit(emitter: tuple[float, float], target: tuple[float, float]) -> tuple[float, float]:
+    vx, vy = target[0] - emitter[0], target[1] - emitter[1]
+    ln = math.hypot(vx, vy)
+    return (vx / ln, vy / ln)
+
+
+def j3_button_abs(placed: dict[str, Any]) -> tuple[float, float]:
+    """Tail-cap button anchor mapped through the flashlight placement."""
+    img = kp.FLASH["img"]
+    size = img.size
+    deg = placed["deg"]
+    new_size = kp.rotated_size(size[0], size[1], deg) if abs(deg % 360) > 1e-9 else size
+    rel = kp.xform_point(_BUTTON_LOCAL, deg, size, new_size)
+    return (rel[0] + placed["pos"][0], rel[1] + placed["pos"][1])
+
+
+def magnifier_at_lens(lens_center: tuple[float, float], flip: bool, zoom: bool,
+                      stone_at: tuple[int, int] | None = None) -> dict[str, Any]:
+    lens_local = kp.mirror_point(kp.MAG["lens_center"], kp.MAG["size"]) if flip else kp.MAG["lens_center"]
+    pos = (int(round(lens_center[0] - lens_local[0])), int(round(lens_center[1] - lens_local[1])))
+    placed = kp.place_fixed(kp.MAG, flip, 0, pos)
+    handle = placed["handle_grip_anchor_abs"]
+    out: dict[str, Any] = {"placed": placed, "pos": pos, "lens_center": lens_center,
+                           "handle_abs": handle, "zoom": False}
+    held = blank()
+    if zoom and stone_at is not None:
+        local = (lens_center[0] - stone_at[0], lens_center[1] - stone_at[1])
+        patch = kp.magnified_surface_patch(kp.STONE["img"], local)
+        hollow = kp.derive_hollow_magnifier()
+        held.alpha_composite(patch["img"],
+                             (int(round(pos[0] + hollow["lens_center"][0] - patch["img"].width / 2)),
+                              int(round(pos[1] + hollow["lens_center"][1] - patch["img"].height / 2))))
+        held.alpha_composite(hollow["img"], pos)
+        out["patch"] = patch
+        out["zoom"] = True
+        out["local"] = local
+    else:
+        held.alpha_composite(placed["img"], pos)
+    out["held_img"] = kp.hard_alpha(held)  # full canvas, already positioned -> paste at (0, 0)
+    return out
+
+
+def _measure_button() -> tuple[float, float]:
+    arr = np.array(kp.FLASH["img"])
+    red = (arr[:, :, 3] == 255) & (arr[:, :, 0] > 150) & (arr[:, :, 1] < 110)
+    ys, xs = np.where(red)
+    return (float(xs.mean()), float(ys.mean()))
+
+
+_BUTTON_LOCAL = _measure_button()
+
+
+# ---------------------------------------------------------------------------
+# production checks
+# ---------------------------------------------------------------------------
+
+class CheckReport:
+    def __init__(self) -> None:
+        self.rows: list[dict[str, Any]] = []
+
+    def add(self, check: str, detail: str, ok: bool) -> None:
+        self.rows.append({"check": check, "detail": detail, "status": "PASS" if ok else "FAIL"})
+
+    @property
+    def failed(self) -> int:
+        return sum(1 for r in self.rows if r["status"] == "FAIL")
+
+
+def _green_dominant(arr: np.ndarray) -> np.ndarray:
+    g = arr[:, :, 1].astype(int)
+    r = arr[:, :, 0].astype(int)
+    b = arr[:, :, 2].astype(int)
+    return (arr[:, :, 3] > 0) & (g - np.maximum(r, b) >= 15) & (g >= 60)
+
+
+def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckReport:
+    report = CheckReport()
+
+    def require(check: str, detail: str, ok: bool) -> None:
+        report.add(check, detail, ok)
+
+    # 1. every frame decodes, hard alpha, correct canvas
+    bad: list[str] = []
+    for r in results:
+        arr = np.array(Image.open(FRAMES_DIR / f"{r['meta']['global_fid']}.png").convert("RGBA"))
+        if arr.shape[:2] != (280, 480) or not set(np.unique(arr[:, :, 3]).tolist()).issubset({0, 255}):
+            bad.append(r["meta"]["fid"])
+    require("frames_hard_alpha_canvas", f"{len(bad)} violation(s)" if bad else f"{len(results)} frames decode, 480x280, alpha in {{0,255}}", not bad)
+
+    # 2. frame order / segment completeness
+    ids = [r["meta"]["fid"] for r in results]
+    segs: dict[str, list[int]] = {}
+    for fid in ids:
+        segs.setdefault(fid[:1], []).append(int(fid[1:]))
+    contiguous = all(nums == list(range(1, len(nums) + 1)) for nums in segs.values())
+    require("frame_order_complete", f"{len(ids)} frames, segments {sorted(segs.items())}, contiguous={contiguous}", contiguous and len(ids) == 64)
+
+    # 3. toggle semantics: beam exactly where the states demand it
+    beam_on_ids = {r["meta"]["fid"] for r in results if r["meta"]["beam"] and r["meta"]["beam"]["on"]}
+    expect_on = {f"B{i:02d}" for i in range(4, 9)} | {f"C{i:02d}" for i in range(1, 11)} | {f"D{i:02d}" for i in range(1, 10)} | {"E01"}
+    wrong = sorted(beam_on_ids ^ expect_on)
+    require("toggle_semantics", f"beam on frames {sorted(beam_on_ids)} match the press/ignite/2nd-press plan", not wrong)
+
+    # 4. beam origin at the real emitter on every beam-on frame
+    worst = 0.0
+    for r in results:
+        b = r["meta"]["beam"]
+        if not (b and b["on"]):
+            continue
+        fx = np.array(r["layers"]["fx"])
+        unit = b["unit"]
+        ys, xs = np.where(fx[:, :, 3] > 0)
+        if not len(xs):
+            worst = 999
+            continue
+        proj = xs * unit[0] + ys * unit[1]
+        near = proj <= proj.min() + 2.0
+        c = (float(xs[near].mean()), float(ys[near].mean()))
+        worst = max(worst, math.hypot(c[0] - b["emitter_abs"][0], c[1] - b["emitter_abs"][1]))
+    require("beam_origin_at_emitter", f"worst beam-start offset across {len(beam_on_ids)} beam frames = {worst:.1f}px <= 4", worst <= 4)
+
+    # 5. see-through coverage on the stable-beam frames
+    worst_cov = 0.0
+    for r in results:
+        b = r["meta"]["beam"]
+        if not (b and b["on"]) or b.get("ignite"):
+            continue
+        fx = np.array(r["layers"]["fx"])
+        mask = np.zeros(fx.shape[:2], dtype=bool)
+        for c in BEAM_PALETTE:
+            mask |= (fx[:, :, 0] == c[0]) & (fx[:, :, 1] == c[1]) & (fx[:, :, 2] == c[2])
+        cone = (BEAM_W0 + BEAM_W1) / 2 * BEAM_LEN
+        worst_cov = max(worst_cov, mask.sum() / cone)
+    require("beam_see_through", f"worst stable-beam coverage = {worst_cov:.2f} <= {BEAM_COVER_MAX}", worst_cov <= BEAM_COVER_MAX)
+
+    # 6. no jade green in any fx layer
+    green = sum(int(np.sum(_green_dominant(np.array(r["layers"]["fx"])))) for r in results)
+    require("fx_no_jade_green", f"green-dominant px across all 64 fx layers = {green} (must be 0)", green == 0)
+
+    # 7. press semantics: thumb tip on the button exactly at B02/B03 and E02
+    press_frames = {"B02", "B03", "E02"}
+    bad_press = []
+    for r in results:
+        fid = r["meta"]["fid"]
+        thumbs = r["meta"]["thumbs"]
+        if fid in press_frames:
+            if "r" not in thumbs or thumbs["r"]["tip_dist"] > 2:
+                bad_press.append(fid)
+    require("thumb_press_semantics", f"press frames {sorted(press_frames)} with thumb on button: {len(bad_press)} violation(s)", not bad_press)
+
+    # 8. stone support continuity during lift/hold/turn (C04-C10, D01-D09, E01-E05)
+    bad_support = []
+    for r in results:
+        fid = r["meta"]["fid"]
+        m = r["meta"]
+        if not (fid.startswith(("C0", "D0", "E0")) and m["stone"]["layer"] == "held"):
+            continue
+        sp = m["hands"].get("l", {}).get("wrist")
+        if sp is None:
+            bad_support.append(fid)
+            continue
+        stone_mask = alpha_of(r["layers"]["held_props"])
+        ys, xs = np.where(stone_mask)
+        if not len(xs):
+            bad_support.append(fid)
+            continue
+        box = (max(0, sp[0] - 9), max(0, sp[1] - 9))
+        box = (box[0], box[1], min(480, box[0] + 19), min(280, box[1] + 19))
+        overlap = int(np.sum(stone_mask[box[1]:box[3], box[0]:box[2]] > 0))
+        if overlap < 2:
+            bad_support.append(fid)
+    require("stone_support_continuity", f"held-stone frames without left-hand contact: {sorted(set(bad_support)) or 'none'}", not bad_support)
+
+    # 9. magnifier zoom: lens content provenance on every zoom frame
+    worst_prov = 0
+    zoom_frames = 0
+    for r in results:
+        mm = r["meta"]["magnifier"]
+        if not (mm and mm.get("zoom")):
+            continue
+        zoom_frames += 1
+        held = np.array(r["layers"]["held_props"])
+        local = (mm["lens_center"][0] - STONE_REST[0], mm["lens_center"][1] - STONE_REST[1])
+        x0 = max(0, int(round(local[0])) - 8)
+        y0 = max(0, int(round(local[1])) - 8)
+        crop = kp.STONE["img"].crop((x0, y0, min(kp.STONE["img"].width, x0 + 16), min(kp.STONE["img"].height, y0 + 16)))
+        crop = crop.resize((crop.width * 2, crop.height * 2), Image.Resampling.NEAREST)
+        ca = np.array(kp.hard_alpha(crop))
+        # extract the 32x32 patch window from held_props (same paste rule as compose)
+        hollow = kp.derive_hollow_magnifier()
+        lc = hollow["lens_center"]
+        px0 = mm["pos"][0] + int(round(lc[0])) - 16
+        py0 = mm["pos"][1] + int(round(lc[1])) - 16
+        window = held[py0:py0 + 32, px0:px0 + 32]
+        if window.shape[:2] != (32, 32):
+            worst_prov += 1
+            continue
+        yy, xx = np.mgrid[0:32, 0:32]
+        inside = ((xx - 16) ** 2 + (yy - 16) ** 2) <= (kp.MAG["lens_radius"] - 1) ** 2
+        # exclude the magnifier's own opaque pixels (ring dips inside the ideal
+        # disc at hand-drawn spots) - the comparison must cover the pure glass
+        harr = np.array(hollow["img"])  # local 52x36 image pasted at pos
+        ry0, rx0 = py0 - mm["pos"][1], px0 - mm["pos"][0]
+        ry1, rx1 = ry0 + 32, rx0 + 32
+        if ry0 < 0 or rx0 < 0 or ry1 > harr.shape[0] or rx1 > harr.shape[1]:
+            worst_prov += 1
+            continue
+        ring = harr[ry0:ry1, rx0:rx1, 3] > 0
+        compare = inside & ~ring
+        px_match = ((window[:, :, 0] == ca[:, :, 0]) & (window[:, :, 1] == ca[:, :, 1])
+                    & (window[:, :, 2] == ca[:, :, 2]) & compare)
+        if int(np.sum(px_match)) < int(np.sum(compare)) - 4:
+            worst_prov += 1
+    require("lens_zoom_provenance", f"{zoom_frames} zoom frames, {worst_prov} with mismatched lens content (must be 0)", worst_prov == 0)
+
+    # 10. zoom gate: the lens shows zoomed content only over the stone
+    bad_zoom = []
+    for r in results:
+        mm = r["meta"]["magnifier"]
+        if not (mm and mm.get("lens_center")):
+            continue
+        over = lens_over_stone(tuple(mm["lens_center"]), STONE_REST)
+        if mm["zoom"] != over:
+            bad_zoom.append(r["meta"]["fid"])
+    require("lens_zoom_gate", f"zoom flag matches over-stone state: {len(bad_zoom)} violation(s)", not bad_zoom)
+
+    # 11. P08 corridor: the settle frame matches the accepted composition style
+    f05 = next(r for r in results if r["meta"]["fid"] == "F05")
+    mm = f05["meta"]["magnifier"]
+    expected_center = (247.8, 129.2)
+    ok08 = bool(mm and mm.get("zoom") and math.dist(mm["lens_center"], expected_center) <= 1)
+    require("F05_settles_at_P08", f"F05 lens centre {mm['lens_center'] if mm else None} == accepted P08", ok08)
+
+    # 12. idle handoff: the last frame is byte-identical to P01
+    p01 = (ROOT / "assets/animations/stone_inspection_preview/P01.png").read_bytes()
+    last = (FRAMES_DIR / f"F{len(results):03d}.png").read_bytes()
+    require("idle_handoff", f"F{len(results):03d} == P01 bytes", last == p01)
+
+    # 13. manifest structure
+    m = json.loads(manifest_path.read_text(encoding="utf-8"))
+    ok_m = (m["schema_version"] == "1.0" and m["playback_mode"] == "one_shot"
+            and m["on_complete"] == "idle" and m["canvas_size"] == [480, 280]
+            and m["anchor"] == "bottom_center" and isinstance(m["base_fps"], int))
+    require("manifest_structure", f"schema 1.0, one_shot, on_complete=idle, base_fps={m['base_fps']}", ok_m)
+
+    # 14. accepted deliverable is never written by this generator
+    accepted_dir = ROOT / "assets/animations/stone_inspection_preview"
+    disjoint = not str(OUT_DIR).startswith(str(accepted_dir))
+    require("accepted_deliverable_untouched",
+            f"accepted dir holds {len(list(accepted_dir.rglob('*.png')))} PNGs; output dir is {OUT_DIR.name}/", disjoint)
+
+    return report
+
+
+def alpha_of(layer: Image.Image) -> np.ndarray:
+    return np.array(layer)[:, :, 3] > 0
+
+
+# ---------------------------------------------------------------------------
+# manifest, sheets, gif
+# ---------------------------------------------------------------------------
+
+SEGMENT_META = [
+    ("A", "取出手电（未开灯）", "idle reach, hook, lift, carry, rotate to aim hold"),
+    ("B", "按键开灯 + 初步照射", "thumb approach/press, ignite, stable beam, skin pan, detail lock"),
+    ("C", "托石 + 打灯观察", "left hand scoops the stone up, beam follows the rising stone"),
+    ("D", "转石查看另一面", "genuine 30-degree-step rotation 0-180, beam re-aims each step"),
+    ("E", "收手电 / 放回原石 / 取放大镜", "second press toggles the beam off, tools and stone stowed, magnifier drawn"),
+    ("F", "放大镜检查 + 初判 + 收回", "lens pans over the skin with 2x zoom, PROMISING?, stow, idle"),
+]
+
+
+def write_manifest(results: list[dict[str, Any]]) -> Path:
+    manifest = {
+        "schema_version": "1.0",
+        "id": "stone_inspection",
+        "display_name": "鉴石（未加工原石打灯与放大观察）",
+        "description": ("64 帧 one_shot 鉴石动作：取出未开灯手电、拇指按尾帽开关点亮、"
+                        "透光像素梯形光束照射未加工原石表面、左手托起原石、30 度步进转石查看另一面、"
+                        "第二按关闭光束、放回原石、取出放大镜以 2x 局部放大查看皮壳细节、"
+                        "PROMISING? 初步判断后双手收纳工具并回到 idle。"),
+        "playback_mode": "one_shot",
+        "base_fps": BASE_FPS,
+        "priority": 12,
+        "interruptible": False,
+        "on_complete": "idle",
+        "canvas_size": [480, 280],
+        "logical_size": [480, 280],
+        "anchor": "bottom_center",
+        "trigger": {"type": "manual", "hotkey": "i", "ui_visible": True, "order": 17},
+        "segments": {seg: {"frames": f"{seg}01-{seg}{sum(1 for r in results if r['meta']['seg'] == seg):02d}",
+                           "label": label, "note": note}
+                     for seg, label, note in SEGMENT_META},
+        "fx_rules": {
+            "beam": "see-through pixel trapezoid, 3 warm layers, 2px staircase edges, dithered boundary",
+            "magnifier": "hollow lens + 2x NEAREST stone-skin patch, content tracks lens position",
+            "toggle": "beam OFF until the first tail-button press (B02/B03), OFF again after the second press (E02/E03)",
+        },
+        "j3a_prototype_ref": "docs/animations/STONE_INSPECTION_J3A0_PROTOTYPE.md",
+    }
+    path = OUT_DIR / "manifest.json"
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path
+
+
+def make_contact_sheet(results: list[dict[str, Any]]) -> None:
+    cell_w, cell_h = 250, 170
+    cols = 8
+    rows = math.ceil(len(results) / cols)
+    sheet = Image.new("RGBA", (cols * cell_w, 42 + rows * cell_h), (30, 34, 42, 255))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((18, 14), "STONE INSPECTION J3-A · 64-FRAME CONTACT SHEET (segments A-F)", fill=(245, 248, 250, 255), font=default_font())
+    for i, r in enumerate(results):
+        row, col = divmod(i, cols)
+        x, y = col * cell_w, 42 + row * cell_h
+        draw.rectangle((x + 6, y + 6, x + cell_w - 6, y + cell_h - 6), outline=(78, 90, 108, 255), width=1)
+        sheet.alpha_composite(r["frame"].resize((236, 138), Image.Resampling.NEAREST), (x + 7, y + 10))
+        draw.text((x + 10, y + 150), f"{r['meta']['fid']} {r['meta']['seg']}", fill=(160, 215, 190, 255), font=default_font())
+    sheet.save(PREVIEW_DIR / "stone_inspection_j3a_contact_sheet.png")
+
+
+def make_segment_breakdown(results: list[dict[str, Any]]) -> None:
+    row_h = 150
+    sheet = Image.new("RGBA", (1060, 42 + len(SEGMENT_META) * row_h), (30, 34, 42, 255))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((18, 14), "STONE INSPECTION J3-A · SEGMENT BREAKDOWN", fill=(245, 248, 250, 255), font=default_font())
+    for ridx, (seg, label, note) in enumerate(SEGMENT_META):
+        seg_results = [r for r in results if r["meta"]["seg"] == seg]
+        y = 42 + ridx * row_h
+        pick = seg_results[::max(1, len(seg_results) // 5)][:5]
+        for i, r in enumerate(pick):
+            x = 18 + i * 210
+            sheet.alpha_composite(r["frame"].resize((200, 117), Image.Resampling.NEAREST), (x, y))
+            draw.text((x, y + 120), r["meta"]["fid"], fill=(160, 215, 190, 255), font=default_font())
+        draw.text((18, y + row_h - 22), f"Segment {seg}: {label} — {note}", fill=(235, 239, 245, 255), font=default_font())
+    sheet.save(PREVIEW_DIR / "stone_inspection_j3a_segment_breakdown.png")
+
+
+def make_gif(results: list[dict[str, Any]]) -> None:
+    frames = [r["frame"].quantize(colors=64) for r in results]
+    frames[0].save(PREVIEW_DIR / "stone_inspection_j3a_preview.gif", save_all=True,
+                   append_images=frames[1:], duration=BASE_MS, loop=0, disposal=2)
+
+
+def default_font():
+    from PIL import ImageFont
+    return ImageFont.load_default()
+
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    FRAMES_DIR.mkdir(parents=True, exist_ok=True)
+    LAYERS_DIR.mkdir(parents=True, exist_ok=True)
+    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+
+    results: list[dict[str, Any]] = []
+    for gidx, spec in enumerate(FRAMES, start=1):
+        art = compose_frame(spec)
+        global_fid = f"F{gidx:03d}"
+        kp.save_hard(art["frame"], FRAMES_DIR / f"{global_fid}.png")
+        lay_dir = LAYERS_DIR / global_fid
+        for name, layer in art["layers"].items():
+            kp.save_hard(layer, lay_dir / f"{name}.png")
+        art["meta"]["global_fid"] = global_fid
+        art["meta"]["seg_fid"] = spec["fid"]
+        results.append(art)
+
+    manifest_path = write_manifest(results)
+    report = run_checks(results, manifest_path)
+
+    make_contact_sheet(results)
+    make_segment_breakdown(results)
+    make_gif(results)
+
+    (OUT_DIR / "j3a_production.json").write_text(json.dumps({
+        "stage": "J3-A",
+        "base_fps": BASE_FPS,
+        "frame_count": len(results),
+        "segments": {seg: {"label": label} for seg, label, _n in SEGMENT_META},
+        "frames": [r["meta"] for r in results],
+        "checks": report.rows,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"generated {len(results)} frames + manifest + contact sheet + segment breakdown + gif")
+    for r in report.rows:
+        print(f"{r['check'].ljust(34)} {r['status']}  {r['detail']}")
+    failed = report.failed
+    print(f"checks: {len(report.rows) - failed}/{len(report.rows)} passed, {failed} failed")
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

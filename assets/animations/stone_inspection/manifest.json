@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "id": "stone_inspection",
+  "display_name": "鉴石（未加工原石打灯与放大观察）",
+  "description": "64 帧 one_shot 鉴石动作：取出未开灯手电、拇指按尾帽开关点亮、透光像素梯形光束照射未加工原石表面、左手托起原石、30 度步进转石查看另一面、第二按关闭光束、放回原石、取出放大镜以 2x 局部放大查看皮壳细节、PROMISING? 初步判断后双手收纳工具并回到 idle。",
+  "playback_mode": "one_shot",
+  "base_fps": 6,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "i",
+    "ui_visible": true,
+    "order": 17
+  },
+  "segments": {
+    "A": {
+      "frames": "A01-A10",
+      "label": "取出手电（未开灯）",
+      "note": "idle reach, hook, lift, carry, rotate to aim hold"
+    },
+    "B": {
+      "frames": "B01-B08",
+      "label": "按键开灯 + 初步照射",
+      "note": "thumb approach/press, ignite, stable beam, skin pan, detail lock"
+    },
+    "C": {
+      "frames": "C01-C10",
+      "label": "托石 + 打灯观察",
+      "note": "left hand scoops the stone up, beam follows the rising stone"
+    },
+    "D": {
+      "frames": "D01-D09",
+      "label": "转石查看另一面",
+      "note": "genuine 30-degree-step rotation 0-180, beam re-aims each step"
+    },
+    "E": {
+      "frames": "E01-E12",
+      "label": "收手电 / 放回原石 / 取放大镜",
+      "note": "second press toggles the beam off, tools and stone stowed, magnifier drawn"
+    },
+    "F": {
+      "frames": "F01-F15",
+      "label": "放大镜检查 + 初判 + 收回",
+      "note": "lens pans over the skin with 2x zoom, PROMISING?, stow, idle"
+    }
+  },
+  "fx_rules": {
+    "beam": "see-through pixel trapezoid, 3 warm layers, 2px staircase edges, dithered boundary",
+    "magnifier": "hollow lens + 2x NEAREST stone-skin patch, content tracks lens position",
+    "toggle": "beam OFF until the first tail-button press (B02/B03), OFF again after the second press (E02/E03)"
+  },
+  "j3a_prototype_ref": "docs/animations/STONE_INSPECTION_J3A0_PROTOTYPE.md"
+}
