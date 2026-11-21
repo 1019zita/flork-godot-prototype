@@ -163,3 +163,5 @@ checks: 48/48 passed, 0 failed
 - 本文档：`docs/animations/STONE_INSPECTION_REVIEW_FIX_02.md`
 
 下一步：等待研究者重新视觉验收；通过后再讨论补帧与 manifest 接入。仍未开始 J3 或任何加工状态机工作。
+
+> **SI-03 后记（2026-11-21）**：验收收尾轮 `STONE_INSPECTION_REVIEW_FIX_03.md` 追加了三项修正——P09 `happy` 表情自带的翡翠闪光十字在组合期剥离（冻结表情库不动）、P05/P06/P09 的全 FX 层翡翠绿扫描检查（手电光束调色板白名单）、P10/P10B 收纳交接态与最终收纳态契约的文档明确；检查由 48 项增至 51 项，全部通过。本文的检查数字 48 项为 SI-02 当时快照。

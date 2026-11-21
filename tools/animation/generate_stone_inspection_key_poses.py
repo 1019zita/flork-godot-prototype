@@ -706,6 +706,36 @@ LAYER_ROLES = [
 # pose composition
 # ---------------------------------------------------------------------------
 
+def _is_green_dominant(arr: np.ndarray) -> np.ndarray:
+    """Green-dominant pixel mask (jade/emerald family).
+
+    Flags any opaque pixel whose green channel clearly dominates both others;
+    the pale flashlight beam colours are handled separately by allowlists.
+    """
+    g = arr[:, :, 1].astype(int)
+    r = arr[:, :, 0].astype(int)
+    b = arr[:, :, 2].astype(int)
+    return (arr[:, :, 3] > 0) & (g - np.maximum(r, b) >= 15) & (g >= 60)
+
+
+BEAM_COLOURS = ((214, 251, 232), (130, 220, 185))  # documented flashlight beam palette
+
+
+def _strip_jade_accent(layer: Image.Image) -> Image.Image:
+    """Compose the `happy` expression WITHOUT its built-in jade sparkle.
+
+    The frozen expression atlas (build_flork_expression_atlas.py:558) draws a
+    COLOR_JADE (16,185,129) cross accent beside the head for the cutting
+    showcase ('seeing the jade'). stone_inspection is the PRE-CUT appraisal,
+    so that accent falsely signals exposed flesh — the generator removes it
+    at compose time; the frozen atlas file itself is never modified.
+    """
+    arr = np.array(layer)
+    jade = _is_green_dominant(arr)
+    arr[jade] = 0
+    return hard_alpha(Image.fromarray(arr, mode="RGBA"))
+
+
 def _resolve_inspection_target(pose: dict[str, Any], stone_img: Image.Image | None, stone_pos: tuple[int, int] | None) -> tuple[float, float] | None:
     """Absolute surface-detail target for the pose's stone (SI-02 semantics)."""
     if stone_img is None or stone_pos is None:
@@ -729,6 +759,8 @@ def build_pose(pose: dict[str, Any]) -> dict[str, Any]:
     )
     legs = hard_alpha(rendered["legs"])
     body = hard_alpha(rendered["body"])
+    if pose["expression"] == "happy":  # SI-03: strip the jade sparkle accent (see _strip_jade_accent)
+        body = _strip_jade_accent(body)
 
     stone_spec = pose.get("stone")
     stone_img = None
@@ -1089,26 +1121,35 @@ def run_checks(results: dict[str, dict[str, Any]]) -> CheckReport:
         overlap = _overlap_count(_fingertip_mask(CANVAS, wrist), mask)
         require("P10", f"release_contact_{side}", f"{overlap}px fingertip-on-tool >= {RELEASE_CONTACT_MIN}", overlap >= RELEASE_CONTACT_MIN)
 
-    # P09 preliminary-verdict semantics (SI-02)
-    p09 = results["P09"]
-    fx_arr = np.array(p09["layers"]["fx"])
-    old_sparkle = 0
-    for gr in ((34, 197, 94), (187, 247, 208)):
-        old_sparkle += int(np.sum((fx_arr[:, :, 0] == gr[0]) & (fx_arr[:, :, 1] == gr[1]) & (fx_arr[:, :, 2] == gr[2])))
-    amber = int(np.sum((fx_arr[:, :, 0] == 245) & (fx_arr[:, :, 1] == 158) & (fx_arr[:, :, 2] == 11)))
-    bubble_ok = (ROOT / BUBBLE_PRELIMINARY).exists()
-    require("P09", "preliminary_verdict_semantics",
-            f"jade-green sparkle px={old_sparkle} (must be 0), amber marker px={amber} (>=1), derived bubble={'on' if bubble_ok else 'missing'}",
-            old_sparkle == 0 and amber >= 1 and bubble_ok)
-
-    # amber inspection markers must replace the green sparkle in P05/P06 fx too
-    for pid in ("P05", "P06"):
+    # SI-03: no jade-family green anywhere in the FULL fx layers of P05/P06/P09.
+    # The pale flashlight beam palette is allowlisted; everything else green
+    # (old sparkles, jade accents, undefined effects) is a violation.
+    for pid in ("P05", "P06", "P09"):
         fx_arr = np.array(results[pid]["layers"]["fx"])
-        old_sparkle = 0
-        for gr in ((34, 197, 94), (187, 247, 208), (130, 220, 185)):
-            old_sparkle += int(np.sum((fx_arr[:, :, 0] == gr[0]) & (fx_arr[:, :, 1] == gr[1]) & (fx_arr[:, :, 2] == gr[2]) & (np.arange(CANVAS[0])[None, :] < 200)))
+        greenish = _is_green_dominant(fx_arr)
+        allowed = np.zeros_like(greenish)
+        for bc in BEAM_COLOURS:
+            allowed |= (fx_arr[:, :, 0] == bc[0]) & (fx_arr[:, :, 1] == bc[1]) & (fx_arr[:, :, 2] == bc[2])
+        green_violations = int(np.sum(greenish & ~allowed))
         amber = int(np.sum((fx_arr[:, :, 0] == 245) & (fx_arr[:, :, 1] == 158) & (fx_arr[:, :, 2] == 11)))
-        require(pid, "neutral_inspection_marker", f"green sparkle px on stone area={old_sparkle} (must be 0), amber marker px={amber} (>=1)", old_sparkle == 0 and amber >= 1)
+        require(pid, "fx_no_jade_green", f"full-fx green-dominant px outside beam palette={green_violations} (must be 0), amber marker px={amber} (>=1)", green_violations == 0 and amber >= 1)
+
+    # SI-03: P09's happy expression must be composed WITHOUT the atlas jade
+    # accent — no green-dominant pixel anywhere in the body layer ...
+    body_arr = np.array(results["P09"]["layers"]["body"])
+    body_green = int(np.sum(_is_green_dominant(body_arr)))
+    require("P09", "happy_expression_jade_accent_stripped", f"body-layer green-dominant px={body_green} (must be 0)", body_green == 0)
+    # ... and nowhere in the full composed frame except the legit scene sign
+    fr_arr = np.array(results["P09"]["frame"])
+    frame_green = _is_green_dominant(fr_arr)
+    sign = np.zeros_like(frame_green)
+    sign[v3.SIGN_POS[1]:v3.SIGN_POS[1] + 56, v3.SIGN_POS[0]:v3.SIGN_POS[0] + 84] = True
+    frame_violations = int(np.sum(frame_green & ~sign))
+    require("P09", "frame_green_only_scene_sign", f"frame green-dominant px outside sign box={frame_violations} (must be 0)", frame_violations == 0)
+
+    # P09 preliminary-verdict semantics (SI-02, kept)
+    bubble_ok = (ROOT / BUBBLE_PRELIMINARY).exists()
+    require("P09", "preliminary_verdict_bubble", f"derived bubble={'on' if bubble_ok else 'missing'}", bubble_ok)
 
     return report
 

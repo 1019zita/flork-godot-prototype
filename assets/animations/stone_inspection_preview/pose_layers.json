@@ -1247,21 +1247,39 @@
       "status": "PASS"
     },
     {
-      "pose": "P09",
-      "check": "preliminary_verdict_semantics",
-      "detail": "jade-green sparkle px=0 (must be 0), amber marker px=29 (>=1), derived bubble=on",
-      "status": "PASS"
-    },
-    {
       "pose": "P05",
-      "check": "neutral_inspection_marker",
-      "detail": "green sparkle px on stone area=0 (must be 0), amber marker px=16 (>=1)",
+      "check": "fx_no_jade_green",
+      "detail": "full-fx green-dominant px outside beam palette=0 (must be 0), amber marker px=16 (>=1)",
       "status": "PASS"
     },
     {
       "pose": "P06",
-      "check": "neutral_inspection_marker",
-      "detail": "green sparkle px on stone area=0 (must be 0), amber marker px=16 (>=1)",
+      "check": "fx_no_jade_green",
+      "detail": "full-fx green-dominant px outside beam palette=0 (must be 0), amber marker px=16 (>=1)",
+      "status": "PASS"
+    },
+    {
+      "pose": "P09",
+      "check": "fx_no_jade_green",
+      "detail": "full-fx green-dominant px outside beam palette=0 (must be 0), amber marker px=29 (>=1)",
+      "status": "PASS"
+    },
+    {
+      "pose": "P09",
+      "check": "happy_expression_jade_accent_stripped",
+      "detail": "body-layer green-dominant px=0 (must be 0)",
+      "status": "PASS"
+    },
+    {
+      "pose": "P09",
+      "check": "frame_green_only_scene_sign",
+      "detail": "frame green-dominant px outside sign box=0 (must be 0)",
+      "status": "PASS"
+    },
+    {
+      "pose": "P09",
+      "check": "preliminary_verdict_bubble",
+      "detail": "derived bubble=on",
       "status": "PASS"
     }
   ]
