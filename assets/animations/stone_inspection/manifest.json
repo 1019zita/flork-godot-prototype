@@ -45,12 +45,12 @@
       "note": "genuine 30-degree-step rotation 0-180, beam re-aims each step"
     },
     "E": {
-      "frames": "E01-E12",
+      "frames": "E01-E16",
       "label": "收手电 / 放回原石 / 取放大镜",
       "note": "second press toggles the beam off, tools and stone stowed, magnifier drawn"
     },
     "F": {
-      "frames": "F01-F19",
+      "frames": "F01-F20",
       "label": "放大镜检查 + 初判 + 收回",
       "note": "lens pans over the skin with 2x zoom, PROMISING?, stow, idle"
     }

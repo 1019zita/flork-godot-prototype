@@ -301,7 +301,7 @@ F("A", "neutral_closed", idx=1, idle=True)
 F("A", "neutral_closed", idx=2, hands={"r": {"wrist": (278, 104), "ang": math.pi / 2}}, flash_stow=True)
 F("A", "neutral_closed", idx=3, hands={"r": {"wrist": (268, 112), "ang": math.pi / 2}}, flash_stow=True)
 F("A", "neutral_closed", idx=4, hands={"r": {"role": "stow_grip"}}, flash_stow=True)
-F("A", "neutral_closed", idx=5, hands={"r": {"role": "stow_grip"}}, flash_stow=True)
+F("A", "neutral_closed", idx=5, hands={"r": {"role": "stow_grip"}}, flash_stow=(240, 98))
 # researcher note: no orientation sweep - the flashlight leaves storage already
 # aimed at the stone (re-orientation happens behind the table edge), the hand
 # simply carries it up-right along the aim corridor
@@ -369,7 +369,11 @@ F("D", "skeptical", idx=9, hands={"l": {"role": "stone_support"}, "r": {"role": 
   beam={"target": (TARGET_REST[0] - 6, TARGET_REST[1] - 11)}, lit=True, marker=True,
   stone_held=(216, 90, 180.0))
 
-# --- Segment E: toggle off, put tools and stone down, draw the magnifier — 12
+# --- Segment E: toggle off, stone down, flashlight STOW (no table), magnifier out — 16
+# Tool lifecycle (J3-A1): flashlight stowed(A01) -> drawing(A02-A05) -> held(A06-E07)
+# -> drawing(E08-E11: carried to the slot, release contact) -> stowed(E12+, fully hidden);
+# magnifier stowed(A01-E13) -> drawing(E14) -> held(E15-F16) -> drawing(F17-F18) -> stowed(F19+).
+# No tool ever rests on the tabletop.
 F("E", "skeptical", idx=1, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), thumb={"r": {"phase": 1.0}},
   beam={"target": (TARGET_REST[0] - 6, TARGET_REST[1] - 11)}, lit=True, marker=True,
@@ -380,78 +384,82 @@ F("E", "skeptical", idx=2, hands={"l": {"role": "stone_support"}, "r": {"role": 
 F("E", "neutral_closed", idx=3, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), stone_held=(216, 90, 180.0))
 F("E", "neutral_closed", idx=4, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
-  flash_carry=(-90.0, (308, 122)), stone_held=(216, 90, 180.0))
-F("E", "neutral_closed", idx=5, hands={"l": {"role": "stone_support"},
-                                       "r": {"role": "flash_table_grip"}},
-  flash_table=True, stone_held=(216, 90, 180.0))
-F("E", "neutral_closed", idx=6, hands={"l": {"role": "stone_support"}},
-  stone_rot_down=(135.0, (234, 116)))
-F("E", "neutral_closed", idx=7, hands={"l": {"role": "stone_support"}},
-  stone_rot_down=(90.0, (227, 120)))
-F("E", "neutral_closed", idx=8, hands={"l": {"role": "stone_support"}},
-  stone_rot_down=(45.0, (222, 114)))
-F("E", "neutral_closed", idx=9, hands={"l": {"role": "stone_press"}}, stone_table=True)
-F("E", "neutral_closed", idx=10, hands={"r": {"wrist": (346, 115), "ang": math.pi / 2}}, stone_table=True)
-F("E", "neutral_closed", idx=11, hands={"r": {"role": "magnifier_stow_grip"}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), stone_rot_down=(135.0, (234, 116)))
+F("E", "neutral_closed", idx=5, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), stone_rot_down=(90.0, (227, 120)))
+F("E", "neutral_closed", idx=6, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), stone_rot_down=(45.0, (222, 114)))
+F("E", "neutral_closed", idx=7, hands={"l": {"role": "stone_press"}, "r": {"role": "aim"}},
+  flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), stone_table=True)
+F("E", "neutral_closed", idx=8, hands={"l": {"wrist": (234, 104), "ang": 1.35},
+                                       "r": {"role": "aim"}}, flash_carry=(-171.7, (300, 116)),
+  stone_table=True)
+F("E", "neutral_closed", idx=9, hands={"r": {"role": "aim"}}, flash_carry=(-171.7, (282, 116)),
+  stone_table=True)
+F("E", "neutral_closed", idx=10, hands={"r": {"role": "aim"}}, flash_carry=(-171.7, (265, 116)),
+  stone_table=True)
+F("E", "neutral_closed", idx=11, hands={"r": {"wrist": (265, 116), **OPEN_RELEASE}},
+  flash_stow_release=FLASH_STOW, stone_table=True)
+F("E", "neutral_closed", idx=12, hands={"r": {"wrist": (278, 110), "ang": math.pi / 2}}, stone_table=True, flash_fully_stowed=True)
+F("E", "neutral_closed", idx=13, hands={"r": {"wrist": (346, 115), "ang": math.pi / 2}}, stone_table=True, flash_fully_stowed=True)
+F("E", "neutral_closed", idx=14, hands={"r": {"role": "magnifier_stow_grip"}},
   magnifier_stow_grip=MAG_DRAW, stone_table=True)
-F("E", "neutral_closed", idx=12, hands={"r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_carry=((298, 100), False), stone_table=True)
+F("E", "neutral_closed", idx=15, hands={"r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_carry=((298, 100), True), stone_table=True)
+F("E", "neutral_closed", idx=16, hands={"r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_carry=((280, 108), True), stone_table=True)
 
-# --- Segment F: inspect, verdict, stow, idle — 15 frames --------------------
+# --- Segment F: inspect, verdict, magnifier STOW (no table), idle — 20 frames -
 F("F", "confused", idx=1, hands={"r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_carry=((285, 103), False), stone_table=True)
+  magnifier_carry=((276, 104), True), stone_table=True)
 F("F", "confused", idx=2, hands={"r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_carry=((266, 106), False), stone_table=True)
+  magnifier_carry=((260, 110), True), stone_table=True)
 F("F", "confused", idx=3, hands={"l": {"role": "stone_stabilize"},
                                  "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((256, 118), True), stone_table=True)
+  magnifier_inspect=((252, 120), True), stone_table=True)
 F("F", "confused", idx=4, hands={"l": {"role": "stone_stabilize"},
                                  "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((252, 124), True), stone_table=True)
+  magnifier_inspect=((247.8, 129.2), True), stone_table=True)
 F("F", "confused", idx=5, hands={"l": {"role": "stone_stabilize"},
                                  "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 129.2), True), stone_table=True)
+  magnifier_inspect=((243, 131), True), stone_table=True)
 F("F", "confused", idx=6, hands={"l": {"role": "stone_stabilize"},
                                  "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((243, 131), True), stone_table=True)
+  magnifier_inspect=((252, 130), True), stone_table=True)
 F("F", "confused", idx=7, hands={"l": {"role": "stone_stabilize"},
                                  "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((252, 130), True), stone_table=True)
-F("F", "confused", idx=8, hands={"l": {"role": "stone_stabilize"},
-                                 "r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_inspect=((247.8, 129.2), True), stone_table=True)
+F("F", "happy", idx=8, hands={"l": {"role": "stone_stabilize"},
+                              "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((247.8, 129.2), True), stone_table=True)
 F("F", "happy", idx=9, hands={"l": {"role": "stone_stabilize"},
                               "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True)
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=0)
 F("F", "happy", idx=10, hands={"l": {"role": "stone_stabilize"},
                                "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=0)
-# researcher note: the verdict bubble stays 6 frames total with a slight
-# vertical bounce so the text is readable
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-2)
 F("F", "happy", idx=11, hands={"l": {"role": "stone_stabilize"},
                                "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-2)
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-3)
 F("F", "happy", idx=12, hands={"l": {"role": "stone_stabilize"},
                                "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-3)
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-2)
 F("F", "happy", idx=13, hands={"l": {"role": "stone_stabilize"},
                                "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-2)
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=0)
 F("F", "happy", idx=14, hands={"l": {"role": "stone_stabilize"},
                                "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=0)
-F("F", "neutral_closed", idx=15, hands={"r": {"role": "magnifier_table_release"}},
-  magnifier_table=True, stone_table=True)
-F("F", "neutral_closed", idx=16, hands={"l": {"role": "flash_table_grip"},
-                                        "r": {"role": "magnifier_handle_table"}},
-  flash_grip_table=True, magnifier_grip_table=True, stone_table=True)
-F("F", "neutral_closed", idx=17, hands={"l": {"role": "aim"},
-                                        "r": {"role": "magnifier_handle", "dy": -1}},
-  flash_carry=(0.0, (284, 116)), magnifier_carry=((306, 104), True), stone_table=True)
-F("F", "neutral_closed", idx=18, hands={"l": {"wrist": (265, 116), **OPEN_RELEASE},
-                                        "r": {"wrist": (351, 116), **OPEN_RELEASE}},
-  flash_stow_release=FLASH_STOW, magnifier_stow_release=MAG_STOW, stone_table=True)
-F("F", "neutral_closed", idx=19, idle=True)
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-2)
+F("F", "neutral_closed", idx=15, hands={"r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_carry=((258, 112), True), stone_table=True)
+F("F", "neutral_closed", idx=16, hands={"r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_carry=((276, 104), True), stone_table=True)
+F("F", "neutral_closed", idx=17, hands={"r": {"wrist": (318, 99), **OPEN_RELEASE}},
+  magnifier_stow_release=(306, 100), stone_table=True)
+F("F", "neutral_closed", idx=18, hands={"r": {"wrist": (318, 104), **OPEN_RELEASE}},
+  magnifier_stow_release=(306, 106), stone_table=True)
+F("F", "neutral_closed", idx=19, hands={"r": {"wrist": (300, 108), "ang": math.pi / 2}}, stone_table=True, magnifier_fully_stowed=True)
+F("F", "neutral_closed", idx=20, idle=True, flash_fully_stowed=True, magnifier_fully_stowed=True)
 
 
 def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
@@ -598,8 +606,9 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
     # --- flashlight -----------------------------------------------------------
     flash_meta = None
     if spec.get("flash_stow"):
-        layers["rear_props"].alpha_composite(kp.FLASH["img"], (240, 106))
-        flash_meta = {"layer": "rear", "pos": [240, 106], "deg": 0.0}
+        stow_pos = spec["flash_stow"] if isinstance(spec["flash_stow"], tuple) else (240, 106)
+        layers["rear_props"].alpha_composite(kp.FLASH["img"], stow_pos)
+        flash_meta = {"layer": "rear", "pos": list(stow_pos), "deg": 0.0}
     elif spec.get("flash_carry") is not None:
         deg, wrist = spec["flash_carry"]
         placed = place_flashlight(deg, wrist)
@@ -619,6 +628,11 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         # vanishes from the grip frame (review finding)
         layers["table_props"].alpha_composite(kp.FLASH["img"], FLASH_TABLE)
         flash_meta = {"layer": "table", "pos": list(FLASH_TABLE), "deg": 0.0, "gripped": True}
+    elif spec.get("flash_stow_release"):
+        # J3-A1: the release-contact frame - the flashlight sits in the stow slot
+        # behind the edge (top strip visible, below occluded) while the fingers open
+        layers["rear_props"].alpha_composite(kp.FLASH["img"], spec["flash_stow_release"])
+        flash_meta = {"layer": "rear", "pos": list(spec["flash_stow_release"]), "deg": 0.0}
     meta["flashlight"] = flash_meta
 
     # --- beam ---------------------------------------------------------------
@@ -746,6 +760,30 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
                                      (kp.v3.BUBBLE_POS[0], kp.v3.BUBBLE_POS[1] + dy))
 
     frame = compose_layers(layers)
+    # J3-A1 tool lifecycle states (stowed / drawing / held; "table" is illegal)
+    def _tool_state(layer: str | None, fully_hidden: bool) -> str:
+        if fully_hidden:
+            return "stowed"
+        if layer == "held":
+            return "held"
+        if layer == "rear":
+            return "drawing"  # visible at the back edge, in transit
+        return "stowed"
+
+    fl_state = "stowed"
+    if flash_meta:
+        fl_state = _tool_state(flash_meta.get("layer"), False)
+    if spec.get("idle") or spec.get("flash_fully_stowed"):
+        fl_state = "stowed"
+    mg_state = "stowed"
+    if mag_meta and mag_meta.get("layer") == "held":
+        mg_state = "held"
+    elif mag_meta and mag_meta.get("layer") == "rear":
+        mg_state = "drawing"
+    if spec.get("idle") or spec.get("magnifier_fully_stowed"):
+        mg_state = "stowed"
+    meta["tool_states"] = {"flashlight": fl_state, "magnifier": mg_state}
+
     meta["hands"] = {s2: {"wrist": list(h["wrist"])} for s2, h in hands.items()}
     meta["thumbs"] = {s2: {"tip": list(t["tip"]), "button": [round(v, 1) for v in t["button"]],
                            "tip_dist": round(t["tip_dist"], 1)} for s2, t in thumbs.items()}
@@ -852,7 +890,7 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     for fid in ids:
         segs.setdefault(fid[:1], []).append(int(fid[1:]))
     contiguous = all(nums == list(range(1, len(nums) + 1)) for nums in segs.values())
-    require("frame_order_complete", f"{len(ids)} frames, segments {sorted(segs.items())}, contiguous={contiguous}", contiguous and len(ids) == 68)
+    require("frame_order_complete", f"{len(ids)} frames, segments {sorted(segs.items())}, contiguous={contiguous}", contiguous and len(ids) == 73)
 
     # 3. toggle semantics: beam exactly where the states demand it
     beam_on_ids = {r["meta"]["fid"] for r in results if r["meta"]["beam"] and r["meta"]["beam"]["on"]}
@@ -983,12 +1021,13 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
             bad_zoom.append(r["meta"]["fid"])
     require("lens_zoom_gate", f"zoom flag matches over-stone state: {len(bad_zoom)} violation(s)", not bad_zoom)
 
-    # 11. P08 corridor: the settle frame matches the accepted composition style
-    f05 = next(r for r in results if r["meta"]["fid"] == "F05")
-    mm = f05["meta"]["magnifier"]
-    expected_center = (247.8, 129.2)
-    ok08 = bool(mm and mm.get("zoom") and math.dist(mm["lens_center"], expected_center) <= 1)
-    require("F05_settles_at_P08", f"F05 lens centre {mm['lens_center'] if mm else None} == accepted P08", ok08)
+    # 11. P08 corridor: some frame settles at the accepted lens centre
+    settle = [r for r in results
+              if (r["meta"].get("magnifier") or {}).get("lens_center")
+              and math.dist(tuple(r["meta"]["magnifier"]["lens_center"]), (247.8, 129.2)) <= 1
+              and r["meta"]["magnifier"].get("zoom")]
+    ok08 = bool(settle) and all(r["meta"]["magnifier"].get("flip") for r in settle)
+    require("P08_settle_exists", f"settle frames {[r['meta']['global_fid'] for r in settle]} at the accepted P08 lens centre (flipped)", ok08)
 
     # 12. idle handoff: the last frame is byte-identical to P01
     p01 = (ROOT / "assets/animations/stone_inspection_preview/P01.png").read_bytes()
@@ -1002,38 +1041,64 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
             and m["anchor"] == "bottom_center" and isinstance(m["base_fps"], int))
     require("manifest_structure", f"schema 1.0, one_shot, on_complete=idle, base_fps={m['base_fps']}", ok_m)
 
-    # 14. magnifier tabletop continuity: F064/F065/F066 flipped, tabletop body
-    #     present in F064+F065 (magnifier AND flashlight), F065 grip within 2px of
-    #     the mirrored handle anchor, F066 handle on the lower-right
-    def _table_mag_present(r) -> bool:
+    # 14. J3-A1 tool lifecycle: no table placement, valid states, continuity, order
+    VALID_TOOL_STATES = {"stowed", "drawing", "held"}
+    bad_table = [r["meta"]["global_fid"] for r in results
+                 if (r["meta"].get("flashlight") or {}).get("layer") == "table"
+                 or (r["meta"].get("magnifier") or {}).get("layer") == "table"]
+    require("no_table_placement", f"frames with a tool on the tabletop = {bad_table or 'none'} (must be none)", not bad_table)
+
+    bad_state = []
+    for r in results:
+        for tool in ("flashlight", "magnifier"):
+            st = r["meta"]["tool_states"][tool]
+            if st not in VALID_TOOL_STATES:
+                bad_state.append((r["meta"]["global_fid"], tool, st))
+    require("tool_state_valid", f"invalid tool states: {bad_state or 'none'}", not bad_state)
+
+    fl_states = [(r["meta"]["global_fid"], r["meta"]["tool_states"]["flashlight"]) for r in results]
+    mg_states = [(r["meta"]["global_fid"], r["meta"]["tool_states"]["magnifier"]) for r in results]
+
+    def _continuity_ok(states: list[tuple[str, str]]) -> bool:
+        prev = None
+        for _fid, st in states:
+            if prev == "held" and st == "stowed":
+                return False  # must pass through drawing
+            if prev == "stowed" and st == "held":
+                return False
+            prev = st
+        return True
+
+    require("flashlight_state_continuity", f"flashlight transitions {[(f, s) for f, s in fl_states if s != 'stowed']}", _continuity_ok(fl_states))
+    require("magnifier_state_continuity", f"magnifier transitions {[(f, s) for f, s in mg_states if s != 'stowed']}", _continuity_ok(mg_states))
+
+    # tool order: the flashlight returns to stowed BEFORE the magnifier is drawn;
+    # the magnifier is held for inspection; the magnifier is stowed before the end
+    fl_first_stowed_after_use = next((fid for fid, st in fl_states if st == "stowed" and fid > "F010"), None)
+    mg_first_drawing = next((fid for fid, st in mg_states if st == "drawing"), None)
+    mg_held_frames = [fid for fid, st in mg_states if st == "held"]
+    mg_stowed_before_end = mg_states[-1][1] == "stowed"
+    order_ok = (fl_first_stowed_after_use is not None and mg_first_drawing is not None
+                and fl_first_stowed_after_use < mg_first_drawing
+                and bool(mg_held_frames) and mg_stowed_before_end)
+    require("tool_order", f"flashlight stowed at {fl_first_stowed_after_use} < magnifier drawn at {mg_first_drawing}; magnifier held {mg_held_frames}; ends stowed={mg_stowed_before_end}", order_ok)
+
+    # tabletop absence: neither tool ever renders in the tabletop spots
+    stray = []
+    for r in results:
         tp = np.array(r["layers"]["table_props"])
-        region = tp[MAG_TABLE[1]:MAG_TABLE[1] + 36, MAG_TABLE[0]:MAG_TABLE[0] + 52, 3]
-        return int((region > 0).sum()) >= 300
+        for spot, w, hgt in ((FLASH_TABLE, 56, 28), (MAG_TABLE, 52, 36)):
+            region = tp[spot[1]:spot[1] + hgt, spot[0]:spot[0] + w, 3]
+            if int((region > 0).sum()) > 0:
+                stray.append((r["meta"]["global_fid"], spot))
+    require("tabletop_absence", f"tabletop tool pixels found: {stray or 'none'} (must be none)", not stray)
 
-    def _table_flash_present(r) -> bool:
-        tp = np.array(r["layers"]["table_props"])
-        region = tp[FLASH_TABLE[1]:FLASH_TABLE[1] + 28, FLASH_TABLE[0]:FLASH_TABLE[0] + 56, 3]
-        return int((region > 0).sum()) >= 250
+    # magnifier visible frames keep the mirrored (handle lower-right) orientation
+    mg_visible = [r for r in results if (r["meta"].get("magnifier") or {}).get("layer") in ("held", "rear", "table")]
+    bad_flip = [r["meta"]["global_fid"] for r in mg_visible if r["meta"]["magnifier"].get("flip") is not True]
+    require("magnifier_flip_continuity", f"{len(mg_visible)} visible magnifier frames, non-mirrored: {bad_flip or 'none'}", not bad_flip)
 
-    by_fid = {r["meta"]["global_fid"]: r for r in results}
-    for fid in ("F064", "F065"):
-        mm = by_fid[fid]["meta"]["magnifier"]
-        require(f"{fid}_magnifier_flipped_on_table",
-                f"flip={mm.get('flip')}, body present={_table_mag_present(by_fid[fid])}",
-                mm.get("flip") is True and _table_mag_present(by_fid[fid]))
-    for fid in ("F064", "F065"):
-        require(f"{fid}_flashlight_on_table", f"tabletop flashlight body present={_table_flash_present(by_fid[fid])}",
-                _table_flash_present(by_fid[fid]))
-    m65 = by_fid["F065"]["meta"]["magnifier"]
-    w65 = by_fid["F065"]["meta"]["hands"]["r"]["wrist"]
-    h65 = m65["handle_abs"]
-    d65 = math.hypot(w65[0] - h65[0], w65[1] - h65[1])
-    require("F065_grip_on_mirrored_handle", f"right wrist {w65} vs mirrored handle {h65} off={d65:.1f}px <= 2", d65 <= 2)
-    m66 = by_fid["F066"]["meta"]["magnifier"]
-    handle_right = m66["handle_abs"][0] > m66["lens_center"][0] if m66.get("lens_center") else False
-    require("F066_handle_lower_right", f"carry flip={m66.get('flip')}, handle x {m66['handle_abs'][0]} > lens x {m66.get('lens_center', [0])[0]}", m66.get("flip") is True and handle_right)
-
-    # 15. accepted deliverable is never written by this generator
+    # 15. accepted deliverable is never written by this generator    # 15. accepted deliverable is never written by this generator
     accepted_dir = ROOT / "assets/animations/stone_inspection_preview"
     disjoint = not str(OUT_DIR).startswith(str(accepted_dir))
     require("accepted_deliverable_untouched",

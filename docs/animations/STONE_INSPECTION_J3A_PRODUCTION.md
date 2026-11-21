@@ -9,11 +9,11 @@
 
 | 项 | 值 |
 |---|---|
-| 总帧数 | **68 帧**（F001–F068；SI 反馈修订：气泡延长 4 帧 + 手部遮挡握持 + 取消手电转向扫动） |
-| 段落划分 | A:10 / B:8 / C:10 / D:9 / E:12 / F:19 |
+| 总帧数 | **73 帧**（F001–F073；J3-A1 生命周期修正：工具全程 桌下→手持→桌下，桌面不再放置工具；气泡 6 帧弹跳、手部遮挡握持保留） |
+| 段落划分 | A:10 / B:8 / C:10 / D:9 / E:16 / F:20 |
 | 播放 | `one_shot`，`base_fps = 6`（约 10.7 秒），`on_complete = "idle"` |
 | 输出 | `assets/animations/stone_inspection/frames/F001..F064.png`（480×280） |
-| 图层源 | `assets/animations/stone_inspection/layers/Fxxx/`（每帧 8 层：legs / body / rear_props / scene_table / table_props / held_props / arms_fg / fx，共 544 张） |
+| 图层源 | `assets/animations/stone_inspection/layers/Fxxx/`（每帧 8 层：legs / body / rear_props / scene_table / table_props / held_props / arms_fg / fx，共 584 张） |
 | Manifest | `assets/animations/stone_inspection/manifest.json`（schema 1.0，模板与 `stone_cutting_v3_base` 一致；`trigger: manual hotkey "i"`，未接入桌宠默认行为主流程） |
 | 预览 | `stone_inspection_j3a_contact_sheet.png`（64 帧全览）、`stone_inspection_j3a_segment_breakdown.png`（六段分解）、`stone_inspection_j3a_preview.gif`（6fps 循环预览） |
 | 生成器 | `tools/animation/generate_stone_inspection_j3a_production.py`（只读复用关键姿态生成器的实测锚点；每帧独立参数化构图） |
@@ -27,8 +27,8 @@
 | B 按键开灯 + 初步照射 | B01–B08 | F011–F018 | 拇指接近尾帽按钮（0.72）→ 按压（1.0）→ 按住蓄势 → **点燃**（45% 短束 + 灯头火花）→ 光束稳定照亮石面 → 光斑沿皮壳扫过两点 → 回锁裂纹细节 + 琥珀观察点 | focus_smile |
 | C 托石 + 打灯观察 | C01–C10 | F019–F028 | 左手伸向石侧 → 指尖贴住左下翼 → 手指探入石底 → 原石离桌上升（104→96→90）→ 左手托定 → 光束跟随上升的石面 → 微调观察 → 观察点确认 | focus_smile |
 | D 转石查看另一面 | D01–D09 | F029–F037 | 持石稳定 → **真实 30° 步进旋转**（0→30→60→90→120→150→180，每帧独立 NEAREST 重渲染）→ 光束逐帧跟随旋转后的裂纹目标 → 另一面观察点确认 | D01 focus_smile，D02–D09 skeptical |
-| E 收手电 / 放回原石 / 取放大镜 | E01–E12 | F038–F049 | 另一面确认 → **第二次按压关闭光束** → 空束确认 → 右手把手电放回桌面 (300,124) → 左手放回原石（旋转 135°→90°→45° 逐帧回落，落桌复位）→ 左掌压顶（P07）→ 右手伸向桌后 → 按住放大镜手柄（P07B）→ 提出桌沿 | E01–E03 skeptical，E04–E12 neutral_closed |
-| F 放大镜检查 + 初判 + 收回 | F01–F19 | F050–F068 | 放大镜横移接近原石（过石前不透明）→ 入石范围后**镜内 2× 放大内容出现且跟随镜位** → 落定 P08 检查位 → 镜内左右扫视 → 复位 → 表情转 happy + **"PROMISING?" 气泡** → 放大镜放回桌面 → 双手拾起两件工具 → 移向桌后沿 → 释放（P10 收纳交接）→ 空手回 Idle（P10B，与 P01 逐字节一致） | F01–F08 confused，F09–F10 happy（无翡翠闪光），F11–F15 neutral_closed |
+| E 收灯归位 + 放回原石 + 取放大镜 | E01–E16 | F038–F053 | 另一面确认 → 第二按关灯 → 左手放回原石（135°→90°→45° 回落复位）→ 右手持未开灯手电直接收回桌后（携行 2 帧 + 沿后沿释放 1 帧 + 完全隐没）→ 右手从桌后取出放大镜（按柄→提出→稳定持握） | E01–E03 skeptical，E04–E16 neutral_closed |
+| F 放大镜检查 + 初判 + 收回 | F01–F20 | F054–F073 | 放大镜横移接近原石（过石前不透明）→ 入石范围后**镜内 2× 放大内容出现且跟随镜位** → 落定 P08 检查位 → 镜内左右扫视 → 复位 → 表情转 happy + **"PROMISING?" 气泡** → 放大镜放回桌面 → 双手拾起两件工具 → 移向桌后沿 → 释放（P10 收纳交接）→ 空手回 Idle（P10B，与 P01 逐字节一致） | F01–F08 confused，F09–F10 happy（无翡翠闪光），F11–F15 neutral_closed |
 
 ## 三、手电开灯逻辑（正式版）
 
@@ -91,7 +91,7 @@
 
 ## 十、检查与测试结果
 
-生成器内置 20 项检查 **20/20 PASS**（帧序完整性 / 硬 Alpha / 开关灯语义 / 光束起点 / 透光覆盖率 / 石体支撑连续性 / 镜内内容来源与跟随 / P08 落位 / F064–F067 桌面放大镜连续性（镜像朝向、本体存在、握持 ≤2px）/ F068==P01 字节回接 / manifest 结构 / 输出隔离）；既有回归 15/15 PASS。完整检查明细见 `assets/animations/stone_inspection/j3a_production.json` 的 `checks` 字段。
+生成器内置 21 项检查 **21/21 PASS**（帧序完整性 / 硬 Alpha / 开关灯语义 / 光束起点 / 透光覆盖率 / 石体支撑连续性 / 镜内内容来源与跟随 / P08 落位 / **J3-A1 生命周期：禁桌面放置、状态合法性、held↔stowed 必经 drawing、工具顺序（手电归位先于放大镜取出）、桌面无工具像素、放大镜镜像朝向连续** / F073==P01 字节回接 / manifest 结构 / 输出隔离）；既有回归 15/15 PASS。完整检查明细见 `assets/animations/stone_inspection/j3a_production.json` 的 `checks` 字段。
 
 ## 十一、边界确认
 
