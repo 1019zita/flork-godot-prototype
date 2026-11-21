@@ -50,7 +50,7 @@
       "note": "second press toggles the beam off, tools and stone stowed, magnifier drawn"
     },
     "F": {
-      "frames": "F01-F15",
+      "frames": "F01-F19",
       "label": "放大镜检查 + 初判 + 收回",
       "note": "lens pans over the skin with 2x zoom, PROMISING?, stow, idle"
     }

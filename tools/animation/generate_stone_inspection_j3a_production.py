@@ -302,10 +302,13 @@ F("A", "neutral_closed", idx=2, hands={"r": {"wrist": (278, 104), "ang": math.pi
 F("A", "neutral_closed", idx=3, hands={"r": {"wrist": (268, 112), "ang": math.pi / 2}}, flash_stow=True)
 F("A", "neutral_closed", idx=4, hands={"r": {"role": "stow_grip"}}, flash_stow=True)
 F("A", "neutral_closed", idx=5, hands={"r": {"role": "stow_grip"}}, flash_stow=True)
-F("A", "neutral_closed", idx=6, hands={"r": {"role": "aim"}}, flash_carry=(0.0, (272, 112)))
-F("A", "neutral_closed", idx=7, hands={"r": {"role": "aim"}}, flash_carry=(-60.0, (284, 110)))
-F("A", "neutral_closed", idx=8, hands={"r": {"role": "aim"}}, flash_carry=(-120.0, (294, 108)))
-F("A", "neutral_closed", idx=9, hands={"r": {"role": "aim"}}, flash_carry=(-160.0, (306, 112)))
+# researcher note: no orientation sweep - the flashlight leaves storage already
+# aimed at the stone (re-orientation happens behind the table edge), the hand
+# simply carries it up-right along the aim corridor
+F("A", "neutral_closed", idx=6, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST, carry_wrist=(272, 112))
+F("A", "neutral_closed", idx=7, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST, carry_wrist=(284, 110))
+F("A", "neutral_closed", idx=8, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST, carry_wrist=(294, 108))
+F("A", "neutral_closed", idx=9, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST, carry_wrist=(306, 112))
 F("A", "neutral_closed", idx=10, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST)
 
 # --- Segment B: press the button + ignite + first lighting pan — 8 frames ---
@@ -422,19 +425,33 @@ F("F", "happy", idx=9, hands={"l": {"role": "stone_stabilize"},
   magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True)
 F("F", "happy", idx=10, hands={"l": {"role": "stone_stabilize"},
                                "r": {"role": "magnifier_handle", "dy": -1}},
-  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True)
-F("F", "neutral_closed", idx=11, hands={"r": {"role": "magnifier_table_release"}},
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=0)
+# researcher note: the verdict bubble stays 6 frames total with a slight
+# vertical bounce so the text is readable
+F("F", "happy", idx=11, hands={"l": {"role": "stone_stabilize"},
+                               "r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-2)
+F("F", "happy", idx=12, hands={"l": {"role": "stone_stabilize"},
+                               "r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-3)
+F("F", "happy", idx=13, hands={"l": {"role": "stone_stabilize"},
+                               "r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=-2)
+F("F", "happy", idx=14, hands={"l": {"role": "stone_stabilize"},
+                               "r": {"role": "magnifier_handle", "dy": -1}},
+  magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True, bubble_dy=0)
+F("F", "neutral_closed", idx=15, hands={"r": {"role": "magnifier_table_release"}},
   magnifier_table=True, stone_table=True)
-F("F", "neutral_closed", idx=12, hands={"l": {"role": "flash_table_grip"},
+F("F", "neutral_closed", idx=16, hands={"l": {"role": "flash_table_grip"},
                                         "r": {"role": "magnifier_handle_table"}},
   flash_grip_table=True, magnifier_grip_table=True, stone_table=True)
-F("F", "neutral_closed", idx=13, hands={"l": {"role": "aim"},
+F("F", "neutral_closed", idx=17, hands={"l": {"role": "aim"},
                                         "r": {"role": "magnifier_handle", "dy": -1}},
   flash_carry=(0.0, (284, 116)), magnifier_carry=((306, 104), True), stone_table=True)
-F("F", "neutral_closed", idx=14, hands={"l": {"wrist": (265, 116), **OPEN_RELEASE},
+F("F", "neutral_closed", idx=18, hands={"l": {"wrist": (265, 116), **OPEN_RELEASE},
                                         "r": {"wrist": (351, 116), **OPEN_RELEASE}},
   flash_stow_release=FLASH_STOW, magnifier_stow_release=MAG_STOW, stone_table=True)
-F("F", "neutral_closed", idx=15, idle=True)
+F("F", "neutral_closed", idx=19, idle=True)
 
 
 def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
@@ -537,7 +554,9 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
                 hands[side]["wrist"] = (sb["x0"] + 1, sb["y0"] + 14)
                 hands[side]["ang"] = 1.35
             elif role == "aim":                # flashlight grip on this hand's wrist
-                if spec.get("flash_carry") is not None:
+                if spec.get("carry_wrist") is not None:
+                    hands[side]["wrist"] = spec["carry_wrist"]
+                elif spec.get("flash_carry") is not None:
                     hands[side]["wrist"] = spec["flash_carry"][1]
                 else:
                     hands[side].setdefault("wrist", AIM_WRIST)
@@ -691,11 +710,25 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
                 thumbs[side] = {"palm": (int(wrist[0]), int(wrist[1])), "tip": tip,
                                 "button": button, "tip_dist": math.dist(tip, button)}
 
-    layers["arms_fg"] = arms_layer(hands, thumbs)
+    arms = arms_layer(hands, thumbs)
+    # grip illusion (researcher request): when a hand touches the stone from the
+    # side/under, the overlapping part hides behind the stone silhouette
+    l_role = hands.get("l", {}).get("role")
+    if l_role in ("stone_support", "stone_touch", "stone_scoop", "stone_stabilize"):
+        s_mask_canvas = np.zeros((280, 480), dtype=bool)
+        sm = np.array(stone_img)[:, :, 3] >= 200
+        s_mask_canvas[stone_pos[1]:stone_pos[1] + sm.shape[0], stone_pos[0]:stone_pos[0] + sm.shape[1]] = sm
+        arr = np.array(arms)
+        cut = s_mask_canvas & (arr[:, :, 3] > 0)
+        arr[cut] = 0
+        arms = kp.hard_alpha(Image.fromarray(arr, mode="RGBA"))
+    layers["arms_fg"] = arms
 
     # --- fx extras ------------------------------------------------------------
     if spec.get("bubble"):
-        layers["fx"].alpha_composite(Image.open(ROOT / kp.BUBBLE_PRELIMINARY).convert("RGBA"), kp.v3.BUBBLE_POS)
+        dy = int(spec.get("bubble_dy", 0))
+        layers["fx"].alpha_composite(Image.open(ROOT / kp.BUBBLE_PRELIMINARY).convert("RGBA"),
+                                     (kp.v3.BUBBLE_POS[0], kp.v3.BUBBLE_POS[1] + dy))
 
     frame = compose_layers(layers)
     meta["hands"] = {s2: {"wrist": list(h["wrist"])} for s2, h in hands.items()}
@@ -804,7 +837,7 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     for fid in ids:
         segs.setdefault(fid[:1], []).append(int(fid[1:]))
     contiguous = all(nums == list(range(1, len(nums) + 1)) for nums in segs.values())
-    require("frame_order_complete", f"{len(ids)} frames, segments {sorted(segs.items())}, contiguous={contiguous}", contiguous and len(ids) == 64)
+    require("frame_order_complete", f"{len(ids)} frames, segments {sorted(segs.items())}, contiguous={contiguous}", contiguous and len(ids) == 68)
 
     # 3. toggle semantics: beam exactly where the states demand it
     beam_on_ids = {r["meta"]["fid"] for r in results if r["meta"]["beam"] and r["meta"]["beam"]["on"]}
@@ -846,7 +879,7 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
 
     # 6. no jade green in any fx layer
     green = sum(int(np.sum(_green_dominant(np.array(r["layers"]["fx"])))) for r in results)
-    require("fx_no_jade_green", f"green-dominant px across all 64 fx layers = {green} (must be 0)", green == 0)
+    require("fx_no_jade_green", f"green-dominant px across all fx layers = {green} (must be 0)", green == 0)
 
     # 7. press semantics: thumb tip on the button exactly at B02/B03 and E02
     press_frames = {"B02", "B03", "E02"}
