@@ -1,0 +1,186 @@
+{
+  "prototype": "J3-A0",
+  "canvas": [
+    480,
+    280
+  ],
+  "beam_palette_rgb": [
+    [
+      234,
+      176,
+      66
+    ],
+    [
+      247,
+      205,
+      110
+    ],
+    [
+      255,
+      238,
+      196
+    ]
+  ],
+  "beam": {
+    "length_px": 64,
+    "emitter_width_px": 6,
+    "front_width_px": 30,
+    "edge": "2px staircase quantization + alternating-slice outer dither"
+  },
+  "flashlight_states": [
+    {
+      "id": "F01",
+      "state": "off",
+      "caption": "just taken out, beam OFF",
+      "beam_on": false,
+      "thumb": null
+    },
+    {
+      "id": "F02",
+      "state": "off",
+      "caption": "grip adjust, thumb near button",
+      "beam_on": false,
+      "thumb": 0.72
+    },
+    {
+      "id": "F03",
+      "state": "off",
+      "caption": "thumb presses tail button",
+      "beam_on": false,
+      "thumb": 1.0
+    },
+    {
+      "id": "F04",
+      "state": "ignite",
+      "caption": "beam ignites (short flash)",
+      "beam_on": true,
+      "thumb": 1.0
+    },
+    {
+      "id": "F05",
+      "state": "on",
+      "caption": "beam stable, stone surface lit",
+      "beam_on": true,
+      "thumb": 1.0
+    },
+    {
+      "id": "F06",
+      "state": "on",
+      "caption": "stable aim at skin detail (marker)",
+      "beam_on": true,
+      "thumb": 1.0
+    }
+  ],
+  "magnifier": {
+    "m01": "accepted P08 zoom lens",
+    "m02": "opaque lens comparison",
+    "m03": "+6px position tracking"
+  },
+  "checks": [
+    {
+      "check": "hard_alpha_and_readable",
+      "detail": "all prototype PNGs decode, alpha in {0,255}",
+      "status": "PASS"
+    },
+    {
+      "check": "output_isolation",
+      "detail": "prototype dir stone_inspection_prototype/ is disjoint from the accepted deliverable",
+      "status": "PASS"
+    },
+    {
+      "check": "F01_beam_off",
+      "detail": "state=off, beam px=0 == 0",
+      "status": "PASS"
+    },
+    {
+      "check": "F02_beam_off",
+      "detail": "state=off, beam px=0 == 0",
+      "status": "PASS"
+    },
+    {
+      "check": "F03_beam_off",
+      "detail": "state=off, beam px=0 == 0",
+      "status": "PASS"
+    },
+    {
+      "check": "F04_beam_present",
+      "detail": "state=ignite, beam px=281 >= 150",
+      "status": "PASS"
+    },
+    {
+      "check": "F05_beam_present",
+      "detail": "state=on, beam px=1056 >= 150",
+      "status": "PASS"
+    },
+    {
+      "check": "F06_beam_present",
+      "detail": "state=on, beam px=1039 >= 150",
+      "status": "PASS"
+    },
+    {
+      "check": "beam_origin_at_emitter",
+      "detail": "beam start (290.9,121.7) vs emitter (294, 122) off=2.6px <= 4",
+      "status": "PASS"
+    },
+    {
+      "check": "beam_trapezoid_front_wider",
+      "detail": "front slice px=45 > rear slice px=14",
+      "status": "PASS"
+    },
+    {
+      "check": "beam_short_cone",
+      "detail": "beam span 65px <= 68",
+      "status": "PASS"
+    },
+    {
+      "check": "F01_thumb_state",
+      "detail": "thumb absent, nearest slate px to button 17.7px (palm only)",
+      "status": "PASS"
+    },
+    {
+      "check": "F02_thumb_approach",
+      "detail": "thumb near button, tip distance 3.6px in [3,7]",
+      "status": "PASS"
+    },
+    {
+      "check": "F03_thumb_press",
+      "detail": "thumb ON button, tip distance 0.6px <= 2",
+      "status": "PASS"
+    },
+    {
+      "check": "F06_marker_on_target",
+      "detail": "amber marker 16px, off target 0.6px <= 3",
+      "status": "PASS"
+    },
+    {
+      "check": "fx_no_jade_green",
+      "detail": "green-dominant px across all flashlight fx = 0 (must be 0)",
+      "status": "PASS"
+    },
+    {
+      "check": "M01_matches_accepted_P08",
+      "detail": "M01 frame identical to accepted P08 composition",
+      "status": "PASS"
+    },
+    {
+      "check": "lens_zoom_provenance",
+      "detail": "lens content == 2x NEAREST stone crop inside lens disc",
+      "status": "PASS"
+    },
+    {
+      "check": "lens_zoom_vs_opaque_diff",
+      "detail": "held-layer differing px between zoom and opaque lens = 436 >= 120",
+      "status": "PASS"
+    },
+    {
+      "check": "lens_zoom_tracks_position",
+      "detail": "shifted-lens content == 2x crop at shifted target inside lens disc",
+      "status": "PASS"
+    },
+    {
+      "check": "accepted_deliverable_untouched",
+      "detail": "accepted dir exists with 119 PNGs, generator never writes there",
+      "status": "PASS"
+    }
+  ]
+}
