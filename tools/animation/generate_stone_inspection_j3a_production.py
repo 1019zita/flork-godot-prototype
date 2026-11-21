@@ -261,12 +261,32 @@ def lens_over_stone(lens_center: tuple[float, float], stone_pos: tuple[int, int]
 # frame table — 64 frames, six segments, explicit per-frame parameters
 # ---------------------------------------------------------------------------
 
-STORAGE_HOLD_WRIST = (265, 116)   # accepted P02 grip on the stowed flashlight
-STORAGE_GRIP = {"wrist": STORAGE_HOLD_WRIST, "ang": math.pi / 2}
+# --- frame table — 64 frames, six segments, anchor-driven hands -------------
+#
+# Hand rules (anchor-driven: wrists are derived from the object's own
+# per-frame geometry so hands stay glued to what they hold):
+#   hands.r = {"role": "aim"}            flashlight grip on the wrist (by construction)
+#   hands.r = {"role": "magnifier_handle", "dy": -1}   snap to the handle anchor
+#   hands.r = {"role": "magnifier_stow_grip"}          snap above the handle (over the edge)
+#   hands.l = {"role": "stone_support"}  lower-left flank of the current stone silhouette
+#   hands.l = {"role": "stone_press"}    palm on the stone top (place-down frames)
+#   hands.l = {"role": "stone_touch"}    fingertips on the stone upper-left (first contact)
+#   hands.l = {"role": "stone_scoop"}    hand at the stone lower-left (scoop under)
+# Static wrists are used only for genuine reach/approach frames (not touching yet).
+
+PAN_POINTS = ((252, 136), (241, 138))           # segment B initial-lighting pan points (on the skin)
+TARGET_REST = (STONE_REST[0] + kp.STONE["surface_detail_target"][0],
+               STONE_REST[1] + kp.STONE["surface_detail_target"][1])
+FLASH_TABLE = (300, 124)                        # accepted tabletop flashlight spot
+MAG_TABLE = (286, 124)                          # accepted tabletop magnifier spot (P09)
+FLASH_STOW = (240, 112)                         # accepted P10 release spot
+MAG_STOW = (306, 95)                            # accepted P10 release spot (flipped)
+MAG_DRAW = (306, 92)                            # accepted P07B draw-out spot (flipped)
+
+AIM_WRIST = (316, 116)                          # accepted P03 aiming hand
+AIM_HANG = kp.HAND_R_AIM["ang"]                 # fist wrapping the aimed flashlight
+STORAGE_HOLD_WRIST = (265, 116)                 # accepted P02 grip on the stowed flashlight
 OPEN_RELEASE = {"ang": math.pi / 2, "spread": 0.62, "mode": "open"}
-L_SUPPORT = {"wrist": (222, 129), "ang": -1.15}    # accepted P05 left support
-R_SUPPORT = {"wrist": (258, 129), "ang": -1.99}    # accepted P04/P06 right support
-L_STABILIZE = {"wrist": (224, 130), "ang": 1.35}   # accepted P08 left stabilizer
 
 FRAMES: list[dict[str, Any]] = []
 
@@ -280,60 +300,50 @@ def F(seg: str, expr: str, **kw: Any) -> None:
 F("A", "neutral_closed", idx=1, idle=True)
 F("A", "neutral_closed", idx=2, hands={"r": {"wrist": (278, 104), "ang": math.pi / 2}}, flash_stow=True)
 F("A", "neutral_closed", idx=3, hands={"r": {"wrist": (268, 112), "ang": math.pi / 2}}, flash_stow=True)
-F("A", "neutral_closed", idx=4, hands={"r": dict(STORAGE_GRIP)}, flash_stow=True)
-F("A", "neutral_closed", idx=5, hands={"r": dict(STORAGE_GRIP)}, flash_stow=True)
-F("A", "neutral_closed", idx=6, hands={"r": {"wrist": (272, 112), "ang": AIM_HANG}}, flash_carry=(0.0, (272, 112)))
-F("A", "neutral_closed", idx=7, hands={"r": {"wrist": (284, 110), "ang": AIM_HANG}}, flash_carry=(-60.0, (284, 110)))
-F("A", "neutral_closed", idx=8, hands={"r": {"wrist": (294, 108), "ang": AIM_HANG}}, flash_carry=(-120.0, (294, 108)))
-F("A", "neutral_closed", idx=9, hands={"r": {"wrist": (306, 112), "ang": AIM_HANG}}, flash_carry=(-160.0, (306, 112)))
-F("A", "neutral_closed", idx=10, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST)
+F("A", "neutral_closed", idx=4, hands={"r": {"role": "stow_grip"}}, flash_stow=True)
+F("A", "neutral_closed", idx=5, hands={"r": {"role": "stow_grip"}}, flash_stow=True)
+F("A", "neutral_closed", idx=6, hands={"r": {"role": "aim"}}, flash_carry=(0.0, (272, 112)))
+F("A", "neutral_closed", idx=7, hands={"r": {"role": "aim"}}, flash_carry=(-60.0, (284, 110)))
+F("A", "neutral_closed", idx=8, hands={"r": {"role": "aim"}}, flash_carry=(-120.0, (294, 108)))
+F("A", "neutral_closed", idx=9, hands={"r": {"role": "aim"}}, flash_carry=(-160.0, (306, 112)))
+F("A", "neutral_closed", idx=10, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST)
 
 # --- Segment B: press the button + ignite + first lighting pan — 8 frames ---
-F("B", "focus_smile", idx=1, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+F("B", "focus_smile", idx=1, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST,
   thumb={"r": {"phase": 0.72}})
-F("B", "focus_smile", idx=2, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+F("B", "focus_smile", idx=2, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST,
   thumb={"r": {"phase": 1.0}})
-F("B", "focus_smile", idx=3, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+F("B", "focus_smile", idx=3, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST,
   thumb={"r": {"phase": 1.0}}, press_hold=True)
-F("B", "focus_smile", idx=4, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+F("B", "focus_smile", idx=4, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST,
   thumb={"r": {"phase": 1.0}}, beam={"ignite": True, "target": TARGET_REST})
-F("B", "focus_smile", idx=5, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+F("B", "focus_smile", idx=5, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST,
   thumb={"r": {"phase": 1.0}}, beam={"target": TARGET_REST}, lit=True)
-F("B", "focus_smile", idx=6, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=PAN_POINTS[0],
+F("B", "focus_smile", idx=6, hands={"r": {"role": "aim"}}, flash_aim=PAN_POINTS[0],
   thumb={"r": {"phase": 1.0}}, beam={"target": PAN_POINTS[0]}, lit=True)
-F("B", "focus_smile", idx=7, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=PAN_POINTS[1],
+F("B", "focus_smile", idx=7, hands={"r": {"role": "aim"}}, flash_aim=PAN_POINTS[1],
   thumb={"r": {"phase": 1.0}}, beam={"target": PAN_POINTS[1]}, lit=True)
-F("B", "focus_smile", idx=8, hands={"r": {"wrist": AIM_WRIST, "ang": AIM_HANG}}, flash_aim=TARGET_REST,
+F("B", "focus_smile", idx=8, hands={"r": {"role": "aim"}}, flash_aim=TARGET_REST,
   thumb={"r": {"phase": 1.0}}, beam={"target": TARGET_REST}, lit=True, marker=True)
 
 # --- Segment C: lift the stone with the left hand, beam follows — 10 frames --
 LIFT_PATH = ((217, 104), (216, 96), (216, 90))
-for i, (seg_idx, stone_y, l_wrist) in enumerate([(1, None, (216, 106)), (2, None, (215, 120)), (3, None, (216, 127)),
-                                                 (4, LIFT_PATH[0], (221, 124)), (5, LIFT_PATH[1], (222, 126)),
-                                                 (6, LIFT_PATH[2], L_SUPPORT["wrist"])]):
-    sp = dict(L_SUPPORT) if stone_y == (216, 90) else {"wrist": l_wrist, "ang": -1.15}
+for i, (seg_idx, stone_y) in enumerate([(1, None), (2, None), (3, None),
+                                        (4, LIFT_PATH[0]), (5, LIFT_PATH[1]), (6, LIFT_PATH[2])]):
+    l_role = "stone_scoop" if seg_idx == 3 else ("stone_touch" if seg_idx == 2 else "stone_support")
+    tgt = (TARGET_REST if stone_y is None else
+           (stone_y[0] + kp.STONE["surface_detail_target"][0], stone_y[1] + kp.STONE["surface_detail_target"][1]))
     F("C", "focus_smile", idx=seg_idx,
-      hands={"l": sp, "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
-      flash_aim=(TARGET_REST if stone_y is None else
-                 (stone_y[0] + kp.STONE["surface_detail_target"][0], stone_y[1] + kp.STONE["surface_detail_target"][1])),
-      thumb={"r": {"phase": 1.0}},
-      beam={"target": (TARGET_REST if stone_y is None else
-                       (stone_y[0] + kp.STONE["surface_detail_target"][0], stone_y[1] + kp.STONE["surface_detail_target"][1]))},
-      lit=True, stone_lift=(stone_y if stone_y is not None else (STONE_REST[0], STONE_REST[1])),
+      hands={"l": {"role": l_role}, "r": {"role": "aim"}},
+      flash_aim=tgt, thumb={"r": {"phase": 1.0}}, beam={"target": tgt}, lit=True,
+      stone_lift=(stone_y if stone_y is not None else STONE_REST),
       stone_on_table=(stone_y is None))
-F("C", "focus_smile", idx=7, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
-  flash_aim=(TARGET_REST[0] - 2, TARGET_REST[1] - 2), thumb={"r": {"phase": 1.0}},
-  beam={"target": (TARGET_REST[0] - 2, TARGET_REST[1] - 2)}, lit=True,
-  stone_held=(216, 90, 0.0))
-F("C", "focus_smile", idx=8, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
-  flash_aim=(TARGET_REST[0] + 2, TARGET_REST[1] - 3), thumb={"r": {"phase": 1.0}},
-  beam={"target": (TARGET_REST[0] + 2, TARGET_REST[1] - 3)}, lit=True,
-  stone_held=(216, 90, 0.0))
-F("C", "focus_smile", idx=9, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
-  flash_aim=(TARGET_REST[0], TARGET_REST[1] - 6), thumb={"r": {"phase": 1.0}},
-  beam={"target": (TARGET_REST[0], TARGET_REST[1] - 6)}, lit=True,
-  stone_held=(216, 90, 0.0))
-F("C", "focus_smile", idx=10, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+for i, off in ((7, (-2, -2)), (8, (2, -3)), (9, (0, -6))):
+    F("C", "focus_smile", idx=i, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
+      flash_aim=(TARGET_REST[0] + off[0], TARGET_REST[1] + off[1]), thumb={"r": {"phase": 1.0}},
+      beam={"target": (TARGET_REST[0] + off[0], TARGET_REST[1] + off[1])}, lit=True,
+      stone_held=(216, 90, 0.0))
+F("C", "focus_smile", idx=10, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0], TARGET_REST[1] - 7), thumb={"r": {"phase": 1.0}},
   beam={"target": (TARGET_REST[0], TARGET_REST[1] - 7)}, lit=True, marker=True,
   stone_held=(216, 90, 0.0))
@@ -343,95 +353,92 @@ HELD_CENTER = (216 + kp.STONE["size"][0] / 2, 90 + kp.STONE["size"][1] / 2)
 for i, theta in enumerate((0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0)):
     rot = stone_rotated(theta, HELD_CENTER)
     expr = "focus_smile" if i == 0 else "skeptical"
-    F("D", expr, idx=i + 1, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+    F("D", expr, idx=i + 1, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
       flash_aim=rot["target_abs"], thumb={"r": {"phase": 1.0}},
       beam={"target": rot["target_abs"]}, lit=True, marker=(i == 0 or i == 7),
       stone_held=(216, 90, theta))
-F("D", "skeptical", idx=8, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+F("D", "skeptical", idx=8, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0] - 8, TARGET_REST[1] - 10), thumb={"r": {"phase": 1.0}},
   beam={"target": (TARGET_REST[0] - 8, TARGET_REST[1] - 10)}, lit=True,
   stone_held=(216, 90, 180.0))
-F("D", "skeptical", idx=9, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+F("D", "skeptical", idx=9, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), thumb={"r": {"phase": 1.0}},
   beam={"target": (TARGET_REST[0] - 6, TARGET_REST[1] - 11)}, lit=True, marker=True,
   stone_held=(216, 90, 180.0))
 
 # --- Segment E: toggle off, put tools and stone down, draw the magnifier — 12
-F("E", "skeptical", idx=1, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+F("E", "skeptical", idx=1, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), thumb={"r": {"phase": 1.0}},
   beam={"target": (TARGET_REST[0] - 6, TARGET_REST[1] - 11)}, lit=True, marker=True,
   stone_held=(216, 90, 180.0))
-F("E", "skeptical", idx=2, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+F("E", "skeptical", idx=2, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), thumb={"r": {"phase": 1.0}},
   stone_held=(216, 90, 180.0))
-F("E", "neutral_closed", idx=3, hands={"l": dict(L_SUPPORT), "r": {"wrist": AIM_WRIST, "ang": AIM_HANG}},
+F("E", "neutral_closed", idx=3, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_aim=(TARGET_REST[0] - 6, TARGET_REST[1] - 11), stone_held=(216, 90, 180.0))
-F("E", "neutral_closed", idx=4, hands={"l": dict(L_SUPPORT), "r": {"wrist": (308, 122), "ang": AIM_HANG}},
+F("E", "neutral_closed", idx=4, hands={"l": {"role": "stone_support"}, "r": {"role": "aim"}},
   flash_carry=(-90.0, (308, 122)), stone_held=(216, 90, 180.0))
-F("E", "neutral_closed", idx=5, hands={"l": dict(L_SUPPORT), "r": {"wrist": (306, 120), "ang": math.pi / 2}},
+F("E", "neutral_closed", idx=5, hands={"l": {"role": "stone_support"},
+                                       "r": {"role": "flash_table_grip"}},
   flash_table=True, stone_held=(216, 90, 180.0))
-F("E", "neutral_closed", idx=6, hands={"l": {"wrist": (224, 128), "ang": -1.15}},
+F("E", "neutral_closed", idx=6, hands={"l": {"role": "stone_support"}},
   stone_rot_down=(135.0, (234, 116)))
-F("E", "neutral_closed", idx=7, hands={"l": {"wrist": (228, 126), "ang": -1.15}},
+F("E", "neutral_closed", idx=7, hands={"l": {"role": "stone_support"}},
   stone_rot_down=(90.0, (227, 120)))
-F("E", "neutral_closed", idx=8, hands={"l": {"wrist": (234, 112), "ang": 1.35}},
+F("E", "neutral_closed", idx=8, hands={"l": {"role": "stone_support"}},
   stone_rot_down=(45.0, (222, 114)))
-F("E", "neutral_closed", idx=9, hands={"l": {"wrist": (234, 112), "ang": 1.35}}, stone_table=True)
-F("E", "neutral_closed", idx=10, hands={"r": {"wrist": (340, 108), "ang": math.pi / 2}}, stone_table=True)
-F("E", "neutral_closed", idx=11, hands={"r": {"wrist": (351, 116), "ang": math.pi / 2}},
+F("E", "neutral_closed", idx=9, hands={"l": {"role": "stone_press"}}, stone_table=True)
+F("E", "neutral_closed", idx=10, hands={"r": {"wrist": (346, 115), "ang": math.pi / 2}}, stone_table=True)
+F("E", "neutral_closed", idx=11, hands={"r": {"role": "magnifier_stow_grip"}},
   magnifier_stow_grip=MAG_DRAW, stone_table=True)
-F("E", "neutral_closed", idx=12, hands={"r": {"wrist": (344, 110), "ang": AIM_HANG}},
+F("E", "neutral_closed", idx=12, hands={"r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_carry=((298, 100), False), stone_table=True)
 
 # --- Segment F: inspect, verdict, stow, idle — 15 frames --------------------
-LENS_PATH = ((285, 103), (266, 106), (256, 118), (252, 124), (247.8, 129.2),
-             (243, 131), (252, 130), (247.8, 129.2), (247.8, 124), (247.8, 124))
-F("F", "confused", idx=1, hands={"r": {"wrist": (330, 104), "ang": AIM_HANG}},
+F("F", "confused", idx=1, hands={"r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_carry=((285, 103), False), stone_table=True)
-F("F", "confused", idx=2, hands={"r": {"wrist": (312, 108), "ang": AIM_HANG}},
+F("F", "confused", idx=2, hands={"r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_carry=((266, 106), False), stone_table=True)
-F("F", "confused", idx=3, hands={"l": dict(L_STABILIZE),
-                                 "r": {"wrist": (294, 118), "ang": AIM_HANG}},
+F("F", "confused", idx=3, hands={"l": {"role": "stone_stabilize"},
+                                 "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((256, 118), True), stone_table=True)
-F("F", "confused", idx=4, hands={"l": dict(L_STABILIZE),
-                                 "r": {"wrist": (288, 122), "ang": AIM_HANG}},
+F("F", "confused", idx=4, hands={"l": {"role": "stone_stabilize"},
+                                 "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((252, 124), True), stone_table=True)
-F("F", "confused", idx=5, hands={"l": dict(L_STABILIZE),
-                                 "r": {"wrist": (274, 139), "ang": -1.14}},
+F("F", "confused", idx=5, hands={"l": {"role": "stone_stabilize"},
+                                 "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((247.8, 129.2), True), stone_table=True)
-F("F", "confused", idx=6, hands={"l": dict(L_STABILIZE),
-                                 "r": {"wrist": (269, 141), "ang": -1.14}},
+F("F", "confused", idx=6, hands={"l": {"role": "stone_stabilize"},
+                                 "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((243, 131), True), stone_table=True)
-F("F", "confused", idx=7, hands={"l": dict(L_STABILIZE),
-                                 "r": {"wrist": (278, 140), "ang": -1.14}},
+F("F", "confused", idx=7, hands={"l": {"role": "stone_stabilize"},
+                                 "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((252, 130), True), stone_table=True)
-F("F", "confused", idx=8, hands={"l": dict(L_STABILIZE),
-                                 "r": {"wrist": (274, 139), "ang": -1.14}},
+F("F", "confused", idx=8, hands={"l": {"role": "stone_stabilize"},
+                                 "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((247.8, 129.2), True), stone_table=True)
-F("F", "happy", idx=9, hands={"l": dict(L_STABILIZE),
-                              "r": {"wrist": (274, 135), "ang": -1.14}},
+F("F", "happy", idx=9, hands={"l": {"role": "stone_stabilize"},
+                              "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True)
-F("F", "happy", idx=10, hands={"l": dict(L_STABILIZE),
-                               "r": {"wrist": (274, 135), "ang": -1.14}},
+F("F", "happy", idx=10, hands={"l": {"role": "stone_stabilize"},
+                               "r": {"role": "magnifier_handle", "dy": -1}},
   magnifier_inspect=((247.8, 124), True), stone_table=True, bubble=True)
-F("F", "neutral_closed", idx=11, hands={"r": {"wrist": (292, 116), "ang": math.pi / 2}},
+F("F", "neutral_closed", idx=11, hands={"r": {"role": "magnifier_table_release"}},
   magnifier_table=True, stone_table=True)
-F("F", "neutral_closed", idx=12, hands={"l": {"wrist": (300, 118), "ang": math.pi / 2},
-                                        "r": {"wrist": (292, 118), "ang": math.pi / 2}},
+F("F", "neutral_closed", idx=12, hands={"l": {"role": "flash_table_grip"},
+                                        "r": {"role": "magnifier_handle_table"}},
   flash_grip_table=True, magnifier_grip_table=True, stone_table=True)
-F("F", "neutral_closed", idx=13, hands={"l": {"wrist": (284, 116), "ang": math.pi / 2},
-                                        "r": {"wrist": (318, 108), "ang": AIM_HANG}},
+F("F", "neutral_closed", idx=13, hands={"l": {"role": "aim"},
+                                        "r": {"role": "magnifier_handle", "dy": -1}},
   flash_carry=(0.0, (284, 116)), magnifier_carry=((306, 104), True), stone_table=True)
 F("F", "neutral_closed", idx=14, hands={"l": {"wrist": (265, 116), **OPEN_RELEASE},
                                         "r": {"wrist": (351, 116), **OPEN_RELEASE}},
   flash_stow_release=FLASH_STOW, magnifier_stow_release=MAG_STOW, stone_table=True)
 F("F", "neutral_closed", idx=15, idle=True)
 
-# ---------------------------------------------------------------------------
-# per-frame composition
-# ---------------------------------------------------------------------------
 
 def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
+    """Render one frame; hands are resolved from the placed object anchors."""
     expr = spec["expr"]
     hands: dict[str, Any] = {}
     thumbs: dict[str, dict[str, Any]] = {}
@@ -439,26 +446,6 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         spec_h = spec.get("hands", {}).get(side)
         if spec_h:
             hands[side] = dict(spec_h)
-    if spec.get("thumb"):
-        for side, t in spec["thumb"].items():
-            if hands.get(side):
-                wrist = hands[side]["wrist"]
-                if spec.get("flash_aim"):
-                    placed = place_flashlight(0.0, wrist, spec["flash_aim"])
-                elif spec.get("flash_carry"):
-                    deg, _w = spec["flash_carry"]
-                    placed = place_flashlight(deg, wrist)
-                else:
-                    placed = place_flashlight(0.0, wrist)
-                button = tuple(b + p for b, p in zip(
-                    kp.xform_point(kp.BUTTON_LOCAL if hasattr(kp, "BUTTON_LOCAL") else (0, 0),
-                                   placed["deg"], kp.FLASH["img"].size, placed["img"].size),
-                    placed["pos"])) if False else j3_button_abs(placed)
-                phase = t["phase"]
-                tip = (int(round(wrist[0] + (button[0] - wrist[0]) * phase)),
-                       int(round(wrist[1] + (button[1] - wrist[1]) * phase)))
-                thumbs[side] = {"palm": (int(wrist[0]), int(wrist[1])), "tip": tip,
-                                "button": button, "tip_dist": math.dist(tip, button)}
 
     layers = {
         "legs": legs_for(expr, hands),
@@ -467,7 +454,7 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         "scene_table": blank(),
         "table_props": blank(),
         "held_props": blank(),
-        "arms_fg": arms_layer(hands, thumbs),
+        "arms_fg": blank(),
         "fx": blank(),
     }
     layers["scene_table"].alpha_composite(kp.v3.img_table_wood_2x, kp.v3.TABLE_POS)
@@ -476,59 +463,123 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
 
     meta: dict[str, Any] = {"seg": spec["seg"], "fid": spec["fid"], "expr": expr}
 
-    # --- stone ------------------------------------------------------------
+    # --- stone (first: the left-hand anchors derive from its silhouette) ------
     stone_pos = STONE_REST
-    stone_theta = 0.0
     stone_img = kp.STONE["img"]
     if spec.get("stone_table"):
         layers["table_props"].alpha_composite(stone_img, STONE_REST)
         meta["stone"] = {"layer": "table", "pos": list(STONE_REST), "theta": 0.0}
     elif spec.get("stone_lift") is not None:
         sp = spec["stone_lift"]
-        stone_img = kp.STONE["img"]
         if sp[1] != STONE_REST[1]:  # airborne while being lifted
             layers["held_props"].alpha_composite(stone_img, sp)
             meta["stone"] = {"layer": "held", "pos": list(sp), "theta": 0.0}
-            stone_pos = sp
         else:
             layers["table_props"].alpha_composite(stone_img, sp)
             meta["stone"] = {"layer": "table", "pos": list(sp), "theta": 0.0}
-            stone_pos = sp
+        stone_pos = sp
     elif spec.get("stone_held") is not None:
         sx, sy, theta = spec["stone_held"]
         rot = stone_rotated(theta, HELD_CENTER)
         layers["held_props"].alpha_composite(rot["img"], rot["pos"])
-        stone_pos, stone_theta = rot["pos"], theta
-        stone_img = rot["img"]
+        stone_pos, stone_img = rot["pos"], rot["img"]
         meta["stone"] = {"layer": "held", "pos": list(rot["pos"]), "theta": theta}
     elif spec.get("stone_rot_down") is not None:
         theta, center = spec["stone_rot_down"]
         rot = stone_rotated(theta, center)
         layers["held_props"].alpha_composite(rot["img"], rot["pos"])
-        stone_pos, stone_theta, stone_img = rot["pos"], theta, rot["img"]
+        stone_pos, stone_img = rot["pos"], rot["img"]
         meta["stone"] = {"layer": "held", "pos": list(rot["pos"]), "theta": theta}
     else:
         layers["table_props"].alpha_composite(stone_img, STONE_REST)
         meta["stone"] = {"layer": "table", "pos": list(STONE_REST), "theta": 0.0}
 
-    stone_target_abs = None
-    if meta["stone"]["layer"] == "table":
-        stone_target_abs = (stone_pos[0] + kp.STONE["surface_detail_target"][0],
-                            stone_pos[1] + kp.STONE["surface_detail_target"][1])
-    else:
-        if spec.get("stone_held") is not None:
-            rot = stone_rotated(spec["stone_held"][2], HELD_CENTER)
-            stone_target_abs = rot["target_abs"]
-        elif spec.get("stone_rot_down") is not None:
-            rot = stone_rotated(spec["stone_rot_down"][0], spec["stone_rot_down"][1])
-            stone_target_abs = rot["target_abs"]
-        elif spec.get("stone_lift") is not None:
-            stone_target_abs = (stone_pos[0] + kp.STONE["surface_detail_target"][0],
-                                stone_pos[1] + kp.STONE["surface_detail_target"][1])
-        else:
-            stone_target_abs = TARGET_REST
+    # per-frame stone geometry (content bbox in canvas space) for hand anchors
+    s_arr = np.array(stone_img)
+    s_mask = s_arr[:, :, 3] >= 128
+    sys_, sxs_ = np.where(s_mask)
+    sb = {"x0": STONE_REST[0] - 8 + int(sxs_.min()) if False else int(sxs_.min()) + stone_pos[0],
+          "x1": int(sxs_.max()) + stone_pos[0],
+          "y0": int(sys_.min()) + stone_pos[1],
+          "y1": int(sys_.max()) + stone_pos[1]}
+    stone_target_abs = (stone_pos[0] + kp.STONE["surface_detail_target"][0],
+                        stone_pos[1] + kp.STONE["surface_detail_target"][1])
+    if spec.get("stone_held") is not None:
+        rot = stone_rotated(spec["stone_held"][2], HELD_CENTER)
+        stone_target_abs = rot["target_abs"]
+    elif spec.get("stone_rot_down") is not None:
+        rot = stone_rotated(spec["stone_rot_down"][0], spec["stone_rot_down"][1])
+        stone_target_abs = rot["target_abs"]
+    meta["stone"]["target_abs"] = [round(v, 1) for v in stone_target_abs]
 
-    # --- flashlight ---------------------------------------------------------
+    # --- resolve anchor-driven hands -----------------------------------------
+    for side in ("l", "r"):
+        h = hands.get(side)
+        if not h or "role" not in h:
+            continue
+        role = h["role"]
+        if side == "r" and role in ("magnifier_handle", "magnifier_stow_grip"):
+            continue  # resolved in the second pass, after the magnifier is placed
+        if side == "l":
+            if role == "stone_support":       # lower-left flank of this frame's silhouette
+                hands[side]["wrist"] = (sb["x0"] + 1, sb["y1"] + 2)
+                hands[side]["ang"] = -1.15
+            elif role == "stone_press":        # palm on the stone top
+                hands[side]["wrist"] = (sb["x0"] + 11, sb["y0"] - 5)
+                hands[side]["ang"] = 1.35
+            elif role == "stone_touch":        # fingertips on the upper-left
+                hands[side]["wrist"] = (sb["x0"] + 4, sb["y0"] + 8)
+                hands[side]["ang"] = 1.1
+            elif role == "stone_scoop":        # at the lower-left (scooping under)
+                hands[side]["wrist"] = (sb["x0"] + 1, sb["y1"] - 2)
+                hands[side]["ang"] = 1.2
+            elif role == "stone_stabilize":    # press the left face (P08 rule)
+                hands[side]["wrist"] = (sb["x0"] + 1, sb["y0"] + 14)
+                hands[side]["ang"] = 1.35
+            elif role == "aim":                # flashlight grip on this hand's wrist
+                if spec.get("flash_carry") is not None:
+                    hands[side]["wrist"] = spec["flash_carry"][1]
+                else:
+                    hands[side].setdefault("wrist", AIM_WRIST)
+                hands[side].setdefault("ang", AIM_HANG)
+            elif role == "flash_table_grip":   # grip the tabletop flashlight tube
+                hands[side]["wrist"] = (FLASH_TABLE[0] + int(kp.FLASH["grip_anchor"][0]),
+                                        FLASH_TABLE[1] + int(kp.FLASH["grip_anchor"][1]) - 2)
+                hands[side]["ang"] = math.pi / 2
+        else:
+            if role == "stow_grip":            # on the stowed flashlight tube top
+                hands[side]["wrist"] = STORAGE_HOLD_WRIST
+                hands[side]["ang"] = math.pi / 2
+            elif role == "flash_table_grip":   # on the tabletop flashlight grip
+                hands[side]["wrist"] = (FLASH_TABLE[0] + int(kp.FLASH["grip_anchor"][0]),
+                                        FLASH_TABLE[1] + int(kp.FLASH["grip_anchor"][1]) - 2)
+                hands[side]["ang"] = math.pi / 2
+            elif role == "magnifier_handle":   # on the handle anchor of the placed magnifier
+                handle = spec.get("_magnifier_handle_abs")
+                if handle:
+                    dy = h.get("dy", -1)
+                    hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) + dy)
+                    hands[side]["ang"] = AIM_HANG
+            elif role == "magnifier_stow_grip":  # curled over the edge onto the handle
+                handle = spec.get("_magnifier_handle_abs")
+                hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) - 4)
+                hands[side]["ang"] = math.pi / 2
+            elif role == "magnifier_handle_table":
+                handle = (MAG_TABLE[0] + int(kp.MAG["handle_grip_anchor"][0]),
+                          MAG_TABLE[1] + int(kp.MAG["handle_grip_anchor"][1]))
+                hands[side]["wrist"] = (handle[0], handle[1] - 2)
+                hands[side]["ang"] = math.pi / 2
+            elif role == "magnifier_table_release":
+                hands[side]["wrist"] = (MAG_TABLE[0] + 16, MAG_TABLE[1] - 2)
+                hands[side]["ang"] = math.pi / 2
+            elif role == "aim":
+                if spec.get("flash_carry") is not None:
+                    hands[side]["wrist"] = spec["flash_carry"][1]
+                else:
+                    hands[side].setdefault("wrist", AIM_WRIST)
+                hands[side].setdefault("ang", AIM_HANG)
+
+    # --- flashlight -----------------------------------------------------------
     flash_meta = None
     if spec.get("flash_stow"):
         layers["rear_props"].alpha_composite(kp.FLASH["img"], (240, 106))
@@ -540,15 +591,13 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         flash_meta = {"layer": "held", "pos": list(placed["pos"]), "deg": placed["deg"],
                       "grip_abs": list(placed["grip_anchor_abs"]), "emitter_abs": list(placed["beam_origin_abs"])}
     elif spec.get("flash_aim") is not None:
-        placed = place_flashlight(0.0, hands["r"]["wrist"] if "r" in hands else AIM_WRIST, spec["flash_aim"])
+        placed = place_flashlight(0.0, hands["r"]["wrist"], spec["flash_aim"])
         layers["held_props"].alpha_composite(placed["img"], placed["pos"])
         flash_meta = {"layer": "held", "pos": list(placed["pos"]), "deg": placed["deg"],
                       "grip_abs": list(placed["grip_anchor_abs"]), "emitter_abs": list(placed["beam_origin_abs"])}
     elif spec.get("flash_table"):
         layers["table_props"].alpha_composite(kp.FLASH["img"], FLASH_TABLE)
         flash_meta = {"layer": "table", "pos": list(FLASH_TABLE), "deg": 0.0}
-    elif spec.get("flash_grip_table"):
-        pass  # lying on the table, gripped by the hand drawn in arms_fg
     meta["flashlight"] = flash_meta
 
     # --- beam ---------------------------------------------------------------
@@ -559,7 +608,7 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         if flash_meta and flash_meta.get("emitter_abs"):
             emitter = flash_meta["emitter_abs"]
             unit = _aim_unit(emitter, target)
-            front = draw_beam(layers["fx"], emitter, unit, ignite=b.get("ignite", False))
+            draw_beam(layers["fx"], emitter, unit, ignite=b.get("ignite", False))
             if spec.get("lit"):
                 draw_lit_patch(layers["fx"], target)
             beam_meta = {"on": True, "target_abs": [round(v, 1) for v in target],
@@ -575,37 +624,83 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
     mag_meta = None
     if spec.get("magnifier_stow_grip"):
         spot = spec["magnifier_stow_grip"]
+        placed = magnifier_at_lens(None, True, zoom=False, force_pos=spot)
         layers["rear_props"].alpha_composite(kp.flip_hard(kp.MAG["img"]), spot)
-        mag_meta = {"layer": "rear", "pos": list(spot), "flip": True, "zoom": False}
+        handle_abs = placed["handle_abs"]
+        spec["_magnifier_handle_abs"] = handle_abs
+        mag_meta = {"layer": "rear", "pos": list(spot), "flip": True, "zoom": False,
+                    "handle_abs": [round(v, 1) for v in handle_abs]}
     elif spec.get("magnifier_carry") is not None:
         center, flip = spec["magnifier_carry"]
         placed = magnifier_at_lens(center, flip, zoom=False)
         layers["held_props"].alpha_composite(placed["held_img"], (0, 0))
-        mag_meta = {"layer": "held", "pos": list(placed["pos"]), "flip": flip, "zoom": False}
+        spec["_magnifier_handle_abs"] = placed["handle_abs"]
+        mag_meta = {"layer": "held", "pos": list(placed["pos"]), "flip": flip, "zoom": False,
+                    "handle_abs": [round(v, 1) for v in placed["handle_abs"]]}
     elif spec.get("magnifier_inspect") is not None:
         center, zoom = spec["magnifier_inspect"]
         placed = magnifier_at_lens(center, True, zoom=zoom, stone_at=STONE_REST)
         layers["held_props"].alpha_composite(placed["held_img"], (0, 0))
+        spec["_magnifier_handle_abs"] = placed["handle_abs"]
         mag_meta = {"layer": "held", "pos": list(placed["pos"]), "flip": True,
-                    "zoom": placed["zoom"], "lens_center": list(center)}
+                    "zoom": placed["zoom"], "lens_center": list(center),
+                    "handle_abs": [round(v, 1) for v in placed["handle_abs"]]}
     elif spec.get("magnifier_table"):
         layers["table_props"].alpha_composite(kp.MAG["img"], MAG_TABLE)
-        mag_meta = {"layer": "table", "pos": list(MAG_TABLE), "flip": False, "zoom": False}
+        handle_abs = (MAG_TABLE[0] + kp.MAG["handle_grip_anchor"][0],
+                      MAG_TABLE[1] + kp.MAG["handle_grip_anchor"][1])
+        spec["_magnifier_handle_abs"] = handle_abs
+        mag_meta = {"layer": "table", "pos": list(MAG_TABLE), "flip": False, "zoom": False,
+                    "handle_abs": [round(v, 1) for v in handle_abs]}
     elif spec.get("magnifier_grip_table"):
-        pass  # gripped from the tabletop by the hand drawn in arms_fg
+        handle_abs = (MAG_TABLE[0] + kp.MAG["handle_grip_anchor"][0],
+                      MAG_TABLE[1] + kp.MAG["handle_grip_anchor"][1])
+        spec["_magnifier_handle_abs"] = handle_abs
+        mag_meta = {"layer": "table", "gripped": True,
+                    "handle_abs": [round(v, 1) for v in handle_abs]}
     elif spec.get("magnifier_stow_release"):
         layers["rear_props"].alpha_composite(kp.flip_hard(kp.MAG["img"]), spec["magnifier_stow_release"])
         mag_meta = {"layer": "rear", "pos": list(spec["magnifier_stow_release"]), "flip": True, "zoom": False}
     meta["magnifier"] = mag_meta
+
+    # --- re-resolve anchor-driven hands that depended on placed props ---------
+    for side in ("l", "r"):
+        h = hands.get(side)
+        if not h or "role" not in h:
+            continue
+        role = h["role"]
+        if side == "r" and role in ("magnifier_handle", "magnifier_stow_grip"):
+            handle = spec.get("_magnifier_handle_abs")
+            if handle:
+                dy = h.get("dy", -1) if role == "magnifier_handle" else -4
+                hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) + dy)
+                hands[side]["ang"] = AIM_HANG if role == "magnifier_handle" else math.pi / 2
+
+    # --- thumb ------------------------------------------------------------------
+    if spec.get("thumb"):
+        for side, t in spec["thumb"].items():
+            if hands.get(side):
+                wrist = hands[side]["wrist"]
+                placed = (place_flashlight(0.0, wrist, spec["flash_aim"])
+                          if spec.get("flash_aim") else
+                          place_flashlight(spec.get("flash_carry", (0.0, wrist))[0], wrist))
+                button = j3_button_abs(placed)
+                phase = t["phase"]
+                tip = (int(round(wrist[0] + (button[0] - wrist[0]) * phase)),
+                       int(round(wrist[1] + (button[1] - wrist[1]) * phase)))
+                thumbs[side] = {"palm": (int(wrist[0]), int(wrist[1])), "tip": tip,
+                                "button": button, "tip_dist": math.dist(tip, button)}
+
+    layers["arms_fg"] = arms_layer(hands, thumbs)
 
     # --- fx extras ------------------------------------------------------------
     if spec.get("bubble"):
         layers["fx"].alpha_composite(Image.open(ROOT / kp.BUBBLE_PRELIMINARY).convert("RGBA"), kp.v3.BUBBLE_POS)
 
     frame = compose_layers(layers)
-    meta["hands"] = {s: {"wrist": list(h["wrist"])} for s, h in hands.items()}
-    meta["thumbs"] = {s: {"tip": list(t["tip"]), "button": [round(v, 1) for v in t["button"]],
-                          "tip_dist": round(t["tip_dist"], 1)} for s, t in thumbs.items()}
+    meta["hands"] = {s2: {"wrist": list(h["wrist"])} for s2, h in hands.items()}
+    meta["thumbs"] = {s2: {"tip": list(t["tip"]), "button": [round(v, 1) for v in t["button"]],
+                           "tip_dist": round(t["tip_dist"], 1)} for s2, t in thumbs.items()}
     return {"frame": frame, "layers": layers, "meta": meta}
 
 
@@ -625,10 +720,15 @@ def j3_button_abs(placed: dict[str, Any]) -> tuple[float, float]:
     return (rel[0] + placed["pos"][0], rel[1] + placed["pos"][1])
 
 
-def magnifier_at_lens(lens_center: tuple[float, float], flip: bool, zoom: bool,
-                      stone_at: tuple[int, int] | None = None) -> dict[str, Any]:
+def magnifier_at_lens(lens_center: tuple[float, float] | None, flip: bool, zoom: bool,
+                      stone_at: tuple[int, int] | None = None,
+                      force_pos: tuple[int, int] | None = None) -> dict[str, Any]:
     lens_local = kp.mirror_point(kp.MAG["lens_center"], kp.MAG["size"]) if flip else kp.MAG["lens_center"]
-    pos = (int(round(lens_center[0] - lens_local[0])), int(round(lens_center[1] - lens_local[1])))
+    if force_pos is not None:
+        pos = force_pos
+        lens_center = (pos[0] + lens_local[0], pos[1] + lens_local[1])
+    else:
+        pos = (int(round(lens_center[0] - lens_local[0])), int(round(lens_center[1] - lens_local[1])))
     placed = kp.place_fixed(kp.MAG, flip, 0, pos)
     handle = placed["handle_grip_anchor_abs"]
     out: dict[str, Any] = {"placed": placed, "pos": pos, "lens_center": lens_center,
