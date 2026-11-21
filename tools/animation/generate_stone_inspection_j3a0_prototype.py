@@ -50,10 +50,14 @@ import generate_stone_inspection_key_poses as kp  # noqa: E402  read-only reuse
 
 CANVAS = (480, 280)
 
-# --- pixel trapezoid beam palette (warm, hard alpha, no green) --------------
-BEAM_OUTER = (234, 176, 66, 255)   # amber / orange-yellow outer shell
-BEAM_MID = (247, 205, 110, 255)    # warm yellow middle shell
-BEAM_INNER = (255, 238, 196, 255)  # pale cream inner core
+# --- pixel trapezoid beam palette (light warm, hard alpha, no green) --------
+# SI feedback: beam colours lightened and the cone made SEE-THROUGH so the
+# stone shows through it. Hard-alpha transparency = sparse pixel fill:
+# outer shell -> dithered boundary points only, middle shell -> ~50%
+# checkerboard, inner core -> narrow solid pale strip.
+BEAM_OUTER = (244, 208, 120, 255)  # pale amber boundary points
+BEAM_MID = (252, 228, 168, 255)    # pale warm checkerboard fill
+BEAM_INNER = (255, 244, 220, 255)  # near-white cream solid core
 BEAM_PALETTE = (BEAM_OUTER[:3], BEAM_MID[:3], BEAM_INNER[:3])
 
 BEAM_LEN = 64          # short cone, ends on the stone surface (not a searchlight)
@@ -61,6 +65,7 @@ BEAM_W0 = 6            # emitter-end width (px)
 BEAM_W1 = 30           # front width (px) — front wider than rear
 IGNITE_LEN = 0.45      # ignition beam length factor
 IGNITE_W = 0.6         # ignition beam width factor
+BEAM_COVER_MAX = 0.55  # see-through gate: beam px / outer-cone area must stay low
 
 HAND_FILL = kp.HAND_FILL
 OUTLINE = kp.v3.COLOR_OUTLINE
@@ -151,23 +156,45 @@ def draw_trapezoid_beam(fx: Image.Image, emitter: tuple[float, float], unit: tup
     # tuple = (shell length, width at the EMITTER, width at the FRONT, colour, dither)
     # emitter side narrow, front side wider (pixel trapezoid)
     shells = (
-        (length, BEAM_W0 * width_scale, BEAM_W1 * width_scale, BEAM_OUTER, True),
-        (length * 0.85, BEAM_W0 * 0.7 * width_scale, BEAM_W1 * 0.72 * width_scale, BEAM_MID, False),
-        (length * 0.62, BEAM_W0 * 0.5 * width_scale, BEAM_W1 * 0.45 * width_scale, BEAM_INNER, False),
+        (length, BEAM_W0 * width_scale, BEAM_W1 * width_scale, BEAM_OUTER, "edge"),
+        (length * 0.85, BEAM_W0 * 0.7 * width_scale, BEAM_W1 * 0.72 * width_scale, BEAM_MID, "checker"),
+        (length * 0.5, BEAM_W0 * 0.5 * width_scale, BEAM_W1 * 0.35 * width_scale, BEAM_INNER, "solid"),
     )
+
+    def _slice(a: tuple[float, float], b: tuple[float, float], color: tuple[int, int, int, int], mode: str) -> None:
+        """Draw one trapezoid slice: solid line / checkerboard / boundary-only."""
+        if mode == "solid":
+            draw.line([a, b], fill=color, width=1)
+            return
+        ax, ay = a
+        bx, by = b
+        steps = max(abs(int(bx) - int(ax)), abs(int(by) - int(ay)))
+        if steps == 0:
+            draw.point((int(ax), int(ay)), fill=color)
+            return
+        for k in range(steps + 1):
+            t = k / steps
+            px = int(round(ax + (bx - ax) * t))
+            py = int(round(ay + (by - ay) * t))
+            if mode == "checker" and k % 2 == 0:
+                draw.point((px, py), fill=color)
+            elif mode == "edge" and k in (0, steps):
+                draw.point((px, py), fill=color)
+
     front = (0.0, 0.0)
-    for shell_len, w_back, w_front, color, dither in shells:
+    for shell_len, w_back, w_front, color, mode in shells:
         steps = max(2, int(round(shell_len)))
         for i in range(steps):
             t = i / max(1, steps - 1)
             half = (w_back + (w_front - w_back) * t) / 2
             half = max(1, int(round(half / 2)) * 2)  # 2px staircase quantization
-            inset = 2 if (dither and i % 2 == 1 and half > 2) else 0
+            skip = (mode == "edge" and i % 2 == 1)  # dithered boundary
+            if skip:
+                continue
             cx = sx + ux * i
             cy = sy + uy * i
-            a = (cx + pxx * (half - inset), cy + pyy * (half - inset))
-            b = (cx - pxx * (half - inset), cy - pyy * (half - inset))
-            draw.line([a, b], fill=color, width=1)
+            _slice((cx + pxx * half, cy + pyy * half),
+                   (cx - pxx * half, cy - pyy * half), color, mode)
             if i == steps - 1:
                 front = (cx, cy)
     if ignite:  # 3 spark pixels right at the lamp face on the ignition frame
@@ -369,7 +396,7 @@ def run_checks(frames: dict[str, Any], mag_frames: dict[str, Any]) -> CheckRepor
     require("output_isolation", f"prototype dir {OUT_DIR.name}/ is disjoint from the accepted deliverable", isolated)
 
     # 3. flashlight toggle semantics: OFF frames have no beam, ON frames do
-    warm = [(234, 176, 66), (247, 205, 110), (255, 238, 196)]
+    warm = BEAM_PALETTE
     for fid, state, _cap, beam_on, _thumb in FLASH_STATES:
         fx = np.array(frames[fid]["layers"]["fx"])
         beam_px = sum(int(np.sum((fx[:, :, 0] == c[0]) & (fx[:, :, 1] == c[1]) & (fx[:, :, 2] == c[2]))) for c in warm)
@@ -385,17 +412,22 @@ def run_checks(frames: dict[str, Any], mag_frames: dict[str, Any]) -> CheckRepor
     ys, xs = np.where((fx5[:, :, 3] > 0))
     if len(xs):
         proj = xs * unit[0] + ys * unit[1]
+        perp = xs * (-unit[1]) + ys * unit[0]
         near = proj <= proj.min() + 2.0
         start_centroid = (float(xs[near].mean()), float(ys[near].mean()))
         off = math.hypot(start_centroid[0] - em[0], start_centroid[1] - em[1])
         require("beam_origin_at_emitter", f"beam start ({start_centroid[0]:.1f},{start_centroid[1]:.1f}) vs emitter {tuple(round(v) for v in em)} off={off:.1f}px <= 4", off <= 4)
-        # trapezoid: front wider than rear
-        rear_w = int(np.sum(near))
+        # trapezoid: front slice perpendicular SPREAD wider than rear slice
+        rear_w = float(perp[near].max() - perp[near].min()) if near.any() else 0.0
         front_near = proj >= proj.max() - 2.0
-        front_w = int(np.sum(front_near))
-        require("beam_trapezoid_front_wider", f"front slice px={front_w} > rear slice px={rear_w}", front_w > rear_w)
+        front_w = float(perp[front_near].max() - perp[front_near].min()) if front_near.any() else 0.0
+        require("beam_trapezoid_front_wider", f"front spread {front_w:.0f}px > rear spread {rear_w:.0f}px", front_w > rear_w)
         span = float(proj.max() - proj.min())
         require("beam_short_cone", f"beam span {span:.0f}px <= {BEAM_LEN + 4}", span <= BEAM_LEN + 4)
+        # see-through gate: beam pixel count stays well below the solid cone area
+        cone_area = (BEAM_W0 + BEAM_W1) / 2 * BEAM_LEN
+        coverage = len(xs) / cone_area
+        require("beam_see_through", f"beam px {len(xs)} / cone area {cone_area:.0f} = coverage {coverage:.2f} <= {BEAM_COVER_MAX}", coverage <= BEAM_COVER_MAX)
     else:
         require("beam_origin_at_emitter", "no beam pixels found", False)
 
@@ -546,8 +578,8 @@ def make_summary_sheet(frames: dict[str, Any], mag_frames: dict[str, Any]) -> No
     draw.text((280, 370), "M02 opaque lens (rejected)", fill=(226, 106, 106, 255), font=default_font())
     # notes block
     notes = [
-        "beam: 3-layer warm trapezoid from the real emitter, 2px stepped edges,",
-        "dithered outer shell, ends on the stone surface detail (no green, no blur)",
+        "beam: see-through warm trapezoid from the real emitter - dithered",
+        "boundary + checkerboard fill, stone shows through (no green, no blur)",
         "magnifier: hollow lens + 2x NEAREST stone-skin patch, content tracks lens",
         "semantics: beam OFF until the thumb presses the tail button (F03)",
     ]

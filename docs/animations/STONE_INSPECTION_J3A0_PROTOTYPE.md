@@ -35,17 +35,20 @@
 - 基准姿态沿用已验收的 P03 照射手（腕 `(316,116)`，手电旋转至发光端对准原石表面细节目标 `(247.3,133.5)`），表情 `focus_smile`，原石静置于 `(218,110)`。
 - **按钮语义**：按钮 = 手电尾帽红色像素簇（`prop_flashlight.png` 实测 `BUTTON_LOCAL`），经旋转矩阵变换到每帧的绝对位置；拇指为石板灰小椭圆 + 黑描边连线（配色同已验收的握持掌）。"关灯→按键→开灯"三态由程序化检查强制（`F01/F02/F03_beam_off`、`F03_thumb_press`、`F04+ beam_present`）。
 
-## 三、光束如何构成（像素梯形光束）
+## 三、光束如何构成（像素梯形光束，透明感版）
 
-- **起点**：真实发光端（灯头像素切片质心，`beam_origin_at_emitter` 检查实测偏差 2.6px ≤ 4）；起点前移 2px 让开灯面。
-- **几何**：短梯形/微锥形，总长 64px（止于原石表面，不是探照灯），发光端宽 6px，前端宽 30px（前端略宽于后端，`beam_trapezoid_front_wider` 检查强制：前端切片 45px > 尾端 14px）。
-- **三层色块**（由外到内）：
-  - 外层 `RGB(234,176,66)` 琥珀黄/橙黄 —— 全长；
-  - 中层 `RGB(247,205,110)` 暖黄 —— 85% 长度、72% 宽度；
-  - 内层 `RGB(255,238,196)` 浅米黄 —— 62% 长度、45% 宽度。
-- **边缘衰减**：宽度按 2px 台阶量化（锯齿状阶梯边缘），外层在奇数切片两侧内收 2px（交替抖动边界）；**无模糊 alpha、无柔焦羽化、无半透明**，全部硬 Alpha `{0,255}`。
+> SI 反馈修订：初版实心光束太密、盖住了后面的石头；第二轮把光束整体调淡并改为**稀疏透光填充**——硬 Alpha 下用"留缝"实现透明感，石头纹理与裂纹从光束像素的缝隙里透出。
+
+- **起点**：真实发光端（灯头像素切片质心，`beam_origin_at_emitter` 检查实测偏差 2.5px ≤ 4）；起点前移 2px 让开灯面。
+- **几何**：短梯形/微锥形，总长 63px（止于原石表面，不是探照灯），发光端宽 6px，前端宽 30px（前端略宽于后端，`beam_trapezoid_front_wider` 检查强制：前端切片跨度 28px > 尾端 8px）。
+- **三层色块**（由外到内，整体调淡）：
+  - 外层 `RGB(244,208,120)` 淡琥珀——**只画边界点**（每切片两端），奇数切片整条跳过 = 抖动虚线锥体轮廓；
+  - 中层 `RGB(252,228,168)` 淡暖黄——**棋盘格稀疏填充**（沿切片隔一像素画一点，约 50% 覆盖），石面从缝隙透出；
+  - 内芯 `RGB(255,244,220)` 近白米色——实心窄条（50% 长度、收窄），表示灯头最近处的亮。
+- **透明感量化**：`beam_see_through` 检查强制 光束像素数 / 实心锥面积 = 覆盖率 ≤ 0.55（当前实测 0.47，初版实心为 ~0.92）。
+- **边缘衰减**：宽度按 2px 台阶量化（锯齿阶梯），外层虚线 + 中层棋盘 = 稀疏衰减；**无模糊 alpha、无柔焦羽化、无半透明**，全部硬 Alpha `{0,255}`。
 - **点燃帧（F04）**：长度 45%、宽度 60% 的短光束 + 灯头 3 像素火花，与 F05 的稳定全光束形成"刚亮 → 稳定"的对比。
-- **光束语义**：终点落在**未加工原石的表面裂纹细节区**，F05/F06 在石面绘制受光亮斑（米黄+暖黄小椭圆 = 表面被照亮、细节更明显），F06 追加琥珀色观察点标记（沿用已验收语义）。**无任何绿色发光**（`fx_no_jade_green` 检查：六帧 fx 层绿色主导像素 = 0）。
+- **光束语义**：终点落在**未加工原石的表面裂纹细节区**，F05/F06 在石面绘制受光亮斑（近白+淡黄小椭圆 = 表面被照亮、细节更明显），F06 追加琥珀色观察点标记（沿用已验收语义）。**无任何绿色发光**（`fx_no_jade_green` 检查：六帧 fx 层绿色主导像素 = 0）。
 
 ## 四、放大镜局部放大如何实现
 
@@ -72,16 +75,17 @@
 5. **镜内放大倍率**：2× 已可读；3× 颗粒更粗、"放大感"更强，是否升级由研究者定。
 6. **点燃帧时长**：正式动画中 F04 短闪帧建议停留 80–120ms，需在整组时序里确认。
 
-## 七、程序化检查结果（21/21 PASS）
+## 七、程序化检查结果（22/22 PASS）
 
 ```
 hard_alpha_and_readable              PASS  all prototype PNGs decode, alpha in {0,255}
 output_isolation                     PASS  prototype dir disjoint from the accepted deliverable
 F01/F02/F03_beam_off                 PASS  OFF 帧光束像素 = 0
-F04/F05/F06_beam_present             PASS  ON 帧光束像素 281/1056/1039 >= 150
-beam_origin_at_emitter               PASS  beam start vs emitter off=2.6px <= 4
-beam_trapezoid_front_wider           PASS  front slice 45px > rear slice 14px
-beam_short_cone                      PASS  span 65px <= 68
+F04/F05/F06_beam_present             PASS  ON 帧光束像素 162/543/529 >= 150
+beam_origin_at_emitter               PASS  beam start vs emitter off=2.5px <= 4
+beam_trapezoid_front_wider           PASS  front spread 28px > rear spread 8px
+beam_short_cone                      PASS  span 63px <= 68
+beam_see_through                     PASS  coverage 0.47 <= 0.55（透明感门槛）
 F01_thumb_state                      PASS  thumb absent (nearest slate px 17.7px)
 F02_thumb_approach                   PASS  thumb tip 3.6px from button (approaching)
 F03_thumb_press                      PASS  thumb ON button 0.6px <= 2
@@ -92,7 +96,7 @@ lens_zoom_provenance                 PASS  lens content == 2x NEAREST stone crop
 lens_zoom_vs_opaque_diff             PASS  zoom vs opaque lens differing px = 436 >= 120
 lens_zoom_tracks_position            PASS  shifted-lens content == 2x crop at shifted target
 accepted_deliverable_untouched       PASS  accepted dir 119 PNGs, generator never writes there
-checks: 21/21 passed, 0 failed
+checks: 22/22 passed, 0 failed
 ```
 
 ## 八、边界确认

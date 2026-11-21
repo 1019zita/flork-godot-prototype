@@ -6,19 +6,19 @@
   ],
   "beam_palette_rgb": [
     [
-      234,
-      176,
-      66
+      244,
+      208,
+      120
     ],
     [
-      247,
-      205,
-      110
+      252,
+      228,
+      168
     ],
     [
       255,
-      238,
-      196
+      244,
+      220
     ]
   ],
   "beam": {
@@ -104,32 +104,37 @@
     },
     {
       "check": "F04_beam_present",
-      "detail": "state=ignite, beam px=281 >= 150",
+      "detail": "state=ignite, beam px=162 >= 150",
       "status": "PASS"
     },
     {
       "check": "F05_beam_present",
-      "detail": "state=on, beam px=1056 >= 150",
+      "detail": "state=on, beam px=543 >= 150",
       "status": "PASS"
     },
     {
       "check": "F06_beam_present",
-      "detail": "state=on, beam px=1039 >= 150",
+      "detail": "state=on, beam px=529 >= 150",
       "status": "PASS"
     },
     {
       "check": "beam_origin_at_emitter",
-      "detail": "beam start (290.9,121.7) vs emitter (294, 122) off=2.6px <= 4",
+      "detail": "beam start (291.1,122.2) vs emitter (294, 122) off=2.5px <= 4",
       "status": "PASS"
     },
     {
       "check": "beam_trapezoid_front_wider",
-      "detail": "front slice px=45 > rear slice px=14",
+      "detail": "front spread 28px > rear spread 8px",
       "status": "PASS"
     },
     {
       "check": "beam_short_cone",
-      "detail": "beam span 65px <= 68",
+      "detail": "beam span 63px <= 68",
+      "status": "PASS"
+    },
+    {
+      "check": "beam_see_through",
+      "detail": "beam px 543 / cone area 1152 = coverage 0.47 <= 0.55",
       "status": "PASS"
     },
     {
