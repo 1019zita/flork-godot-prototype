@@ -91,9 +91,10 @@
 
 ## 十、检查与测试结果
 
-生成器内置 14 项检查 **14/14 PASS**（帧序完整性 / 硬 Alpha / 开关灯语义 / 光束起点 / 透光覆盖率 / 石体支撑连续性 / 镜内内容来源与跟随 / P08 落位 / F064==P01 字节回接 / manifest 结构 / 输出隔离）；既有回归 15/15 PASS。完整检查明细见 `assets/animations/stone_inspection/j3a_production.json` 的 `checks` 字段。
+生成器内置 20 项检查 **20/20 PASS**（帧序完整性 / 硬 Alpha / 开关灯语义 / 光束起点 / 透光覆盖率 / 石体支撑连续性 / 镜内内容来源与跟随 / P08 落位 / F064–F067 桌面放大镜连续性（镜像朝向、本体存在、握持 ≤2px）/ F068==P01 字节回接 / manifest 结构 / 输出隔离）；既有回归 15/15 PASS。完整检查明细见 `assets/animations/stone_inspection/j3a_production.json` 的 `checks` 字段。
 
 ## 十一、边界确认
 
 - 未修改：冻结角色母版、`build_stone_cutting_v3.py`、`build_flork_expression_atlas.py`、`stone_cutting` 动作组、J2A 资产、已验收的 `stone_inspection_preview/` 关键姿态交付、AnimationController / AnimationRegistry、Godot 场景与 UI。
+- 研究者三轮反馈修订已并入：手部锚点驱动（贴物体）、透光光束、取消手电转向扫动、手部遮挡握持、气泡 6 帧弹跳、放大镜手柄全程朝右下（含桌面态）。
 - 已生成 manifest 但**未接入**桌宠默认行为主流程（等待研究者逐段验收后决定）。

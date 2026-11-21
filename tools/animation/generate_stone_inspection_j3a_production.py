@@ -535,7 +535,7 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         if not h or "role" not in h:
             continue
         role = h["role"]
-        if side == "r" and role in ("magnifier_handle", "magnifier_stow_grip"):
+        if side == "r" and role in ("magnifier_handle", "magnifier_stow_grip", "magnifier_handle_table"):
             continue  # resolved in the second pass, after the magnifier is placed
         if side == "l":
             if role == "stone_support":       # lower-left flank of this frame's silhouette
@@ -583,11 +583,7 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
                 handle = spec.get("_magnifier_handle_abs")
                 hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) - 4)
                 hands[side]["ang"] = math.pi / 2
-            elif role == "magnifier_handle_table":
-                handle = (MAG_TABLE[0] + int(kp.MAG["handle_grip_anchor"][0]),
-                          MAG_TABLE[1] + int(kp.MAG["handle_grip_anchor"][1]))
-                hands[side]["wrist"] = (handle[0], handle[1] - 2)
-                hands[side]["ang"] = math.pi / 2
+
             elif role == "magnifier_table_release":
                 handle_local = kp.mirror_point(kp.MAG["handle_grip_anchor"], kp.MAG["size"])
                 hands[side]["wrist"] = (int(MAG_TABLE[0] + handle_local[0]) - 26, MAG_TABLE[1] - 2)
@@ -618,6 +614,11 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
     elif spec.get("flash_table"):
         layers["table_props"].alpha_composite(kp.FLASH["img"], FLASH_TABLE)
         flash_meta = {"layer": "table", "pos": list(FLASH_TABLE), "deg": 0.0}
+    elif spec.get("flash_grip_table"):
+        # fresh composition: re-paste the tabletop flashlight body, otherwise it
+        # vanishes from the grip frame (review finding)
+        layers["table_props"].alpha_composite(kp.FLASH["img"], FLASH_TABLE)
+        flash_meta = {"layer": "table", "pos": list(FLASH_TABLE), "deg": 0.0, "gripped": True}
     meta["flashlight"] = flash_meta
 
     # --- beam ---------------------------------------------------------------
@@ -656,6 +657,7 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         layers["held_props"].alpha_composite(placed["held_img"], (0, 0))
         spec["_magnifier_handle_abs"] = placed["handle_abs"]
         mag_meta = {"layer": "held", "pos": list(placed["pos"]), "flip": flip, "zoom": False,
+                    "lens_center": list(placed["lens_center"]),
                     "handle_abs": [round(v, 1) for v in placed["handle_abs"]]}
     elif spec.get("magnifier_inspect") is not None:
         center, zoom = spec["magnifier_inspect"]
@@ -675,11 +677,14 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         mag_meta = {"layer": "table", "pos": list(MAG_TABLE), "flip": True, "zoom": False,
                     "handle_abs": [round(v, 1) for v in handle_abs]}
     elif spec.get("magnifier_grip_table"):
+        # fresh composition: the tabletop magnifier body must be re-pasted here,
+        # otherwise it vanishes from this frame (review finding)
+        layers["table_props"].alpha_composite(kp.flip_hard(kp.MAG["img"]), MAG_TABLE)
         handle_local = kp.mirror_point(kp.MAG["handle_grip_anchor"], kp.MAG["size"])
         handle_abs = (MAG_TABLE[0] + handle_local[0], MAG_TABLE[1] + handle_local[1])
         spec["_magnifier_handle_abs"] = handle_abs
-        mag_meta = {"layer": "table", "gripped": True,
-                    "handle_abs": [round(v, 1) for v in handle_abs]}
+        mag_meta = {"layer": "table", "pos": list(MAG_TABLE), "flip": True, "zoom": False,
+                    "gripped": True, "handle_abs": [round(v, 1) for v in handle_abs]}
     elif spec.get("magnifier_stow_release"):
         layers["rear_props"].alpha_composite(kp.flip_hard(kp.MAG["img"]), spec["magnifier_stow_release"])
         mag_meta = {"layer": "rear", "pos": list(spec["magnifier_stow_release"]), "flip": True, "zoom": False}
@@ -691,12 +696,19 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
         if not h or "role" not in h:
             continue
         role = h["role"]
-        if side == "r" and role in ("magnifier_handle", "magnifier_stow_grip"):
-            handle = spec.get("_magnifier_handle_abs")
+        if side == "r" and role in ("magnifier_handle", "magnifier_stow_grip", "magnifier_handle_table"):
+            handle = spec.get("_magnifier_handle_abs")  # always the flipped/actual anchor
             if handle:
-                dy = h.get("dy", -1) if role == "magnifier_handle" else -4
-                hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) + dy)
-                hands[side]["ang"] = AIM_HANG if role == "magnifier_handle" else math.pi / 2
+                if role == "magnifier_handle":
+                    dy = h.get("dy", -1)
+                    hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) + dy)
+                    hands[side]["ang"] = AIM_HANG
+                elif role == "magnifier_stow_grip":
+                    hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) - 4)
+                    hands[side]["ang"] = math.pi / 2
+                else:  # magnifier_handle_table
+                    hands[side]["wrist"] = (int(round(handle[0])), int(round(handle[1])) - 1)
+                    hands[side]["ang"] = math.pi / 2
 
     # --- thumb ------------------------------------------------------------------
     if spec.get("thumb"):
@@ -990,7 +1002,38 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
             and m["anchor"] == "bottom_center" and isinstance(m["base_fps"], int))
     require("manifest_structure", f"schema 1.0, one_shot, on_complete=idle, base_fps={m['base_fps']}", ok_m)
 
-    # 14. accepted deliverable is never written by this generator
+    # 14. magnifier tabletop continuity: F064/F065/F066 flipped, tabletop body
+    #     present in F064+F065 (magnifier AND flashlight), F065 grip within 2px of
+    #     the mirrored handle anchor, F066 handle on the lower-right
+    def _table_mag_present(r) -> bool:
+        tp = np.array(r["layers"]["table_props"])
+        region = tp[MAG_TABLE[1]:MAG_TABLE[1] + 36, MAG_TABLE[0]:MAG_TABLE[0] + 52, 3]
+        return int((region > 0).sum()) >= 300
+
+    def _table_flash_present(r) -> bool:
+        tp = np.array(r["layers"]["table_props"])
+        region = tp[FLASH_TABLE[1]:FLASH_TABLE[1] + 28, FLASH_TABLE[0]:FLASH_TABLE[0] + 56, 3]
+        return int((region > 0).sum()) >= 250
+
+    by_fid = {r["meta"]["global_fid"]: r for r in results}
+    for fid in ("F064", "F065"):
+        mm = by_fid[fid]["meta"]["magnifier"]
+        require(f"{fid}_magnifier_flipped_on_table",
+                f"flip={mm.get('flip')}, body present={_table_mag_present(by_fid[fid])}",
+                mm.get("flip") is True and _table_mag_present(by_fid[fid]))
+    for fid in ("F064", "F065"):
+        require(f"{fid}_flashlight_on_table", f"tabletop flashlight body present={_table_flash_present(by_fid[fid])}",
+                _table_flash_present(by_fid[fid]))
+    m65 = by_fid["F065"]["meta"]["magnifier"]
+    w65 = by_fid["F065"]["meta"]["hands"]["r"]["wrist"]
+    h65 = m65["handle_abs"]
+    d65 = math.hypot(w65[0] - h65[0], w65[1] - h65[1])
+    require("F065_grip_on_mirrored_handle", f"right wrist {w65} vs mirrored handle {h65} off={d65:.1f}px <= 2", d65 <= 2)
+    m66 = by_fid["F066"]["meta"]["magnifier"]
+    handle_right = m66["handle_abs"][0] > m66["lens_center"][0] if m66.get("lens_center") else False
+    require("F066_handle_lower_right", f"carry flip={m66.get('flip')}, handle x {m66['handle_abs'][0]} > lens x {m66.get('lens_center', [0])[0]}", m66.get("flip") is True and handle_right)
+
+    # 15. accepted deliverable is never written by this generator
     accepted_dir = ROOT / "assets/animations/stone_inspection_preview"
     disjoint = not str(OUT_DIR).startswith(str(accepted_dir))
     require("accepted_deliverable_untouched",

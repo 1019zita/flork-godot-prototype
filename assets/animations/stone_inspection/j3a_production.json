@@ -2984,6 +2984,10 @@
         ],
         "flip": false,
         "zoom": false,
+        "lens_center": [
+          298,
+          100
+        ],
         "handle_abs": [
           273.9,
           112.1
@@ -3027,6 +3031,10 @@
         ],
         "flip": false,
         "zoom": false,
+        "lens_center": [
+          285,
+          103
+        ],
         "handle_abs": [
           260.9,
           115.1
@@ -3070,6 +3078,10 @@
         ],
         "flip": false,
         "zoom": false,
+        "lens_center": [
+          266,
+          106
+        ],
         "handle_abs": [
           241.9,
           118.1
@@ -3782,10 +3794,24 @@
           133.5
         ]
       },
-      "flashlight": null,
+      "flashlight": {
+        "layer": "table",
+        "pos": [
+          300,
+          124
+        ],
+        "deg": 0.0,
+        "gripped": true
+      },
       "beam": null,
       "magnifier": {
         "layer": "table",
+        "pos": [
+          286,
+          124
+        ],
+        "flip": true,
+        "zoom": false,
         "gripped": true,
         "handle_abs": [
           329.1,
@@ -3801,8 +3827,8 @@
         },
         "r": {
           "wrist": [
-            293,
-            150
+            329,
+            151
           ]
         }
       },
@@ -3851,6 +3877,10 @@
         ],
         "flip": true,
         "zoom": false,
+        "lens_center": [
+          306,
+          104
+        ],
         "handle_abs": [
           330.1,
           116.1
@@ -4008,6 +4038,36 @@
     {
       "check": "manifest_structure",
       "detail": "schema 1.0, one_shot, on_complete=idle, base_fps=6",
+      "status": "PASS"
+    },
+    {
+      "check": "F064_magnifier_flipped_on_table",
+      "detail": "flip=True, body present=True",
+      "status": "PASS"
+    },
+    {
+      "check": "F065_magnifier_flipped_on_table",
+      "detail": "flip=True, body present=True",
+      "status": "PASS"
+    },
+    {
+      "check": "F064_flashlight_on_table",
+      "detail": "tabletop flashlight body present=True",
+      "status": "PASS"
+    },
+    {
+      "check": "F065_flashlight_on_table",
+      "detail": "tabletop flashlight body present=True",
+      "status": "PASS"
+    },
+    {
+      "check": "F065_grip_on_mirrored_handle",
+      "detail": "right wrist [329, 151] vs mirrored handle [329.1, 152.1] off=1.1px <= 2",
+      "status": "PASS"
+    },
+    {
+      "check": "F066_handle_lower_right",
+      "detail": "carry flip=True, handle x 330.1 > lens x 306",
       "status": "PASS"
     },
     {
