@@ -1,11 +1,13 @@
 # STONE_INSPECTION_REVIEW_FIX_01 — SI-01 鉴石关键姿态接触返修
 
+> **SI-02 取代说明（2026-11-21）**：本文档的接触几何、拆分结构、收纳遮挡与检查框架仍然有效；但被检对象已在后续轮 `STONE_INSPECTION_REVIEW_FIX_02.md` 中从开窗原石 `win_small_peek.png` 切换为未加工原石 `raw_medium_block.png`，"开窗中心 / beam_hits_window / lens_on_window / 绿色火花 / LOOKS GOOD" 等语义均已按"未加工原石鉴石"阶段重写。本文保留作为接触几何轮的返修记录，文中涉及开窗石的描述以 SI-02 文档为准。
+
 - 仓库：`1019zita/flork-godot-prototype`，PR #5，分支 `feat/stone-inspection-key-poses`
 - 基线：`f29dcb0`（首轮十个关键姿态原型）
 - 返修范围：仅修复首轮视觉验收的六项接触/朝向/收纳问题；不扩展动作组、不开始完整动画
 - 生成器：`tools/animation/generate_stone_inspection_key_poses.py`（重写）
 - 结果：12 个关键姿态（新增 P07B、P10B 辅助姿态），45/45 程序化检查通过，15/15 回归测试通过
-- 状态：**等待研究者重新视觉验收**，未合并
+- 状态：接触几何部分已被研究者接受；被检对象语义由 SI-02 修正
 
 ## 一、首轮问题与本轮处置总览
 
