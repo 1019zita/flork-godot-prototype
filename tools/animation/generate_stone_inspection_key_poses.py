@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Build the stone-inspection key-pose prototypes and audit sheets.
 
-Review-fix round SI-02. stone_inspection is the PRE-CUT appraisal step: the
+Review-fix metadata version SI-03 (rounds SI-01..SI-03 complete). stone_inspection is the PRE-CUT appraisal step: the
 boss shines a flashlight and peers through a magnifier at an UNCUT rough
 stone, judging the skin/cracks before any cutting or grinding happens. The
 inspected material therefore must NOT be the already-windowed
@@ -1194,7 +1194,7 @@ def make_hand_detail(pose_images: dict[str, Image.Image]) -> None:
     ]
     sheet = Image.new("RGBA", (20 + len(regions) * 345, 360), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((20, 14), "STONE INSPECTION HAND / PROP CONTACT (SI-02)", fill=(245, 248, 250, 255), font=default_font())
+    draw.text((20, 14), "STONE INSPECTION HAND / PROP CONTACT (SI-03 FINAL)", fill=(245, 248, 250, 255), font=default_font())
     for i, (label, image, box) in enumerate(regions):
         crop = image.crop(box).resize((320, 240), Image.Resampling.NEAREST)
         x = 20 + i * 345
@@ -1217,7 +1217,7 @@ def make_occlusion_sheet(pose_images: dict[str, Image.Image]) -> None:
     }
     sheet = Image.new("RGBA", (960, 420), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((20, 14), "STONE INSPECTION STORAGE OCCLUSION CHECK (SI-02, RAW STONE)", fill=(245, 248, 250, 255), font=default_font())
+    draw.text((20, 14), "STONE INSPECTION STORAGE OCCLUSION CHECK (SI-03 FINAL, RAW STONE)", fill=(245, 248, 250, 255), font=default_font())
     for i, pid in enumerate(("P02", "P07B", "P10")):
         x = 20 + i * 315
         thumb = pose_images[pid].resize((240, 140), Image.Resampling.NEAREST)
@@ -1233,7 +1233,7 @@ def make_storyboard_sheet(pose_images: dict[str, Image.Image]) -> None:
     rows = math.ceil(len(POSES) / 5)
     sheet = Image.new("RGBA", (5 * cell_w, 42 + rows * cell_h), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((18, 14), "STONE INSPECTION STORYBOARD · 12 KEY POSES (SI-02, RAW STONE)", fill=(245, 248, 250, 255), font=default_font())
+    draw.text((18, 14), "STONE INSPECTION STORYBOARD · 12 KEY POSES (SI-03 FINAL, RAW STONE)", fill=(245, 248, 250, 255), font=default_font())
     for index, pose in enumerate(POSES):
         row, col = divmod(index, 5)
         x = col * cell_w
@@ -1267,7 +1267,7 @@ def make_expression_options(pose_images: dict[str, Image.Image]) -> None:
     alternate_image = build_pose(alternate_pose)["frame"]
     sheet = Image.new("RGBA", (660, 230), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((18, 14), "P09 EXPRESSION CANDIDATES (PRELIMINARY VERDICT, SI-02)", fill=(245, 248, 250, 255), font=default_font())
+    draw.text((18, 14), "P09 EXPRESSION CANDIDATES (PRELIMINARY VERDICT, SI-03 FINAL)", fill=(245, 248, 250, 255), font=default_font())
     for i, (label, image) in enumerate((("happy · primary", pose_images["P09"]), ("confused · alternate", alternate_image))):
         thumb = image.resize((300, 175), Image.Resampling.NEAREST)
         x = 18 + i * 320
@@ -1283,7 +1283,7 @@ def make_material_semantics_sheet() -> None:
     cell = 300
     sheet = Image.new("RGBA", (3 * cell + 20, 300), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((18, 14), "STONE INSPECTION MATERIAL SEMANTICS (SI-02): UNCUT ROUGH STONE", fill=(245, 248, 250, 255), font=default_font())
+    draw.text((18, 14), "STONE INSPECTION MATERIAL SEMANTICS (SI-03 FINAL): UNCUT ROUGH STONE", fill=(245, 248, 250, 255), font=default_font())
 
     def cell_img(img: Image.Image) -> Image.Image:
         return img.resize((img.width * 4, img.height * 4), Image.Resampling.NEAREST)
@@ -1417,7 +1417,7 @@ def main() -> None:
         DOC_PREVIEW_DIR / "stone_inspection_overview.png",
         5,
         (300, 195),
-        "STONE INSPECTION · 12 KEY POSE OVERVIEW (SI-02, RAW STONE)",
+        "STONE INSPECTION · 12 KEY POSE OVERVIEW (SI-03 FINAL, RAW STONE)",
     )
     make_hand_detail(pose_images)
     make_occlusion_sheet(pose_images)
@@ -1429,7 +1429,7 @@ def main() -> None:
     (PREVIEW_DIR / "pose_layers.json").write_text(
         json.dumps({
             "canvas_size": list(CANVAS),
-            "review_fix": "SI-02",
+            "review_fix": "SI-03",
             "layer_order": [name for name, _role in LAYER_ROLES],
             "layer_roles": dict(LAYER_ROLES),
             "contact_model": {

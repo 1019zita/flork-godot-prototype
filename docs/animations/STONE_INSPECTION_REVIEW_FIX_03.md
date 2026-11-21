@@ -109,3 +109,5 @@ checks: 51/51 passed, 0 failed
 - 遗留问题清单（详见 REVIEW_FIX_02 第九节）：均不阻塞关键姿态冻结——Godot 导入测试未执行（环境无 Godot）、P05→P06 转腕中间帧待补、放大倍率/裂纹显著性等属后续逐帧阶段的调优项。
 
 **stone_inspection 关键姿态设计就此冻结，可进入下一阶段完整逐帧动画制作。**
+
+> **SI-04 后记（元数据收尾）**：生成器与 `pose_layers.json` 的版本标识由 SI-02 快照同步为 **SI-03**，六张当前状态预览图标题统一为 "SI-03 FINAL"（`stone_inspection_review_fix_before_after.png` 保留 SI-01→SI-02 历史对比语义，未改动）；Storyboard / Asset Spec 的交付表述同步为 SI-03 冻结版。验收复核：51/51 检查、15/15 回归、两次确定性重生成 119 张预览目录 PNG 逐字节一致、全部关键姿态/图层源/历史层/派生气泡 SHA-256 与 SI-03 基线完全一致（本轮 diff 仅含生成器版本字符串、6 张预览图、pose_layers.json 版本字段与文档表述）。

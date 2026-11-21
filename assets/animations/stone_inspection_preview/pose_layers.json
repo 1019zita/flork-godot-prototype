@@ -3,7 +3,7 @@
     480,
     280
   ],
-  "review_fix": "SI-02",
+  "review_fix": "SI-03",
   "layer_order": [
     "legs",
     "body",
