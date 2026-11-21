@@ -3747,17 +3747,17 @@
           286,
           124
         ],
-        "flip": false,
+        "flip": true,
         "zoom": false,
         "handle_abs": [
-          293.9,
+          329.1,
           152.1
         ]
       },
       "hands": {
         "r": {
           "wrist": [
-            302,
+            303,
             122
           ]
         }
@@ -3788,7 +3788,7 @@
         "layer": "table",
         "gripped": true,
         "handle_abs": [
-          293.9,
+          329.1,
           152.1
         ]
       },

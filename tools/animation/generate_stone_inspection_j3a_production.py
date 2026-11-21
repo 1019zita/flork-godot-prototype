@@ -589,7 +589,8 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
                 hands[side]["wrist"] = (handle[0], handle[1] - 2)
                 hands[side]["ang"] = math.pi / 2
             elif role == "magnifier_table_release":
-                hands[side]["wrist"] = (MAG_TABLE[0] + 16, MAG_TABLE[1] - 2)
+                handle_local = kp.mirror_point(kp.MAG["handle_grip_anchor"], kp.MAG["size"])
+                hands[side]["wrist"] = (int(MAG_TABLE[0] + handle_local[0]) - 26, MAG_TABLE[1] - 2)
                 hands[side]["ang"] = math.pi / 2
             elif role == "aim":
                 if spec.get("flash_carry") is not None:
@@ -665,15 +666,17 @@ def compose_frame(spec: dict[str, Any]) -> dict[str, Any]:
                     "zoom": placed["zoom"], "lens_center": list(center),
                     "handle_abs": [round(v, 1) for v in placed["handle_abs"]]}
     elif spec.get("magnifier_table"):
-        layers["table_props"].alpha_composite(kp.MAG["img"], MAG_TABLE)
-        handle_abs = (MAG_TABLE[0] + kp.MAG["handle_grip_anchor"][0],
-                      MAG_TABLE[1] + kp.MAG["handle_grip_anchor"][1])
+        # researcher revision: the handle keeps pointing to the lower-right for
+        # the whole animation - the tabletop magnifier uses the mirrored pose
+        layers["table_props"].alpha_composite(kp.flip_hard(kp.MAG["img"]), MAG_TABLE)
+        handle_local = kp.mirror_point(kp.MAG["handle_grip_anchor"], kp.MAG["size"])
+        handle_abs = (MAG_TABLE[0] + handle_local[0], MAG_TABLE[1] + handle_local[1])
         spec["_magnifier_handle_abs"] = handle_abs
-        mag_meta = {"layer": "table", "pos": list(MAG_TABLE), "flip": False, "zoom": False,
+        mag_meta = {"layer": "table", "pos": list(MAG_TABLE), "flip": True, "zoom": False,
                     "handle_abs": [round(v, 1) for v in handle_abs]}
     elif spec.get("magnifier_grip_table"):
-        handle_abs = (MAG_TABLE[0] + kp.MAG["handle_grip_anchor"][0],
-                      MAG_TABLE[1] + kp.MAG["handle_grip_anchor"][1])
+        handle_local = kp.mirror_point(kp.MAG["handle_grip_anchor"], kp.MAG["size"])
+        handle_abs = (MAG_TABLE[0] + handle_local[0], MAG_TABLE[1] + handle_local[1])
         spec["_magnifier_handle_abs"] = handle_abs
         mag_meta = {"layer": "table", "gripped": True,
                     "handle_abs": [round(v, 1) for v in handle_abs]}
