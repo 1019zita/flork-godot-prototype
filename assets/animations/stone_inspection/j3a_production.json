@@ -1,7 +1,9 @@
 {
   "stage": "J3-A",
   "base_fps": 6,
+  "frame_duration_ms": 167,
   "frame_count": 73,
+  "total_duration_ms": 12191,
   "segments": {
     "A": {
       "label": "取出手电（未开灯）"
@@ -16,10 +18,10 @@
       "label": "转石查看另一面"
     },
     "E": {
-      "label": "收手电 / 放回原石 / 取放大镜"
+      "label": "关灯放石 + 收手电回桌下 + 取放大镜"
     },
     "F": {
-      "label": "放大镜检查 + 初判 + 收回"
+      "label": "放大镜检查 + 初判 + 收放大镜回桌下"
     }
   },
   "frames": [
@@ -4566,7 +4568,22 @@
     },
     {
       "check": "manifest_structure",
-      "detail": "schema 1.0, one_shot, on_complete=idle, base_fps=6",
+      "detail": "schema 1.0, id=stone_inspection, one_shot, on_complete=idle, base_fps=6, hotkey='i', frames=73",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_frames_complete",
+      "detail": "73 ordered frame entries (frames/F001.png..frames/F073.png) match 73 produced frames",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_frames_valid",
+      "detail": "all 73 files resolve & exist, valid duration_ms=167, total_duration_ms=12191ms (12.191s)",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_negative_cases",
+      "detail": "8/8 invalid manifest cases rejected",
       "status": "PASS"
     },
     {

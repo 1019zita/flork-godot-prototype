@@ -1,9 +1,9 @@
 # STONE_INSPECTION_J3A0_PROTOTYPE — J3-A0 手电开灯 + 像素光束 + 放大镜局部放大试制
 
 - 仓库：`1019zita/flork-godot-prototype`
-- 分支：`feat/stone-inspection-j3a0-prototype`（自 PR #5 合并后的 main `a8d118c` 切出）
+- 分支：`feat/stone-inspection-j3a0-prototype`（自 PR #5 合并后的 main `a8d118c` 切出；已通过 PR #6 合并进入 `main`，合并提交 `c92e804`）
 - 基线：已验收的 `stone_inspection` 12 关键姿态（SI-03/SI-04 冻结版）
-- 性质：**试制验证轮（J3-A0）**——只验证两个增强效果是否成立，不是整组正式完工，不接 manifest、不接 Godot 状态机
+- 性质：**试制验证轮（J3-A0，已验收并合入 `main`）**——只验证两个增强效果是否成立，不是整组正式完工，不接 manifest、不接 Godot 状态机（正式 73 帧生产序列见 `docs/animations/STONE_INSPECTION_J3A_PRODUCTION.md`）
 
 ## 一、试制内容与目录
 
@@ -11,7 +11,7 @@
 |---|---|---|
 | A. 手电筒开灯动作 + 像素光束 | `assets/animations/stone_inspection_prototype/flashlight_toggle_test/` | F01–F06（每帧附独立 `fx/` 与 `arms/` 图层源） |
 | B. 放大镜局部 2× 放大 | `assets/animations/stone_inspection_prototype/magnifier_zoom_test/` | M01–M03（每帧附独立 `held/` 图层源） |
-| 元数据 | `assets/animations/stone_inspection_prototype/j3a0_frames.json` | 帧状态表 + 光束参数 + 21 项检查结果 |
+| 元数据 | `assets/animations/stone_inspection_prototype/j3a0_frames.json` | 帧状态表 + 光束参数 + 22 项检查结果 |
 
 预览图：
 
@@ -80,8 +80,8 @@
 ```
 hard_alpha_and_readable              PASS  all prototype PNGs decode, alpha in {0,255}
 output_isolation                     PASS  prototype dir disjoint from the accepted deliverable
-F01/F02/F03_beam_off                 PASS  OFF 帧光束像素 = 0
-F04/F05/F06_beam_present             PASS  ON 帧光束像素 162/543/529 >= 150
+F01/F02/F03_beam_off (3 项)          PASS  OFF 帧光束像素 = 0
+F04/F05/F06_beam_present (3 项)      PASS  ON 帧光束像素 162/543/529 >= 150
 beam_origin_at_emitter               PASS  beam start vs emitter off=2.5px <= 4
 beam_trapezoid_front_wider           PASS  front spread 28px > rear spread 8px
 beam_short_cone                      PASS  span 63px <= 68

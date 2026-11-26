@@ -5,8 +5,12 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 本工程为 Flork 桌宠的**唯一正式开发主线**与动画研发平台，已完成数据驱动动画注册系统、像素级鼠标穿透、透明无边框置顶窗口、非均匀帧时长控制、深嘴腔表情体系与完整切石动作链路流转。
 
 > **当前项目状态**
-> - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（已通过 PR #1 合并进入 `main`，合并提交 `0819603`）
-> - **下一阶段方向**：`NEXT: NEW ACTION GROUPS`（切石 V3 作为稳定基线冻结保留，后续聚焦全新动作组开发）
+> - **已合入 `main`（冻结基线与已完成阶段）**：
+>   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603`、PR #2 `0188097`）
+>   - **玉石加工系统设计（Phase J0/J1）与试点素材（Phase J2A）**：已合入 `main`（PR #3 `58a8a86`、PR #4 `20576f7`）
+>   - **鉴石关键姿态原型（PR #5）与 J3-A0 特效试制原型（PR #6）**：已验收并合入 `main`（PR #5 `a8d118c`、PR #6 `c92e804`）
+> - **当前 PR #7 已实现（仍待审查／未合入 `main`）**：
+>   - **`stone_inspection`（J3-A 正式生产）**：73 帧 / 584 张分层源图 / `6 fps`（实测总时长 `12191 ms`）/ 手动快捷键 `i` 与动态 HUD 入口，不改变默认点击触发切石 V3 的行为；处于待审查状态，尚未合并。
 
 ---
 
@@ -25,10 +29,11 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 | **`idle`** | 10 帧无缝循环待机 | **FROZEN / ACCEPTED** | 原始 G0/G2 冻结基线，禁止修改 |
 | **`stone_cutting`（G0/G2 初版）** | `stone_cutting` + `stone_showcase` + `stone_cutting_return` | **FROZEN / ACCEPTED** | 历史冻结基线，禁止修改 |
 | **`stone_cutting_v2` 系列** | 32 帧 Base + 5 组 Showcase（各 7 帧）+ 7 帧 Return（共 74 帧） | **FROZEN / ACCEPTED** | 已验收稳定参考版本，禁止修改 |
-| **`stone_cutting_v3` 系列** | **56 帧 Base + 10 组 Showcase（各 12 帧，共 120 帧）+ 12 帧 Return，总计 188 帧** | **FROZEN / ACCEPTED / MAIN** | PR #1 已合入 `main`（`0819603`）；Godot 加权随机抽样；自动动作链路 `Base → Showcase → Return → Idle`（单次 80 帧 / 13.07s）；自动化 QA 报告记录 **15/15 PASS** |
-| **新动作组（待规划/开发）** | 见 `docs/NEW_SESSION_HANDOFF.md` | **NEXT: NEW ACTION GROUPS** | 尚未开发；必须在独立目录/分支推进，严禁影响现有切石动画 |
+| **`stone_cutting_v3` 系列** | **56 帧 Base + 10 组 Showcase（各 12 帧，共 120 帧）+ 12 帧 Return，总计 188 帧** | **FROZEN / ACCEPTED / MAIN** | PR #1 (`0819603`) / PR #2 (`0188097`) 已合入 `main`；Godot 加权随机抽样；自动动作链路 `Base → Showcase → Return → Idle`（单次 80 帧 / 13.07s）；自动化 QA 报告记录 **15/15 PASS** |
+| **`stone_inspection`（鉴石原型与 J3-A 正式版）** | 关键姿态原型 `stone_inspection_preview/`（12 姿态）+ J3-A0 特效原型 `stone_inspection_prototype/`；正式版 `stone_inspection/`（**73 帧** / 584 张分层源图，A10/B8/C10/D9/E16/F20，`6 fps` / `12191 ms`） | **原型已合入 `main`；正式版在 PR #7 待审查／未合并** | 原型经 PR #5 (`a8d118c`)、PR #6 (`c92e804`) 合入 `main`；73 帧正式版在当前 PR #7 实现并补齐 73 条 `frames` 清单与 Godot 4.7.2 无头运行时验证，手动快捷键 `i`，不改动默认切石 V3 触发，仍待本机目视审查后合并 |
+| **其余新动作组（待规划/开发）** | 见 `docs/NEW_SESSION_HANDOFF.md`（`jade_polishing`、`greet_customer`、`celebrate_sale`、`cleaning_stall`） | **NEXT: NEW ACTION GROUPS** | 尚未开发；必须在独立目录/分支推进，严禁影响现有切石与冻结资产 |
 
-> **冻结保护规则**：`stone_cutting_v3` 及其前代基线（V2、G0/G2、`idle`、`assets/characters/locked/`）均已正式冻结。**后续如需升级或调整，只允许通过新版本目录或独立开发分支进行，不得直接覆盖已冻结资产。**
+> **冻结保护规则**：`stone_cutting_v3` 及其前代基线（V2、G0/G2、`idle`、`assets/characters/locked/`）以及已验收的关键姿态/特效原型均已冻结保留。**后续如需升级或调整，只允许通过新版本目录或独立开发分支进行，不得直接覆盖已冻结资产。**
 
 ### 核心文档索引
 
@@ -36,6 +41,8 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 - **V3 最终视觉验收与 QA 报告**：[`docs/STONE_CUTTING_V3_VISUAL_QA_REPORT.md`](docs/STONE_CUTTING_V3_VISUAL_QA_REPORT.md)
 - **V3 总体架构与分支说明**：[`docs/STONE_CUTTING_V3_REPORT.md`](docs/STONE_CUTTING_V3_REPORT.md)
 - **面部与嘴部物理逻辑规范**：[`docs/FLORK_FACE_AND_MOUTH_GUIDE.md`](docs/FLORK_FACE_AND_MOUTH_GUIDE.md)
+- **鉴石 J3-A0 特效原型报告（PR #6 已合入 `main`）**：[`docs/animations/STONE_INSPECTION_J3A0_PROTOTYPE.md`](docs/animations/STONE_INSPECTION_J3A0_PROTOTYPE.md)
+- **鉴石 J3-A 73 帧正式生产说明（PR #7 待审查）**：[`docs/animations/STONE_INSPECTION_J3A_PRODUCTION.md`](docs/animations/STONE_INSPECTION_J3A_PRODUCTION.md)
 - **下一阶段新动作组交接指引**：[`docs/NEW_SESSION_HANDOFF.md`](docs/NEW_SESSION_HANDOFF.md)
 - **V3 历史视觉审计记录（归档）**：[`docs/V3_VISUAL_AUDIT_START_HERE.md`](docs/V3_VISUAL_AUDIT_START_HERE.md)
 

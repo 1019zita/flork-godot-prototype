@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
 """J3-A production: full stone_inspection frame-by-frame animation.
 
-Produces the complete 64-frame one-shot (segments A-F) from the accepted
-key-pose design and the J3-A0 confirmed FX rules, using per-frame parameter
-composition — every frame re-renders arms, grips, stone orientation, beam,
-magnifier lens content and occlusion from its own pose parameters; nothing
-is pixel-interpolated between poses.
+Produces the complete 73-frame one-shot (segments A-F: A10, B8, C10, D9, E16, F20)
+from the accepted key-pose design and the J3-A0 confirmed FX rules, using
+per-frame parameter composition — every frame re-renders arms, grips, stone
+orientation, beam, magnifier lens content and occlusion from its own pose
+parameters; nothing is pixel-interpolated between poses.
+
+Tool lifecycle follows J3-A1 (stowed behind table -> drawing -> held ->
+drawing -> stowed behind table; flashlight returns to stowed before the
+magnifier is drawn; neither tool ever rests on the tabletop).
 
 Read-only imports the frozen key-pose generator for measured anchors and
 composition primitives. Writes ONLY into assets/animations/stone_inspection/
-(frames/, layers/, manifest.json) and the j3a production previews — the
-accepted stone_inspection_preview/ deliverable is never touched.
+(frames/, layers/, manifest.json, j3a_production.json) and the j3a production
+previews — the accepted stone_inspection_preview/ deliverable is never touched.
 """
 
 from __future__ import annotations
@@ -258,10 +262,10 @@ def lens_over_stone(lens_center: tuple[float, float], stone_pos: tuple[int, int]
 
 
 # ---------------------------------------------------------------------------
-# frame table — 64 frames, six segments, explicit per-frame parameters
+# frame table — 73 frames (A10, B8, C10, D9, E16, F20), explicit per-frame params
 # ---------------------------------------------------------------------------
 
-# --- frame table — 64 frames, six segments, anchor-driven hands -------------
+# --- frame table — 73 frames, six segments, anchor-driven hands -------------
 #
 # Hand rules (anchor-driven: wrists are derived from the object's own
 # per-frame geometry so hands stay glued to what they hold):
@@ -870,6 +874,94 @@ def _green_dominant(arr: np.ndarray) -> np.ndarray:
     return (arr[:, :, 3] > 0) & (g - np.maximum(r, b) >= 15) & (g >= 60)
 
 
+def validate_manifest_for_registry(
+    manifest_data: Any,
+    anim_dir: Path,
+    expected_files: list[str] | None = None,
+    assets_root: Path | None = None,
+) -> tuple[bool, list[str], int]:
+    """Validate a manifest dict against scripts/animation_registry.gd rules.
+
+    Returns (ok, errors, total_duration_ms).
+    """
+    errors: list[str] = []
+    if not isinstance(manifest_data, dict):
+        return False, ["manifest root must be a JSON object"], 0
+
+    anim_id = str(manifest_data.get("id", "")).strip()
+    if not anim_id:
+        errors.append("missing or empty 'id'")
+
+    playback_mode = str(manifest_data.get("playback_mode", "")).strip()
+    if playback_mode not in ("loop", "one_shot", "hold"):
+        errors.append(f"invalid playback_mode '{playback_mode}'")
+
+    base_fps = manifest_data.get("base_fps", 8.0)
+    if isinstance(base_fps, bool) or not isinstance(base_fps, (int, float)) or float(base_fps) <= 0.0:
+        errors.append(f"invalid base_fps {base_fps!r} (must be > 0)")
+
+    raw_frames = manifest_data.get("frames")
+    if not isinstance(raw_frames, list) or len(raw_frames) == 0:
+        errors.append("'frames' must be a non-empty array")
+        return False, errors, 0
+
+    expected_size = manifest_data.get("canvas_size")
+    check_size = (
+        isinstance(expected_size, list)
+        and len(expected_size) == 2
+        and all(not isinstance(v, bool) and isinstance(v, int) and v > 0 for v in expected_size)
+    )
+    resolved_root = (assets_root or (ROOT / "assets")).resolve()
+    resolved_anim_dir = anim_dir.resolve()
+    total_duration_ms = 0
+    seen_files: list[str] = []
+
+    for idx, fr in enumerate(raw_frames, start=1):
+        if not isinstance(fr, dict):
+            errors.append(f"frame {idx} must be an object")
+            continue
+
+        raw_file = fr.get("file")
+        if not isinstance(raw_file, str) or not raw_file.strip():
+            errors.append(f"frame {idx} missing non-empty 'file'")
+            continue
+        rel_file = raw_file.strip().replace("\\", "/")
+        if rel_file.startswith("/") or ":" in rel_file:
+            errors.append(f"frame {idx} invalid path '{rel_file}'")
+            continue
+
+        resolved_path = (resolved_anim_dir / rel_file).resolve()
+        try:
+            resolved_path.relative_to(resolved_root)
+        except ValueError:
+            errors.append(f"frame {idx} path escapes assets root: '{rel_file}'")
+            continue
+
+        if not resolved_path.is_file():
+            errors.append(f"frame {idx} file not found: '{rel_file}'")
+            continue
+
+        dur_val = fr.get("duration_ms")
+        if isinstance(dur_val, bool) or not isinstance(dur_val, (int, float)) or float(dur_val) <= 0.0:
+            errors.append(f"frame {idx} invalid duration_ms={dur_val!r} (must be > 0)")
+            continue
+        dur_ms = int(round(float(dur_val)))
+        total_duration_ms += dur_ms
+        seen_files.append(rel_file)
+
+        if check_size:
+            with Image.open(resolved_path) as im:
+                if list(im.size) != expected_size:
+                    errors.append(f"frame {idx} size {list(im.size)} != canvas_size {expected_size}")
+
+    if expected_files is not None and seen_files != expected_files:
+        errors.append(
+            f"frame file list mismatch: got {len(seen_files)} entries, expected {len(expected_files)} ordered entries"
+        )
+
+    return len(errors) == 0, errors, total_duration_ms
+
+
 def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckReport:
     report = CheckReport()
 
@@ -1034,12 +1126,85 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     last = (FRAMES_DIR / f"F{len(results):03d}.png").read_bytes()
     require("idle_handoff", f"F{len(results):03d} == P01 bytes", last == p01)
 
-    # 13. manifest structure
+    # 13. manifest structure & AnimationRegistry contract checks
     m = json.loads(manifest_path.read_text(encoding="utf-8"))
-    ok_m = (m["schema_version"] == "1.0" and m["playback_mode"] == "one_shot"
-            and m["on_complete"] == "idle" and m["canvas_size"] == [480, 280]
-            and m["anchor"] == "bottom_center" and isinstance(m["base_fps"], int))
-    require("manifest_structure", f"schema 1.0, one_shot, on_complete=idle, base_fps={m['base_fps']}", ok_m)
+    trig = m.get("trigger") if isinstance(m.get("trigger"), dict) else {}
+    ok_m = (
+        m.get("schema_version") == "1.0"
+        and m.get("id") == "stone_inspection"
+        and m.get("playback_mode") == "one_shot"
+        and m.get("on_complete") == "idle"
+        and m.get("canvas_size") == [480, 280]
+        and m.get("logical_size") == [480, 280]
+        and m.get("anchor") == "bottom_center"
+        and not isinstance(m.get("base_fps"), bool)
+        and isinstance(m.get("base_fps"), int)
+        and m.get("base_fps") > 0
+        and trig.get("type") == "manual"
+        and trig.get("hotkey") == "i"
+        and trig.get("ui_visible") is True
+        and isinstance(m.get("frames"), list)
+        and len(m.get("frames")) > 0
+    )
+    require(
+        "manifest_structure",
+        f"schema 1.0, id=stone_inspection, one_shot, on_complete=idle, base_fps={m.get('base_fps')}, hotkey={trig.get('hotkey')!r}, frames={len(m.get('frames', [])) if isinstance(m.get('frames'), list) else 'missing'}",
+        ok_m,
+    )
+
+    expected_frame_files = [f"frames/{r['meta']['global_fid']}.png" for r in results]
+    actual_frame_files = [
+        fr.get("file") if isinstance(fr, dict) else None
+        for fr in (m.get("frames") if isinstance(m.get("frames"), list) else [])
+    ]
+    frames_complete_ok = (
+        len(actual_frame_files) == len(results) == 73
+        and actual_frame_files == expected_frame_files
+    )
+    require(
+        "manifest_frames_complete",
+        f"{len(actual_frame_files)} ordered frame entries ({actual_frame_files[0] if actual_frame_files else 'none'}..{actual_frame_files[-1] if actual_frame_files else 'none'}) match {len(results)} produced frames",
+        frames_complete_ok,
+    )
+
+    reg_ok, reg_errors, total_ms = validate_manifest_for_registry(m, OUT_DIR, expected_files=expected_frame_files)
+    expected_total_ms = sum(
+        int(round(float(fr["duration_ms"])))
+        for fr in (m.get("frames") if isinstance(m.get("frames"), list) else [])
+        if isinstance(fr, dict) and not isinstance(fr.get("duration_ms"), bool) and isinstance(fr.get("duration_ms"), (int, float))
+    )
+    total_ok = reg_ok and total_ms == expected_total_ms and total_ms == len(results) * BASE_MS
+    require(
+        "manifest_frames_valid",
+        f"all {len(results)} files resolve & exist, valid duration_ms={BASE_MS}, total_duration_ms={total_ms}ms ({total_ms / 1000:.3f}s)"
+        if total_ok
+        else f"errors={reg_errors}, total_ms={total_ms}, expected_total_ms={expected_total_ms}",
+        total_ok,
+    )
+
+    # negative-case self-check: validator must reject missing/empty frames, missing file, invalid duration_ms
+    neg_cases: list[tuple[str, dict[str, Any]]] = [
+        ("missing_frames", {k: v for k, v in m.items() if k != "frames"}),
+        ("empty_frames", {**m, "frames": []}),
+        ("missing_file", {**m, "frames": [{"duration_ms": BASE_MS}]}),
+        ("zero_duration", {**m, "frames": [{"file": "frames/F001.png", "duration_ms": 0}]}),
+        ("negative_duration", {**m, "frames": [{"file": "frames/F001.png", "duration_ms": -10}]}),
+        ("non_numeric_duration", {**m, "frames": [{"file": "frames/F001.png", "duration_ms": "167"}]}),
+        ("bool_duration", {**m, "frames": [{"file": "frames/F001.png", "duration_ms": True}]}),
+        ("missing_png_file", {**m, "frames": [{"file": "frames/F999.png", "duration_ms": BASE_MS}]}),
+    ]
+    neg_failed: list[str] = []
+    for case_name, bad_manifest in neg_cases:
+        c_ok, _c_errs, _c_ms = validate_manifest_for_registry(bad_manifest, OUT_DIR)
+        if c_ok:
+            neg_failed.append(case_name)
+    require(
+        "manifest_negative_cases",
+        f"{len(neg_cases) - len(neg_failed)}/{len(neg_cases)} invalid manifest cases rejected"
+        if not neg_failed
+        else f"unexpectedly accepted: {neg_failed}",
+        not neg_failed,
+    )
 
     # 14. J3-A1 tool lifecycle: no table placement, valid states, continuity, order
     VALID_TOOL_STATES = {"stowed", "drawing", "held"}
@@ -1098,7 +1263,7 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     bad_flip = [r["meta"]["global_fid"] for r in mg_visible if r["meta"]["magnifier"].get("flip") is not True]
     require("magnifier_flip_continuity", f"{len(mg_visible)} visible magnifier frames, non-mirrored: {bad_flip or 'none'}", not bad_flip)
 
-    # 15. accepted deliverable is never written by this generator    # 15. accepted deliverable is never written by this generator
+    # 15. accepted deliverable is never written by this generator
     accepted_dir = ROOT / "assets/animations/stone_inspection_preview"
     disjoint = not str(OUT_DIR).startswith(str(accepted_dir))
     require("accepted_deliverable_untouched",
@@ -1116,24 +1281,35 @@ def alpha_of(layer: Image.Image) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 SEGMENT_META = [
-    ("A", "取出手电（未开灯）", "idle reach, hook, lift, carry, rotate to aim hold"),
+    ("A", "取出手电（未开灯）", "idle reach, hook, lift from storage (already aimed), carry up-right to aim hold"),
     ("B", "按键开灯 + 初步照射", "thumb approach/press, ignite, stable beam, skin pan, detail lock"),
     ("C", "托石 + 打灯观察", "left hand scoops the stone up, beam follows the rising stone"),
     ("D", "转石查看另一面", "genuine 30-degree-step rotation 0-180, beam re-aims each step"),
-    ("E", "收手电 / 放回原石 / 取放大镜", "second press toggles the beam off, tools and stone stowed, magnifier drawn"),
-    ("F", "放大镜检查 + 初判 + 收回", "lens pans over the skin with 2x zoom, PROMISING?, stow, idle"),
+    ("E", "关灯放石 + 收手电回桌下 + 取放大镜", "second press toggles beam off, stone set down, flashlight stowed behind table, magnifier drawn"),
+    ("F", "放大镜检查 + 初判 + 收放大镜回桌下", "lens pans over skin with 2x zoom, PROMISING? (6f), magnifier stowed behind table, idle"),
 ]
 
 
 def write_manifest(results: list[dict[str, Any]]) -> Path:
+    frames_entries = [
+        {
+            "file": f"frames/{r['meta']['global_fid']}.png",
+            "duration_ms": BASE_MS,
+            "phase": r["meta"]["seg_fid"],
+        }
+        for r in results
+    ]
+    total_duration_ms = sum(fr["duration_ms"] for fr in frames_entries)
     manifest = {
         "schema_version": "1.0",
         "id": "stone_inspection",
         "display_name": "鉴石（未加工原石打灯与放大观察）",
-        "description": ("64 帧 one_shot 鉴石动作：取出未开灯手电、拇指按尾帽开关点亮、"
+        "description": (f"{len(results)} 帧 one_shot 鉴石动作（{BASE_FPS} fps，实测总时长 {total_duration_ms} ms / 约 {total_duration_ms / 1000:.2f} 秒）："
+                        "自桌下取出未开灯手电、拇指按尾帽开关点亮、"
                         "透光像素梯形光束照射未加工原石表面、左手托起原石、30 度步进转石查看另一面、"
-                        "第二按关闭光束、放回原石、取出放大镜以 2x 局部放大查看皮壳细节、"
-                        "PROMISING? 初步判断后双手收纳工具并回到 idle。"),
+                        "第二按关闭光束、放回原石并将手电直接收回桌下、"
+                        "再从桌下取出放大镜以 2x 局部放大查看皮壳细节、"
+                        "PROMISING? 初步判断（6 帧弹跳）后将放大镜直接收回桌下并回到 idle（全程工具不放桌面）。"),
         "playback_mode": "one_shot",
         "base_fps": BASE_FPS,
         "priority": 12,
@@ -1143,6 +1319,7 @@ def write_manifest(results: list[dict[str, Any]]) -> Path:
         "logical_size": [480, 280],
         "anchor": "bottom_center",
         "trigger": {"type": "manual", "hotkey": "i", "ui_visible": True, "order": 17},
+        "frames": frames_entries,
         "segments": {seg: {"frames": f"{seg}01-{seg}{sum(1 for r in results if r['meta']['seg'] == seg):02d}",
                            "label": label, "note": note}
                      for seg, label, note in SEGMENT_META},
@@ -1164,7 +1341,7 @@ def make_contact_sheet(results: list[dict[str, Any]]) -> None:
     rows = math.ceil(len(results) / cols)
     sheet = Image.new("RGBA", (cols * cell_w, 42 + rows * cell_h), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((18, 14), "STONE INSPECTION J3-A · 64-FRAME CONTACT SHEET (segments A-F)", fill=(245, 248, 250, 255), font=default_font())
+    draw.text((18, 14), f"STONE INSPECTION J3-A · {len(results)}-FRAME CONTACT SHEET (segments A-F)", fill=(245, 248, 250, 255), font=default_font())
     for i, r in enumerate(results):
         row, col = divmod(i, cols)
         x, y = col * cell_w, 42 + row * cell_h
@@ -1178,7 +1355,7 @@ def make_segment_breakdown(results: list[dict[str, Any]]) -> None:
     row_h = 150
     sheet = Image.new("RGBA", (1060, 42 + len(SEGMENT_META) * row_h), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((18, 14), "STONE INSPECTION J3-A · SEGMENT BREAKDOWN", fill=(245, 248, 250, 255), font=default_font())
+    draw.text((18, 14), f"STONE INSPECTION J3-A · SEGMENT BREAKDOWN ({len(results)} FRAMES)", fill=(245, 248, 250, 255), font=default_font())
     for ridx, (seg, label, note) in enumerate(SEGMENT_META):
         seg_results = [r for r in results if r["meta"]["seg"] == seg]
         y = 42 + ridx * row_h
@@ -1224,6 +1401,8 @@ def main() -> None:
         results.append(art)
 
     manifest_path = write_manifest(results)
+    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    total_duration_ms = sum(int(round(float(fr["duration_ms"]))) for fr in manifest_data["frames"])
     report = run_checks(results, manifest_path)
 
     make_contact_sheet(results)
@@ -1233,7 +1412,9 @@ def main() -> None:
     (OUT_DIR / "j3a_production.json").write_text(json.dumps({
         "stage": "J3-A",
         "base_fps": BASE_FPS,
+        "frame_duration_ms": BASE_MS,
         "frame_count": len(results),
+        "total_duration_ms": total_duration_ms,
         "segments": {seg: {"label": label} for seg, label, _n in SEGMENT_META},
         "frames": [r["meta"] for r in results],
         "checks": report.rows,
