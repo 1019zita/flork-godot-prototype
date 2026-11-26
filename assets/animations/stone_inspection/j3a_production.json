@@ -1,0 +1,4630 @@
+{
+  "stage": "J3-A",
+  "base_fps": 6,
+  "frame_duration_ms": 167,
+  "frame_count": 73,
+  "total_duration_ms": 12191,
+  "segments": {
+    "A": {
+      "label": "取出手电（未开灯）"
+    },
+    "B": {
+      "label": "按键开灯 + 初步照射"
+    },
+    "C": {
+      "label": "托石 + 打灯观察"
+    },
+    "D": {
+      "label": "转石查看另一面"
+    },
+    "E": {
+      "label": "关灯放石 + 收手电回桌下 + 取放大镜"
+    },
+    "F": {
+      "label": "放大镜检查 + 初判 + 收放大镜回桌下"
+    }
+  },
+  "frames": [
+    {
+      "seg": "A",
+      "fid": "A01",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "stowed"
+      },
+      "hands": {},
+      "thumbs": {},
+      "global_fid": "F001",
+      "seg_fid": "A01"
+    },
+    {
+      "seg": "A",
+      "fid": "A02",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "rear",
+        "pos": [
+          240,
+          106
+        ],
+        "deg": 0.0
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "drawing",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            278,
+            104
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F002",
+      "seg_fid": "A02"
+    },
+    {
+      "seg": "A",
+      "fid": "A03",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "rear",
+        "pos": [
+          240,
+          106
+        ],
+        "deg": 0.0
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "drawing",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            268,
+            112
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F003",
+      "seg_fid": "A03"
+    },
+    {
+      "seg": "A",
+      "fid": "A04",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "rear",
+        "pos": [
+          240,
+          106
+        ],
+        "deg": 0.0
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "drawing",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            265,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F004",
+      "seg_fid": "A04"
+    },
+    {
+      "seg": "A",
+      "fid": "A05",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "rear",
+        "pos": [
+          240,
+          98
+        ],
+        "deg": 0.0
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "drawing",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            265,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F005",
+      "seg_fid": "A05"
+    },
+    {
+      "seg": "A",
+      "fid": "A06",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F006",
+      "seg_fid": "A06"
+    },
+    {
+      "seg": "A",
+      "fid": "A07",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F007",
+      "seg_fid": "A07"
+    },
+    {
+      "seg": "A",
+      "fid": "A08",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F008",
+      "seg_fid": "A08"
+    },
+    {
+      "seg": "A",
+      "fid": "A09",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F009",
+      "seg_fid": "A09"
+    },
+    {
+      "seg": "A",
+      "fid": "A10",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F010",
+      "seg_fid": "A10"
+    },
+    {
+      "seg": "B",
+      "fid": "B01",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            332,
+            113
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 6.1
+        }
+      },
+      "global_fid": "F011",
+      "seg_fid": "B01"
+    },
+    {
+      "seg": "B",
+      "fid": "B02",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F012",
+      "seg_fid": "B02"
+    },
+    {
+      "seg": "B",
+      "fid": "B03",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F013",
+      "seg_fid": "B03"
+    },
+    {
+      "seg": "B",
+      "fid": "B04",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          133.5
+        ],
+        "emitter_abs": [
+          293.5,
+          121.5
+        ],
+        "unit": [
+          -0.968,
+          0.252
+        ],
+        "ignite": true
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F014",
+      "seg_fid": "B04"
+    },
+    {
+      "seg": "B",
+      "fid": "B05",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          133.5
+        ],
+        "emitter_abs": [
+          293.5,
+          121.5
+        ],
+        "unit": [
+          -0.968,
+          0.252
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F015",
+      "seg_fid": "B05"
+    },
+    {
+      "seg": "B",
+      "fid": "B06",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          100
+        ],
+        "deg": -166.8,
+        "grip_abs": [
+          315.59262111691896,
+          116.34412697086454
+        ],
+        "emitter_abs": [
+          293.63972761849453,
+          123.20440618912215
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          252,
+          136
+        ],
+        "emitter_abs": [
+          293.6,
+          123.2
+        ],
+        "unit": [
+          -0.956,
+          0.294
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            337.7,
+            111.8
+          ],
+          "tip_dist": 0.3
+        }
+      },
+      "global_fid": "F016",
+      "seg_fid": "B06"
+    },
+    {
+      "seg": "B",
+      "fid": "B07",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          100
+        ],
+        "deg": -167.8,
+        "grip_abs": [
+          315.65686108406413,
+          115.83753896349587
+        ],
+        "emitter_abs": [
+          293.5869212809014,
+          122.31138797242362
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          241,
+          138
+        ],
+        "emitter_abs": [
+          293.6,
+          122.3
+        ],
+        "unit": [
+          -0.958,
+          0.286
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            337.8,
+            111.7
+          ],
+          "tip_dist": 0.3
+        }
+      },
+      "global_fid": "F017",
+      "seg_fid": "B07"
+    },
+    {
+      "seg": "B",
+      "fid": "B08",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          133.5
+        ],
+        "emitter_abs": [
+          293.5,
+          121.5
+        ],
+        "unit": [
+          -0.968,
+          0.252
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F018",
+      "seg_fid": "B08"
+    },
+    {
+      "seg": "C",
+      "fid": "C01",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          133.5
+        ],
+        "emitter_abs": [
+          293.5,
+          121.5
+        ],
+        "unit": [
+          -0.968,
+          0.252
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            149
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F019",
+      "seg_fid": "C01"
+    },
+    {
+      "seg": "C",
+      "fid": "C02",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          133.5
+        ],
+        "emitter_abs": [
+          293.5,
+          121.5
+        ],
+        "unit": [
+          -0.968,
+          0.252
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            227,
+            125
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F020",
+      "seg_fid": "C02"
+    },
+    {
+      "seg": "C",
+      "fid": "C03",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          101
+        ],
+        "deg": -169.8,
+        "grip_abs": [
+          315.7859538491154,
+          115.82773238926791
+        ],
+        "emitter_abs": [
+          293.5018712707815,
+          121.52094128650845
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          133.5
+        ],
+        "emitter_abs": [
+          293.5,
+          121.5
+        ],
+        "unit": [
+          -0.968,
+          0.252
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            145
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            112
+          ],
+          "button": [
+            338.1,
+            112.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F021",
+      "seg_fid": "C03"
+    },
+    {
+      "seg": "C",
+      "fid": "C04",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          217,
+          104
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          246.3,
+          127.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          287,
+          103
+        ],
+        "deg": -174.7,
+        "grip_abs": [
+          316.101959984667,
+          115.82291292990399
+        ],
+        "emitter_abs": [
+          293.41143597581646,
+          119.58231236457422
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          246.3,
+          127.5
+        ],
+        "emitter_abs": [
+          293.4,
+          119.6
+        ],
+        "unit": [
+          -0.986,
+          0.167
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            223,
+            143
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            114
+          ],
+          "button": [
+            338.6,
+            114.4
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F022",
+      "seg_fid": "C04"
+    },
+    {
+      "seg": "C",
+      "fid": "C05",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          96
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          245.3,
+          119.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          287,
+          105
+        ],
+        "deg": -181.2,
+        "grip_abs": [
+          315.5199986068372,
+          115.8584389874083
+        ],
+        "emitter_abs": [
+          292.5489812660406,
+          117.00966712919647
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          245.3,
+          119.5
+        ],
+        "emitter_abs": [
+          292.5,
+          117.0
+        ],
+        "unit": [
+          -0.999,
+          0.054
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            135
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            117
+          ],
+          "button": [
+            338.1,
+            117.0
+          ],
+          "tip_dist": 0.1
+        }
+      },
+      "global_fid": "F023",
+      "seg_fid": "C05"
+    },
+    {
+      "seg": "C",
+      "fid": "C06",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          245.3,
+          113.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          103
+        ],
+        "deg": 173.9,
+        "grip_abs": [
+          315.82677649367156,
+          115.915616400404
+        ],
+        "emitter_abs": [
+          292.8408425128033,
+          115.11573957689394
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          245.3,
+          113.5
+        ],
+        "emitter_abs": [
+          292.8,
+          115.1
+        ],
+        "unit": [
+          -0.999,
+          -0.033
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            129
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            119
+          ],
+          "button": [
+            338.2,
+            119.0
+          ],
+          "tip_dist": 0.2
+        }
+      },
+      "global_fid": "F024",
+      "seg_fid": "C06"
+    },
+    {
+      "seg": "C",
+      "fid": "C07",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          245.3,
+          113.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          287,
+          102
+        ],
+        "deg": -171.7,
+        "grip_abs": [
+          316.40956154398714,
+          115.82261151831705
+        ],
+        "emitter_abs": [
+          293.9466370792166,
+          120.76325807475425
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          245.3,
+          131.5
+        ],
+        "emitter_abs": [
+          293.9,
+          120.8
+        ],
+        "unit": [
+          -0.976,
+          0.216
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            129
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            113
+          ],
+          "button": [
+            338.8,
+            113.2
+          ],
+          "tip_dist": 0.3
+        }
+      },
+      "global_fid": "F025",
+      "seg_fid": "C07"
+    },
+    {
+      "seg": "C",
+      "fid": "C08",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          245.3,
+          113.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          287,
+          102
+        ],
+        "deg": -171.8,
+        "grip_abs": [
+          316.41588987704665,
+          115.82246133307109
+        ],
+        "emitter_abs": [
+          293.94449660709176,
+          120.72444546326244
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          249.3,
+          130.5
+        ],
+        "emitter_abs": [
+          293.9,
+          120.7
+        ],
+        "unit": [
+          -0.977,
+          0.215
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            129
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            113
+          ],
+          "button": [
+            338.8,
+            113.3
+          ],
+          "tip_dist": 0.3
+        }
+      },
+      "global_fid": "F026",
+      "seg_fid": "C08"
+    },
+    {
+      "seg": "C",
+      "fid": "C09",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          245.3,
+          113.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          287,
+          103
+        ],
+        "deg": -174.6,
+        "grip_abs": [
+          316.09332692715276,
+          115.82268368994335
+        ],
+        "emitter_abs": [
+          293.41169147419697,
+          119.63534379606904
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          127.5
+        ],
+        "emitter_abs": [
+          293.4,
+          119.6
+        ],
+        "unit": [
+          -0.986,
+          0.169
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            129
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            114
+          ],
+          "button": [
+            338.6,
+            114.3
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F027",
+      "seg_fid": "C09"
+    },
+    {
+      "seg": "C",
+      "fid": "C10",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          245.3,
+          113.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          287,
+          104
+        ],
+        "deg": -175.4,
+        "grip_abs": [
+          316.14552406940373,
+          116.32437924905675
+        ],
+        "emitter_abs": [
+          293.4120464884278,
+          119.8146458550462
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          247.3,
+          126.5
+        ],
+        "emitter_abs": [
+          293.4,
+          119.8
+        ],
+        "unit": [
+          -0.99,
+          0.144
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            129
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            115
+          ],
+          "button": [
+            338.7,
+            115.2
+          ],
+          "tip_dist": 0.4
+        }
+      },
+      "global_fid": "F028",
+      "seg_fid": "C10"
+    },
+    {
+      "seg": "D",
+      "fid": "D01",
+      "expr": "focus_smile",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          245.3,
+          113.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          103
+        ],
+        "deg": 173.9,
+        "grip_abs": [
+          315.82677649367156,
+          115.915616400404
+        ],
+        "emitter_abs": [
+          292.8408425128033,
+          115.11573957689394
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          245.3,
+          113.5
+        ],
+        "emitter_abs": [
+          292.8,
+          115.1
+        ],
+        "unit": [
+          -0.999,
+          -0.033
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            129
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            119
+          ],
+          "button": [
+            338.2,
+            119.0
+          ],
+          "tip_dist": 0.2
+        }
+      },
+      "global_fid": "F029",
+      "seg_fid": "D01"
+    },
+    {
+      "seg": "D",
+      "fid": "D02",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          208,
+          80
+        ],
+        "theta": 30.0,
+        "target_abs": [
+          245.9,
+          110.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          286,
+          102
+        ],
+        "deg": 171.4,
+        "grip_abs": [
+          316.4803873454668,
+          116.4545513947613
+        ],
+        "emitter_abs": [
+          293.5502330152372,
+          114.66542135547553
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          245.9,
+          110.5
+        ],
+        "emitter_abs": [
+          293.6,
+          114.7
+        ],
+        "unit": [
+          -0.996,
+          -0.086
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            133
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            120
+          ],
+          "button": [
+            338.7,
+            120.5
+          ],
+          "tip_dist": 0.6
+        }
+      },
+      "global_fid": "F030",
+      "seg_fid": "D02"
+    },
+    {
+      "seg": "D",
+      "fid": "D03",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          209,
+          79
+        ],
+        "theta": 60.0,
+        "target_abs": [
+          244.9,
+          107.6
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          285,
+          101
+        ],
+        "deg": 169.2,
+        "grip_abs": [
+          316.118089525463,
+          116.49553984576933
+        ],
+        "emitter_abs": [
+          293.2752906672741,
+          113.81235065565515
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          244.9,
+          107.6
+        ],
+        "emitter_abs": [
+          293.3,
+          113.8
+        ],
+        "unit": [
+          -0.992,
+          -0.126
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            226,
+            133
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            121
+          ],
+          "button": [
+            338.2,
+            120.9
+          ],
+          "tip_dist": 0.2
+        }
+      },
+      "global_fid": "F031",
+      "seg_fid": "D03"
+    },
+    {
+      "seg": "D",
+      "fid": "D04",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          219,
+          87
+        ],
+        "theta": 90.0,
+        "target_abs": [
+          242.5,
+          105.7
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          285,
+          100
+        ],
+        "deg": 167.9,
+        "grip_abs": [
+          316.1981412098542,
+          116.02209505581456
+        ],
+        "emitter_abs": [
+          293.4228631646947,
+          112.81590200621571
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          242.5,
+          105.7
+        ],
+        "emitter_abs": [
+          293.4,
+          112.8
+        ],
+        "unit": [
+          -0.99,
+          -0.139
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            227,
+            132
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            121
+          ],
+          "button": [
+            338.1,
+            121.4
+          ],
+          "tip_dist": 0.4
+        }
+      },
+      "global_fid": "F032",
+      "seg_fid": "D04"
+    },
+    {
+      "seg": "D",
+      "fid": "D05",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          209,
+          79
+        ],
+        "theta": 120.0,
+        "target_abs": [
+          239.5,
+          105.1
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          285,
+          100
+        ],
+        "deg": 167.8,
+        "grip_abs": [
+          316.20398596274543,
+          116.02411407536835
+        ],
+        "emitter_abs": [
+          293.43412978855656,
+          112.77963974007517
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          239.5,
+          105.1
+        ],
+        "emitter_abs": [
+          293.4,
+          112.8
+        ],
+        "unit": [
+          -0.99,
+          -0.141
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            225,
+            130
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            121
+          ],
+          "button": [
+            338.1,
+            121.4
+          ],
+          "tip_dist": 0.4
+        }
+      },
+      "global_fid": "F033",
+      "seg_fid": "D05"
+    },
+    {
+      "seg": "D",
+      "fid": "D06",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          208,
+          80
+        ],
+        "theta": 150.0,
+        "target_abs": [
+          236.6,
+          106.1
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          285,
+          100
+        ],
+        "deg": 168.8,
+        "grip_abs": [
+          316.14200274659,
+          115.50325939104407
+        ],
+        "emitter_abs": [
+          293.3180659882549,
+          112.66409142187713
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          236.6,
+          106.1
+        ],
+        "emitter_abs": [
+          293.3,
+          112.7
+        ],
+        "unit": [
+          -0.993,
+          -0.115
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            222,
+            128
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            121
+          ],
+          "button": [
+            338.1,
+            120.5
+          ],
+          "tip_dist": 0.5
+        }
+      },
+      "global_fid": "F034",
+      "seg_fid": "D06"
+    },
+    {
+      "seg": "D",
+      "fid": "D07",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 180.0,
+        "target_abs": [
+          234.7,
+          108.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          285,
+          102
+        ],
+        "deg": 170.6,
+        "grip_abs": [
+          315.5319694906267,
+          116.46922046426624
+        ],
+        "emitter_abs": [
+          292.6303342304205,
+          114.34599972348057
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          234.7,
+          108.5
+        ],
+        "emitter_abs": [
+          292.6,
+          114.3
+        ],
+        "unit": [
+          -0.995,
+          -0.101
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            221,
+            127
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            338,
+            121
+          ],
+          "button": [
+            337.7,
+            120.8
+          ],
+          "tip_dist": 0.4
+        }
+      },
+      "global_fid": "F035",
+      "seg_fid": "D07"
+    },
+    {
+      "seg": "D",
+      "fid": "D08",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 180.0,
+        "target_abs": [
+          234.7,
+          108.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          105
+        ],
+        "deg": -178.5,
+        "grip_abs": [
+          316.3447338288466,
+          115.83768874250299
+        ],
+        "emitter_abs": [
+          293.4553736549732,
+          118.08938915248655
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          239.3,
+          123.5
+        ],
+        "emitter_abs": [
+          293.5,
+          118.1
+        ],
+        "unit": [
+          -0.995,
+          0.1
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            221,
+            127
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            116
+          ],
+          "button": [
+            338.9,
+            115.9
+          ],
+          "tip_dist": 0.1
+        }
+      },
+      "global_fid": "F036",
+      "seg_fid": "D08"
+    },
+    {
+      "seg": "D",
+      "fid": "D09",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 180.0,
+        "target_abs": [
+          234.7,
+          108.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          241.3,
+          122.5
+        ],
+        "emitter_abs": [
+          293.5,
+          118.3
+        ],
+        "unit": [
+          -0.997,
+          0.08
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            221,
+            127
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            117
+          ],
+          "button": [
+            339.0,
+            116.6
+          ],
+          "tip_dist": 0.4
+        }
+      },
+      "global_fid": "F037",
+      "seg_fid": "D09"
+    },
+    {
+      "seg": "E",
+      "fid": "E01",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 180.0,
+        "target_abs": [
+          234.7,
+          108.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": {
+        "on": true,
+        "target_abs": [
+          241.3,
+          122.5
+        ],
+        "emitter_abs": [
+          293.5,
+          118.3
+        ],
+        "unit": [
+          -0.997,
+          0.08
+        ],
+        "ignite": false
+      },
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            221,
+            127
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            117
+          ],
+          "button": [
+            339.0,
+            116.6
+          ],
+          "tip_dist": 0.4
+        }
+      },
+      "global_fid": "F038",
+      "seg_fid": "E01"
+    },
+    {
+      "seg": "E",
+      "fid": "E02",
+      "expr": "skeptical",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 180.0,
+        "target_abs": [
+          234.7,
+          108.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            221,
+            127
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {
+        "r": {
+          "tip": [
+            339,
+            117
+          ],
+          "button": [
+            339.0,
+            116.6
+          ],
+          "tip_dist": 0.4
+        }
+      },
+      "global_fid": "F039",
+      "seg_fid": "E02"
+    },
+    {
+      "seg": "E",
+      "fid": "E03",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          216,
+          90
+        ],
+        "theta": 180.0,
+        "target_abs": [
+          234.7,
+          108.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            221,
+            127
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F040",
+      "seg_fid": "E03"
+    },
+    {
+      "seg": "E",
+      "fid": "E04",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          200,
+          82
+        ],
+        "theta": 135.0,
+        "target_abs": [
+          231.0,
+          109.4
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            218,
+            133
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F041",
+      "seg_fid": "E04"
+    },
+    {
+      "seg": "E",
+      "fid": "E05",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          206,
+          96
+        ],
+        "theta": 90.0,
+        "target_abs": [
+          229.5,
+          114.7
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            214,
+            141
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F042",
+      "seg_fid": "E05"
+    },
+    {
+      "seg": "E",
+      "fid": "E06",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "held",
+        "pos": [
+          188,
+          80
+        ],
+        "theta": 45.0,
+        "target_abs": [
+          226.6,
+          111.0
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            206,
+            136
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F043",
+      "seg_fid": "E06"
+    },
+    {
+      "seg": "E",
+      "fid": "E07",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          288,
+          106
+        ],
+        "deg": -179.1,
+        "grip_abs": [
+          316.38377805871875,
+          116.34157416896467
+        ],
+        "emitter_abs": [
+          293.47170237970465,
+          118.34899838540524
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            234,
+            112
+          ]
+        },
+        "r": {
+          "wrist": [
+            316,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F044",
+      "seg_fid": "E07"
+    },
+    {
+      "seg": "E",
+      "fid": "E08",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          271,
+          102
+        ],
+        "deg": -171.7,
+        "grip_abs": [
+          300.40863134544844,
+          115.82263451252042
+        ],
+        "emitter_abs": [
+          277.9469573439462,
+          120.76896294438397
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            234,
+            104
+          ]
+        },
+        "r": {
+          "wrist": [
+            300,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F045",
+      "seg_fid": "E08"
+    },
+    {
+      "seg": "E",
+      "fid": "E09",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          253,
+          102
+        ],
+        "deg": -171.7,
+        "grip_abs": [
+          282.40863134544844,
+          115.82263451252042
+        ],
+        "emitter_abs": [
+          259.9469573439462,
+          120.76896294438397
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            282,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F046",
+      "seg_fid": "E09"
+    },
+    {
+      "seg": "E",
+      "fid": "E10",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "held",
+        "pos": [
+          236,
+          102
+        ],
+        "deg": -171.7,
+        "grip_abs": [
+          265.40863134544844,
+          115.82263451252042
+        ],
+        "emitter_abs": [
+          242.94695734394625,
+          120.76896294438397
+        ]
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "held",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            265,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F047",
+      "seg_fid": "E10"
+    },
+    {
+      "seg": "E",
+      "fid": "E11",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": {
+        "layer": "rear",
+        "pos": [
+          240,
+          112
+        ],
+        "deg": 0.0
+      },
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "drawing",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            265,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F048",
+      "seg_fid": "E11"
+    },
+    {
+      "seg": "E",
+      "fid": "E12",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            278,
+            110
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F049",
+      "seg_fid": "E12"
+    },
+    {
+      "seg": "E",
+      "fid": "E13",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            346,
+            115
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F050",
+      "seg_fid": "E13"
+    },
+    {
+      "seg": "E",
+      "fid": "E14",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "rear",
+        "pos": [
+          306,
+          92
+        ],
+        "flip": true,
+        "zoom": false,
+        "handle_abs": [
+          349.1,
+          120.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "drawing"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            349,
+            116
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F051",
+      "seg_fid": "E14"
+    },
+    {
+      "seg": "E",
+      "fid": "E15",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          279,
+          84
+        ],
+        "flip": true,
+        "zoom": false,
+        "lens_center": [
+          298,
+          100
+        ],
+        "handle_abs": [
+          322.1,
+          112.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            322,
+            111
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F052",
+      "seg_fid": "E15"
+    },
+    {
+      "seg": "E",
+      "fid": "E16",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          261,
+          92
+        ],
+        "flip": true,
+        "zoom": false,
+        "lens_center": [
+          280,
+          108
+        ],
+        "handle_abs": [
+          304.1,
+          120.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            304,
+            119
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F053",
+      "seg_fid": "E16"
+    },
+    {
+      "seg": "F",
+      "fid": "F01",
+      "expr": "confused",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          257,
+          88
+        ],
+        "flip": true,
+        "zoom": false,
+        "lens_center": [
+          276,
+          104
+        ],
+        "handle_abs": [
+          300.1,
+          116.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            300,
+            115
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F054",
+      "seg_fid": "F01"
+    },
+    {
+      "seg": "F",
+      "fid": "F02",
+      "expr": "confused",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          241,
+          94
+        ],
+        "flip": true,
+        "zoom": false,
+        "lens_center": [
+          260,
+          110
+        ],
+        "handle_abs": [
+          284.1,
+          122.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            284,
+            121
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F055",
+      "seg_fid": "F02"
+    },
+    {
+      "seg": "F",
+      "fid": "F03",
+      "expr": "confused",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          233,
+          104
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          252,
+          120
+        ],
+        "handle_abs": [
+          276.1,
+          132.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            276,
+            131
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F056",
+      "seg_fid": "F03"
+    },
+    {
+      "seg": "F",
+      "fid": "F04",
+      "expr": "confused",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          113
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          129.2
+        ],
+        "handle_abs": [
+          272.1,
+          141.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            140
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F057",
+      "seg_fid": "F04"
+    },
+    {
+      "seg": "F",
+      "fid": "F05",
+      "expr": "confused",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          224,
+          115
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          243,
+          131
+        ],
+        "handle_abs": [
+          267.1,
+          143.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            267,
+            142
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F058",
+      "seg_fid": "F05"
+    },
+    {
+      "seg": "F",
+      "fid": "F06",
+      "expr": "confused",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          233,
+          114
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          252,
+          130
+        ],
+        "handle_abs": [
+          276.1,
+          142.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            276,
+            141
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F059",
+      "seg_fid": "F06"
+    },
+    {
+      "seg": "F",
+      "fid": "F07",
+      "expr": "confused",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          113
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          129.2
+        ],
+        "handle_abs": [
+          272.1,
+          141.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            140
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F060",
+      "seg_fid": "F07"
+    },
+    {
+      "seg": "F",
+      "fid": "F08",
+      "expr": "happy",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          113
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          129.2
+        ],
+        "handle_abs": [
+          272.1,
+          141.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            140
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F061",
+      "seg_fid": "F08"
+    },
+    {
+      "seg": "F",
+      "fid": "F09",
+      "expr": "happy",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          108
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          124
+        ],
+        "handle_abs": [
+          272.1,
+          136.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            135
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F062",
+      "seg_fid": "F09"
+    },
+    {
+      "seg": "F",
+      "fid": "F10",
+      "expr": "happy",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          108
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          124
+        ],
+        "handle_abs": [
+          272.1,
+          136.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            135
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F063",
+      "seg_fid": "F10"
+    },
+    {
+      "seg": "F",
+      "fid": "F11",
+      "expr": "happy",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          108
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          124
+        ],
+        "handle_abs": [
+          272.1,
+          136.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            135
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F064",
+      "seg_fid": "F11"
+    },
+    {
+      "seg": "F",
+      "fid": "F12",
+      "expr": "happy",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          108
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          124
+        ],
+        "handle_abs": [
+          272.1,
+          136.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            135
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F065",
+      "seg_fid": "F12"
+    },
+    {
+      "seg": "F",
+      "fid": "F13",
+      "expr": "happy",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          108
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          124
+        ],
+        "handle_abs": [
+          272.1,
+          136.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            135
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F066",
+      "seg_fid": "F13"
+    },
+    {
+      "seg": "F",
+      "fid": "F14",
+      "expr": "happy",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          229,
+          108
+        ],
+        "flip": true,
+        "zoom": true,
+        "lens_center": [
+          247.8,
+          124
+        ],
+        "handle_abs": [
+          272.1,
+          136.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "l": {
+          "wrist": [
+            224,
+            131
+          ]
+        },
+        "r": {
+          "wrist": [
+            272,
+            135
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F067",
+      "seg_fid": "F14"
+    },
+    {
+      "seg": "F",
+      "fid": "F15",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          239,
+          96
+        ],
+        "flip": true,
+        "zoom": false,
+        "lens_center": [
+          258,
+          112
+        ],
+        "handle_abs": [
+          282.1,
+          124.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            282,
+            123
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F068",
+      "seg_fid": "F15"
+    },
+    {
+      "seg": "F",
+      "fid": "F16",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "held",
+        "pos": [
+          257,
+          88
+        ],
+        "flip": true,
+        "zoom": false,
+        "lens_center": [
+          276,
+          104
+        ],
+        "handle_abs": [
+          300.1,
+          116.1
+        ]
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "held"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            300,
+            115
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F069",
+      "seg_fid": "F16"
+    },
+    {
+      "seg": "F",
+      "fid": "F17",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "rear",
+        "pos": [
+          306,
+          100
+        ],
+        "flip": true,
+        "zoom": false
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "drawing"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            318,
+            99
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F070",
+      "seg_fid": "F17"
+    },
+    {
+      "seg": "F",
+      "fid": "F18",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": {
+        "layer": "rear",
+        "pos": [
+          306,
+          106
+        ],
+        "flip": true,
+        "zoom": false
+      },
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "drawing"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            318,
+            104
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F071",
+      "seg_fid": "F18"
+    },
+    {
+      "seg": "F",
+      "fid": "F19",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "stowed"
+      },
+      "hands": {
+        "r": {
+          "wrist": [
+            300,
+            108
+          ]
+        }
+      },
+      "thumbs": {},
+      "global_fid": "F072",
+      "seg_fid": "F19"
+    },
+    {
+      "seg": "F",
+      "fid": "F20",
+      "expr": "neutral_closed",
+      "stone": {
+        "layer": "table",
+        "pos": [
+          218,
+          110
+        ],
+        "theta": 0.0,
+        "target_abs": [
+          247.3,
+          133.5
+        ]
+      },
+      "flashlight": null,
+      "beam": null,
+      "magnifier": null,
+      "tool_states": {
+        "flashlight": "stowed",
+        "magnifier": "stowed"
+      },
+      "hands": {},
+      "thumbs": {},
+      "global_fid": "F073",
+      "seg_fid": "F20"
+    }
+  ],
+  "checks": [
+    {
+      "check": "frames_hard_alpha_canvas",
+      "detail": "73 frames decode, 480x280, alpha in {0,255}",
+      "status": "PASS"
+    },
+    {
+      "check": "frame_order_complete",
+      "detail": "73 frames, segments [('A', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), ('B', [1, 2, 3, 4, 5, 6, 7, 8]), ('C', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), ('D', [1, 2, 3, 4, 5, 6, 7, 8, 9]), ('E', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]), ('F', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])], contiguous=True",
+      "status": "PASS"
+    },
+    {
+      "check": "toggle_semantics",
+      "detail": "beam on frames ['B04', 'B05', 'B06', 'B07', 'B08', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'E01'] match the press/ignite/2nd-press plan",
+      "status": "PASS"
+    },
+    {
+      "check": "beam_origin_at_emitter",
+      "detail": "worst beam-start offset across 25 beam frames = 2.8px <= 4",
+      "status": "PASS"
+    },
+    {
+      "check": "beam_see_through",
+      "detail": "worst stable-beam coverage = 0.52 <= 0.55",
+      "status": "PASS"
+    },
+    {
+      "check": "fx_no_jade_green",
+      "detail": "green-dominant px across all fx layers = 0 (must be 0)",
+      "status": "PASS"
+    },
+    {
+      "check": "thumb_press_semantics",
+      "detail": "press frames ['B02', 'B03', 'E02'] with thumb on button: 0 violation(s)",
+      "status": "PASS"
+    },
+    {
+      "check": "stone_support_continuity",
+      "detail": "held-stone frames without left-hand contact: none",
+      "status": "PASS"
+    },
+    {
+      "check": "lens_zoom_provenance",
+      "detail": "12 zoom frames, 0 with mismatched lens content (must be 0)",
+      "status": "PASS"
+    },
+    {
+      "check": "lens_zoom_gate",
+      "detail": "zoom flag matches over-stone state: 0 violation(s)",
+      "status": "PASS"
+    },
+    {
+      "check": "P08_settle_exists",
+      "detail": "settle frames ['F057', 'F060', 'F061'] at the accepted P08 lens centre (flipped)",
+      "status": "PASS"
+    },
+    {
+      "check": "idle_handoff",
+      "detail": "F073 == P01 bytes",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_structure",
+      "detail": "schema 1.0, id=stone_inspection, one_shot, on_complete=idle, base_fps=6, hotkey='i', frames=73",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_frames_complete",
+      "detail": "73 ordered frame entries (frames/F001.png..frames/F073.png) match 73 produced frames",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_frames_valid",
+      "detail": "all 73 files resolve & exist, valid duration_ms=167, total_duration_ms=12191ms (12.191s)",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_negative_cases",
+      "detail": "8/8 invalid manifest cases rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "no_table_placement",
+      "detail": "frames with a tool on the tabletop = none (must be none)",
+      "status": "PASS"
+    },
+    {
+      "check": "tool_state_valid",
+      "detail": "invalid tool states: none",
+      "status": "PASS"
+    },
+    {
+      "check": "flashlight_state_continuity",
+      "detail": "flashlight transitions [('F002', 'drawing'), ('F003', 'drawing'), ('F004', 'drawing'), ('F005', 'drawing'), ('F006', 'held'), ('F007', 'held'), ('F008', 'held'), ('F009', 'held'), ('F010', 'held'), ('F011', 'held'), ('F012', 'held'), ('F013', 'held'), ('F014', 'held'), ('F015', 'held'), ('F016', 'held'), ('F017', 'held'), ('F018', 'held'), ('F019', 'held'), ('F020', 'held'), ('F021', 'held'), ('F022', 'held'), ('F023', 'held'), ('F024', 'held'), ('F025', 'held'), ('F026', 'held'), ('F027', 'held'), ('F028', 'held'), ('F029', 'held'), ('F030', 'held'), ('F031', 'held'), ('F032', 'held'), ('F033', 'held'), ('F034', 'held'), ('F035', 'held'), ('F036', 'held'), ('F037', 'held'), ('F038', 'held'), ('F039', 'held'), ('F040', 'held'), ('F041', 'held'), ('F042', 'held'), ('F043', 'held'), ('F044', 'held'), ('F045', 'held'), ('F046', 'held'), ('F047', 'held'), ('F048', 'drawing')]",
+      "status": "PASS"
+    },
+    {
+      "check": "magnifier_state_continuity",
+      "detail": "magnifier transitions [('F051', 'drawing'), ('F052', 'held'), ('F053', 'held'), ('F054', 'held'), ('F055', 'held'), ('F056', 'held'), ('F057', 'held'), ('F058', 'held'), ('F059', 'held'), ('F060', 'held'), ('F061', 'held'), ('F062', 'held'), ('F063', 'held'), ('F064', 'held'), ('F065', 'held'), ('F066', 'held'), ('F067', 'held'), ('F068', 'held'), ('F069', 'held'), ('F070', 'drawing'), ('F071', 'drawing')]",
+      "status": "PASS"
+    },
+    {
+      "check": "tool_order",
+      "detail": "flashlight stowed at F049 < magnifier drawn at F051; magnifier held ['F052', 'F053', 'F054', 'F055', 'F056', 'F057', 'F058', 'F059', 'F060', 'F061', 'F062', 'F063', 'F064', 'F065', 'F066', 'F067', 'F068', 'F069']; ends stowed=True",
+      "status": "PASS"
+    },
+    {
+      "check": "tabletop_absence",
+      "detail": "tabletop tool pixels found: none (must be none)",
+      "status": "PASS"
+    },
+    {
+      "check": "magnifier_flip_continuity",
+      "detail": "21 visible magnifier frames, non-mirrored: none",
+      "status": "PASS"
+    },
+    {
+      "check": "accepted_deliverable_untouched",
+      "detail": "accepted dir holds 119 PNGs; output dir is stone_inspection/",
+      "status": "PASS"
+    }
+  ]
+}
