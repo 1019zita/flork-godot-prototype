@@ -1,0 +1,142 @@
+{
+  "id": "idle",
+  "canonical_baseline": [
+    "stone_cutting_v3",
+    "stone_inspection_j3a"
+  ],
+  "canvas_size": [
+    480,
+    280
+  ],
+  "base_fps": 8,
+  "frame_count": 12,
+  "total_duration_ms": 4400,
+  "frames": [
+    {
+      "fid": "F001",
+      "face": "neutral",
+      "breath_dy": 0,
+      "duration_ms": 480,
+      "phase": "rest_start"
+    },
+    {
+      "fid": "F002",
+      "face": "neutral",
+      "breath_dy": -1,
+      "duration_ms": 420,
+      "phase": "breath_in"
+    },
+    {
+      "fid": "F003",
+      "face": "blink_half",
+      "breath_dy": -1,
+      "duration_ms": 120,
+      "phase": "blink_half"
+    },
+    {
+      "fid": "F004",
+      "face": "blink_closed",
+      "breath_dy": -1,
+      "duration_ms": 110,
+      "phase": "blink_closed"
+    },
+    {
+      "fid": "F005",
+      "face": "neutral",
+      "breath_dy": 0,
+      "duration_ms": 360,
+      "phase": "blink_recover"
+    },
+    {
+      "fid": "F006",
+      "face": "glance_desk",
+      "breath_dy": 0,
+      "duration_ms": 520,
+      "phase": "glance_desk"
+    },
+    {
+      "fid": "F007",
+      "face": "glance_soft_smile",
+      "breath_dy": 0,
+      "duration_ms": 540,
+      "phase": "soft_smile"
+    },
+    {
+      "fid": "F008",
+      "face": "neutral",
+      "breath_dy": 1,
+      "duration_ms": 440,
+      "phase": "exhale_settle"
+    },
+    {
+      "fid": "F009",
+      "face": "neutral",
+      "breath_dy": 1,
+      "duration_ms": 380,
+      "phase": "relaxed_hold"
+    },
+    {
+      "fid": "F010",
+      "face": "blink_closed",
+      "breath_dy": 1,
+      "duration_ms": 110,
+      "phase": "micro_blink"
+    },
+    {
+      "fid": "F011",
+      "face": "neutral",
+      "breath_dy": 0,
+      "duration_ms": 360,
+      "phase": "rise_recover"
+    },
+    {
+      "fid": "F012",
+      "face": "neutral",
+      "breath_dy": 0,
+      "duration_ms": 560,
+      "phase": "cycle_end"
+    }
+  ],
+  "checks": [
+    {
+      "check": "hard_alpha_480x280",
+      "detail": "12 frames 480x280, alpha in {0,255}, bad=none",
+      "status": "PASS"
+    },
+    {
+      "check": "static_scene_and_feet_zero_drift",
+      "detail": "table/runner/sign/stool/legs drift frames: none",
+      "status": "PASS"
+    },
+    {
+      "check": "torso_under_table_clean",
+      "detail": "torso pixels at y>=160: none",
+      "status": "PASS"
+    },
+    {
+      "check": "loop_seam_identical",
+      "detail": "F001 == F012 bytes",
+      "status": "PASS"
+    },
+    {
+      "check": "v3_return_handoff_exact",
+      "detail": "idle F001 == stone_cutting_v3_return F012 bytes (0 diff px)",
+      "status": "PASS"
+    },
+    {
+      "check": "stone_inspection_scene_alignment",
+      "detail": "diff vs stone_inspection F001 confined to tabletop stone zone (992 px, bbox=(223,117)..(262,147))",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_registry_contract",
+      "detail": "id=idle, loop, 480x280, 12 frames, total=4400ms",
+      "status": "PASS"
+    },
+    {
+      "check": "distinct_idle_states",
+      "detail": "8 distinct visual states across 12 frames (>=6 expected)",
+      "status": "PASS"
+    }
+  ]
+}

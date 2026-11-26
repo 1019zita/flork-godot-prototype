@@ -41,7 +41,7 @@ V3_BRANCH_IDS = [
 class TestStoneCuttingV3QA(unittest.TestCase):
 
     def test_01_frozen_baseline_and_v2_untouched_vs_origin_main(self):
-        """验证 V2、原始 G0/G2 冻结动画、角色基准形象、静态冻结资产、scripts/scenes 及 project.godot 相对 origin/main 零改动"""
+        """验证受保护基线（V3、鉴石、V2、历史 G0/G2 切石、角色母版、静态资产、scripts/scenes 及 project.godot）相对 origin/main 零改动（idle 已按共用动画迁移计划授权重制）"""
         protected = [
             "project.godot",
             "scripts",
@@ -54,7 +54,6 @@ class TestStoneCuttingV3QA(unittest.TestCase):
             "assets/dialogue_bubbles",
             "assets/effects",
             "assets/fonts",
-            "assets/animations/idle",
             "assets/animations/stone_cutting",
             "assets/animations/stone_showcase",
             "assets/animations/stone_cutting_return",
@@ -65,7 +64,10 @@ class TestStoneCuttingV3QA(unittest.TestCase):
             "assets/animations/stone_cutting_v2_showcase_imperial_round",
             "assets/animations/stone_cutting_v2_showcase_split_pair",
             "assets/animations/stone_cutting_v2_showcase_windowed_good",
-        ]
+            "assets/animations/stone_cutting_v3_base",
+            "assets/animations/stone_cutting_v3_return",
+            "assets/animations/stone_inspection",
+        ] + [f"assets/animations/stone_cutting_v3_showcase_{bid}" for bid in V3_BRANCH_IDS]
         res = subprocess.run(
             ["git", "diff", "--name-only", "origin/main", "--"] + protected,
             cwd=ROOT,

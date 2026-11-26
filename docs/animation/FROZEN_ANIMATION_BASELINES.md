@@ -1,23 +1,24 @@
 # Flork 动画冻结基线与资产保护规范（FROZEN ANIMATION BASELINES）
 
-> **当前项目正式状态**：
-> - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`
+> **当前项目正式状态（随共用动画画风统一迁移更新）**：
+> - **权威受保护画风与成品基线**：
+>   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603` / PR #2 `0188097`，12 目录 / 188 帧，480×280）
+>   - **Stone Inspection J3-A 正式版**：`FROZEN / ACCEPTED / MAIN`（PR #7 `cc06841`，73 帧 / 584 分层源图，480×280）
+> - **共用待机动画迁移说明**：原 Phase G2 旧版 `idle`（240×140）已按 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](../CANONICAL_ASSET_MIGRATION_PLAN.md) 正式授权重做为 480×280 权威画风版本（12 帧 / 4400 ms，在当前 `feat/shared-animation-refresh` PR 中待验收合并）；历史“旧 Idle 冻结不得修改”条款已随本次迁移更新，旧版历史由 Git 保留。
 > - **正式仓库**：`1019zita/flork-godot-prototype`
-> - **正式 `main` 冻结基线 Commit**：`0819603342cbcdbc47790a90368fe0f4805c9ac5`（PR #1 `Merge pull request #1 from 1019zita/fix/flork-mouth-geometry-v4`，来源提交 `b7424bf`，2026-11-18 合并）
-> - **下一阶段开发方向**：`NEXT: NEW ACTION GROUPS`（切石 V3 作为稳定基线永久冻结保留，不再反复返工）
 
 ---
 
-## 一、全仓已冻结动画与角色基线总览
+## 一、全仓动画与角色基线总览
 
 | 基线层 | 目录 / 资产范围 | 规格与帧数 | 状态 | 变更规则 |
 |---|---|---|---|---|
 | **角色基准形象（Locked）** | `assets/characters/locked/` | 7 姿 `160×160` C-SVG 基准 | `FROZEN` | 严禁任何修改或覆盖 |
-| **待机基准（Idle）** | `assets/animations/idle/` | 10 帧无缝循环 (`240×140` / 逻辑 `480×280`) | `FROZEN` | 严禁任何修改或覆盖 |
-| **切石初版（G0 / G2）** | `assets/animations/stone_cutting/`、`stone_showcase/`、`stone_cutting_return/` | 原始 G0/G2 冻结序列 | `FROZEN` | 严禁任何修改或覆盖 |
-| **Stone Cutting V2** | `assets/animations/stone_cutting_v2_*`（7 目录） | 32 Base + 5×7 Showcase + 7 Return（74 帧） | `FROZEN` | 严禁任何修改或覆盖 |
-| **Stone Cutting V3（当前主切石）** | `assets/animations/stone_cutting_v3_*`（12 目录） | **56 Base + 10×12 Showcase + 12 Return（188 帧）** | **`FROZEN / ACCEPTED / MAIN`** | 严禁直接覆盖；升级须新建版本目录或独立分支 |
-| **静态冻结素材库** | `assets/scene/`、`props/`、`gems/`、`signs/`、`dialogue_bubbles/`、`effects/`、`fonts/` | Phase A1.5 冻结静态物料 | `FROZEN` | 只读复用，严禁篡改既有文件 |
+| **Stone Cutting V3（当前主切石）** | `assets/animations/stone_cutting_v3_*`（12 目录） | **56 Base + 10×12 Showcase + 12 Return（188 帧，480×280）** | **`FROZEN / ACCEPTED / MAIN`** | 受保护成品基线，严禁直接覆盖 |
+| **Stone Inspection（鉴石 J3-A 正式版）** | `assets/animations/stone_inspection/` | **73 帧 + 584 张分层源图（480×280，12191 ms）** | **`FROZEN / ACCEPTED / MAIN`** | PR #7 已合入 `main`（`cc06841`），受保护成品基线 |
+| **待机基准（Idle，权威画风新版）** | `assets/animations/idle/` | **12 帧无缝循环（480×280 / 逻辑 480×280，4400 ms）** | **REFRESHED IN PR（待审查／未合并）** | 本轮已按权威画风原地重制并替换旧 240×140 Idle；验收合并后转为新受保护共用基线 |
+| **切石初版（G0 / G2）与 V2** | `stone_cutting`、`stone_showcase`、`stone_cutting_return`、`stone_cutting_v2_*` | 历史旧版切石动作 | `DEPRECATED / PENDING CLEANUP` | 已由 V3 替代，详见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](../CANONICAL_ASSET_MIGRATION_PLAN.md)，计划于下一轮解耦并清理 |
+| **静态素材库与 J2-A 资产** | `assets/scene/`、`props/`、`gems/`、`signs/`、`dialogue_bubbles/`、`effects/`、`fonts/`、`crafting/` | 正式静态物料与 J2-A 试点素材 | `FROZEN / ACTIVE` | 只读复用，严禁篡改既有文件 |
 
 ---
 
@@ -81,7 +82,7 @@ Stone Cutting V3 单次完整播放链路为 **`stone_cutting_v3_base` (56 帧 /
 
 ## 五、强制冻结规则与后续新动作组隔离规范
 
-1. **严禁原地覆盖冻结资产**：任何时候不得修改、覆盖、删除或盲目重跑脚本重建 `assets/animations/stone_cutting_v3_*`（188 帧与 12 个 `manifest.json`）、`stone_cutting_v2_*`、`idle`、`stone_cutting`、`stone_showcase`、`stone_cutting_return` 及 `assets/characters/locked/`。
+1. **严禁原地覆盖受保护正式成品**：任何时候不得修改、覆盖、删除或盲目重跑脚本覆写 `assets/animations/stone_cutting_v3_*`（188 帧与 12 个 `manifest.json`）、`assets/animations/stone_inspection/`（73 帧与 584 分层源图）及 `assets/characters/locked/`。原 `idle`（240×140）已按迁移计划在 `feat/shared-animation-refresh` 中完成权威画风替换；历史旧 G0/G2 与 V2 切石动作的清理按 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](../CANONICAL_ASSET_MIGRATION_PLAN.md) 在下一轮解耦后统一执行。
 2. **切石升级必须新版本或独立分支**：未来若需对切石动画做功能或美术升级，**必须创建新的版本目录（如 `stone_cutting_v4_*`）或在独立开发分支上通过完整 QA 与人工验收后再立项评审**，不得直接覆写 V3 冻结目录。
 3. **新动作组开发严禁影响现有切石动画（`NEXT: NEW ACTION GROUPS`）**：
    - 新动作组必须放置于独立的 `assets/animations/<new_action_id>/` 目录；
