@@ -1,13 +1,14 @@
 # 新会话无缝交接指引（NEW SESSION HANDOFF）
 
 > **当前正式项目状态**：
-> - **已合入 `main`（截至 `cc06841`）**：
+> - **已合入 `main`（截至 `d31bc9d`）**：
+>   - **权威画风共用 `idle`**：`FROZEN / ACCEPTED / MAIN`（PR #8 `d31bc9d`，12 帧 / 48 层，480×280 / `4400 ms`）
 >   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603`、PR #2 `0188097`，12 目录 / 188 帧，480×280）
 >   - **Phase J0/J1 玉石加工架构设计 & Phase J2A 试点素材**：已合入 `main`（PR #3 `58a8a86`、PR #4 `20576f7`）
->   - **鉴石原型（PR #5 `a8d118c` / PR #6 `c92e804`）与 J3-A 73 帧正式生产版（PR #7 `cc06841`）**：已验收并合入 `main`
-> - **当前 PR（`feat/shared-animation-refresh`）已实现（待视觉验收／尚未合入 `main`）**：
->   - **共用 `idle` 权威画风重制（480×280，12 帧 / 4400 ms）** 与全仓迁移清理计划 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](CANONICAL_ASSET_MIGRATION_PLAN.md)
-> - **下一阶段方向**：完成本 PR 验收合并后，按 `CANONICAL_ASSET_MIGRATION_PLAN.md` 开展旧资产解耦清理及后续新动作组开发。
+>   - **鉴石 J3-A 73 帧正式生产版**：`FROZEN / ACCEPTED / MAIN`（PR #7 `cc06841`）
+> - **当前 PR（`chore/remove-superseded-assets`）已完成（待审查／尚未合入 `main`）**：
+>   - **第二阶段历史资源清理与预览补正**：移除已替代的 G0/G2、V2、鉴石原型、旧角色图及运行时旧分支，精简为 **14 个正式注册动作**，并更新 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](CANONICAL_ASSET_MIGRATION_PLAN.md)。
+> - **下一阶段方向**：完成本清理 PR 合并后，基于当前 14 个权威动作与 480×280 统一基准开展后续新动作组与玉石加工系统实现。
 
 ---
 
@@ -41,7 +42,7 @@
 
 ## 三、绝不能触碰的红线约束
 
-1. **禁止修改任何冻结资产与既有动作组**：不得篡改 `assets/animations/stone_cutting_v3_*`（12 目录 / 188 帧）、`stone_cutting_v2_*`（7 目录）、`idle`、`stone_cutting`、`stone_showcase`、`stone_cutting_return`、`assets/characters/locked/`、冻结静态资产与 `project.godot`。
+1. **禁止修改任何受保护权威资产**：不得篡改 `assets/animations/idle/`（12 帧）、`assets/animations/stone_cutting_v3_*`（12 目录 / 188 帧）、`assets/animations/stone_inspection/`（73 帧与 584 分层源图）、`assets/characters/locked/` 与既有静态公共素材 / J2A 素材。
 2. **新动作组隔离开发**：所有新动作组必须使用独立的新目录 `assets/animations/<new_action_id>/` 与独立的 Git 开发分支，严禁影响现有切石 V3 播放链路与权重抽样。
 3. **严守最新表情与像素规范**：严守 `Mouth = Head Opening`、3px `#18181B` 硬描边、硬 Alpha `{0, 255}`、`tiny` 豆眼；专注神态优先使用闭嘴微笑 **`focus_smile`**，不要回退吐舌或悬浮笑嘴。
 4. **禁止手拼字母像素点**：新增牌面、气泡或角标文本一律调用 [`tools/pixel_font.py`](../tools/pixel_font.py)。

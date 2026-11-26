@@ -109,6 +109,13 @@ class TestStoneInspectionManifest(unittest.TestCase):
             self.assertFalse(ok, f"Should have rejected invalid duration_ms={bad_dur!r}")
             self.assertTrue(errs)
 
+    def test_06_decoupled_from_retired_prototypes(self) -> None:
+        """验证鉴石 manifest 已清理废弃原型溯源字段，且气泡已迁入正式路径"""
+        self.assertNotIn("j3a_prototype_ref", self.manifest)
+        bubble_path = ROOT / "assets" / "dialogue_bubbles" / "bubble_preliminary_look.png"
+        self.assertTrue(bubble_path.is_file(), f"Missing formal bubble asset: {bubble_path}")
+        self.assertEqual(gen.kp.BUBBLE_PRELIMINARY, "assets/dialogue_bubbles/bubble_preliminary_look.png")
+
 
 if __name__ == "__main__":
     unittest.main()

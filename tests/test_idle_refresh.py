@@ -22,6 +22,7 @@ ANIM_DIR = ROOT / "assets" / "animations"
 IDLE_DIR = ANIM_DIR / "idle"
 
 sys.path.insert(0, str(ROOT / "tools" / "animation"))
+import export_transition_previews as preview_exp  # noqa: E402
 import generate_idle as idle_gen  # noqa: E402
 
 
@@ -110,6 +111,36 @@ class TestCanonicalIdleRefresh(unittest.TestCase):
                 (IDLE_DIR / "manifest.json").read_text(encoding="utf-8"),
                 (tmp_out / "manifest.json").read_text(encoding="utf-8"),
             )
+
+    def test_04_transition_preview_exporter_full_sequence_and_timing(self) -> None:
+        """验证衔接预览导出脚本按 manifest 完整帧序输出（不跳段）且累计量化误差 <= 10ms"""
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = preview_exp.export_all_transition_previews(out_dir=pathlib.Path(tmp))
+            v3 = summary["idle_to_v3"]
+            insp = summary["idle_to_inspection"]
+
+            self.assertEqual(v3["source_frame_count"], 12 + 56 + 12 + 12)
+            self.assertEqual(v3["manifest_total_ms"], 4400 + 8400 + 2510 + 2160)
+            self.assertLessEqual(abs(v3["timing_drift_ms"]), 10)
+
+            self.assertEqual(insp["source_frame_count"], 12 + 73)
+            self.assertEqual(insp["manifest_total_ms"], 4400 + 12191)
+            self.assertLessEqual(abs(insp["timing_drift_ms"]), 10)
+
+            # 验证仓库内提交的两份衔接 GIF 可正常解码且总帧数、总时长与导出器一致
+            for key, fname in (
+                ("idle_to_v3", "idle_to_v3_transition_demo.gif"),
+                ("idle_to_inspection", "idle_to_inspection_transition_demo.gif"),
+            ):
+                gif_path = ROOT / "docs" / "animations" / "previews" / fname
+                self.assertTrue(gif_path.is_file(), f"Missing transition preview GIF: {gif_path}")
+                with Image.open(gif_path) as im:
+                    durations = []
+                    for i in range(im.n_frames):
+                        im.seek(i)
+                        durations.append(int(im.info.get("duration", 0)))
+                    self.assertEqual(im.n_frames, summary[key]["coalesced_frame_count"])
+                    self.assertEqual(sum(durations), summary[key]["gif_total_ms"])
 
 
 if __name__ == "__main__":

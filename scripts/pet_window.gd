@@ -175,7 +175,7 @@ func _setup_menus_and_tray() -> void:
 	_tray_icon = StatusIndicator.new()
 	_tray_icon.name = "FlorkTrayIndicator"
 	_tray_icon.tooltip = "Flork 像素桌宠 (左键显隐 / 右键菜单)"
-	var tray_tex := ResourceLoader.load("res://assets/characters/char_flork_idle_neutral.png")
+	var tray_tex := ResourceLoader.load("res://assets/characters/locked/flork_locked_idle.png")
 	if tray_tex is Texture2D:
 		_tray_icon.icon = tray_tex
 	_tray_icon.pressed.connect(_on_tray_pressed)
@@ -345,16 +345,21 @@ func _on_state_changed(_new_state: int, _state_name: String) -> void:
 	_refresh_ui()
 
 
-func _on_frame_changed(global_idx: int, anim_name: String, _meta: Dictionary) -> void:
+func _on_frame_changed(_global_idx: int, anim_name: String, _meta: Dictionary) -> void:
 	if lbl_status != null:
 		lbl_status.text = _format_status_text()
 	if not _dump_dir.is_empty():
-		if anim_name in ["stone_cutting", "stone_showcase"] and global_idx in [1, 13, 21, 26, 38, 40]:
-			call_deferred("_dump_viewport_png", "F%02d" % global_idx)
-		elif anim_name == "idle" and pet_scene.get_local_frame_index() in [1, 4, 6]:
-			call_deferred("_dump_viewport_png", "idle_F%02d" % pet_scene.get_local_frame_index())
-		elif anim_name == "stone_cutting_return" and pet_scene.get_local_frame_index() in [1, 3, 5, 6]:
-			call_deferred("_dump_viewport_png", "ret_F%02d" % pet_scene.get_local_frame_index())
+		var local_idx := pet_scene.get_local_frame_index()
+		if anim_name == "stone_cutting_v3_base" and local_idx in [1, 14, 28, 42, 56]:
+			call_deferred("_dump_viewport_png", "v3_base_F%03d" % local_idx)
+		elif anim_name.begins_with("stone_cutting_v3_showcase_") and local_idx in [1, 6, 12]:
+			call_deferred("_dump_viewport_png", "v3_showcase_F%03d" % local_idx)
+		elif anim_name == "stone_cutting_v3_return" and local_idx in [1, 6, 12]:
+			call_deferred("_dump_viewport_png", "v3_return_F%03d" % local_idx)
+		elif anim_name == "stone_inspection" and local_idx in [1, 14, 33, 57, 64, 73]:
+			call_deferred("_dump_viewport_png", "inspection_F%03d" % local_idx)
+		elif anim_name == "idle" and local_idx in [1, 5, 10]:
+			call_deferred("_dump_viewport_png", "idle_F%03d" % local_idx)
 
 
 func _on_passthrough_changed(_mode: int) -> void:
@@ -414,7 +419,7 @@ func _apply_cli_overrides() -> void:
 
 func _deferred_auto_cut() -> void:
 	await get_tree().create_timer(0.4).timeout
-	pet_scene.trigger_stone_cutting()
+	pet_scene.trigger_stone_cutting_v3()
 
 
 func _dump_initial_artifacts() -> void:

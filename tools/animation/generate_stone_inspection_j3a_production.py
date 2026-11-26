@@ -11,14 +11,17 @@ Tool lifecycle follows J3-A1 (stowed behind table -> drawing -> held ->
 drawing -> stowed behind table; flashlight returns to stowed before the
 magnifier is drawn; neither tool ever rests on the tabletop).
 
-Read-only imports the frozen key-pose generator for measured anchors and
-composition primitives. Writes ONLY into assets/animations/stone_inspection/
-(frames/, layers/, manifest.json, j3a_production.json) and the j3a production
-previews — the accepted stone_inspection_preview/ deliverable is never touched.
+Shared anchors and composition primitives live in the formal module
+`tools/animation/stone_inspection_common.py`, and the `"PROMISING?"` verdict
+bubble lives in `assets/dialogue_bubbles/bubble_preliminary_look.png`. Writes
+ONLY into the configured output directory (default
+`assets/animations/stone_inspection/`) and preview directory without touching
+other canonical animations.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -39,7 +42,7 @@ BASE_MS = round(1000 / BASE_FPS)
 
 sys.path.insert(0, str(TOOLS_DIR))
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # tools/animation
-import generate_stone_inspection_key_poses as kp  # noqa: E402  read-only reuse
+import stone_inspection_common as kp  # noqa: E402  formal shared helpers
 
 CANVAS = (480, 280)
 
@@ -962,8 +965,16 @@ def validate_manifest_for_registry(
     return len(errors) == 0, errors, total_duration_ms
 
 
-def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckReport:
+def run_checks(
+    results: list[dict[str, Any]],
+    manifest_path: Path,
+    out_dir: Path | None = None,
+    frames_dir: Path | None = None,
+) -> CheckReport:
     report = CheckReport()
+    target_out = out_dir or OUT_DIR
+    target_frames = frames_dir or (target_out / "frames")
+    assets_root = ROOT / "assets" if target_out.resolve() == OUT_DIR.resolve() else target_out.parent.resolve()
 
     def require(check: str, detail: str, ok: bool) -> None:
         report.add(check, detail, ok)
@@ -971,7 +982,7 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     # 1. every frame decodes, hard alpha, correct canvas
     bad: list[str] = []
     for r in results:
-        arr = np.array(Image.open(FRAMES_DIR / f"{r['meta']['global_fid']}.png").convert("RGBA"))
+        arr = np.array(Image.open(target_frames / f"{r['meta']['global_fid']}.png").convert("RGBA"))
         if arr.shape[:2] != (280, 480) or not set(np.unique(arr[:, :, 3]).tolist()).issubset({0, 255}):
             bad.append(r["meta"]["fid"])
     require("frames_hard_alpha_canvas", f"{len(bad)} violation(s)" if bad else f"{len(results)} frames decode, 480x280, alpha in {{0,255}}", not bad)
@@ -1121,10 +1132,30 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     ok08 = bool(settle) and all(r["meta"]["magnifier"].get("flip") for r in settle)
     require("P08_settle_exists", f"settle frames {[r['meta']['global_fid'] for r in settle]} at the accepted P08 lens centre (flipped)", ok08)
 
-    # 12. idle handoff: the last frame is byte-identical to P01
-    p01 = (ROOT / "assets/animations/stone_inspection_preview/P01.png").read_bytes()
-    last = (FRAMES_DIR / f"F{len(results):03d}.png").read_bytes()
-    require("idle_handoff", f"F{len(results):03d} == P01 bytes", last == p01)
+    # 12. idle handoff: F073 is byte-identical to F001, and outside the single
+    # raw stone bbox F001 matches canonical idle/frames/F001.png pixel-for-pixel
+    first_path = target_frames / "F001.png"
+    last_path = target_frames / f"F{len(results):03d}.png"
+    same_endpoints = first_path.read_bytes() == last_path.read_bytes()
+    idle_f01_path = ROOT / "assets/animations/idle/frames/F001.png"
+    idle_aligned = False
+    if idle_f01_path.is_file():
+        f01_arr = np.array(Image.open(first_path).convert("RGBA"))
+        idle_arr = np.array(Image.open(idle_f01_path).convert("RGBA"))
+        diff = np.any(f01_arr != idle_arr, axis=2)
+        dys, dxs = np.where(diff)
+        idle_aligned = (
+            len(dxs) > 0
+            and int(dxs.min()) >= 218
+            and int(dxs.max()) <= 268
+            and int(dys.min()) >= 110
+            and int(dys.max()) <= 154
+        )
+    require(
+        "idle_handoff",
+        f"F{len(results):03d} == F001 bytes ({same_endpoints}); non-stone pixels match canonical idle/F001 ({idle_aligned})",
+        same_endpoints and idle_aligned,
+    )
 
     # 13. manifest structure & AnimationRegistry contract checks
     m = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -1167,7 +1198,9 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
         frames_complete_ok,
     )
 
-    reg_ok, reg_errors, total_ms = validate_manifest_for_registry(m, OUT_DIR, expected_files=expected_frame_files)
+    reg_ok, reg_errors, total_ms = validate_manifest_for_registry(
+        m, target_out, expected_files=expected_frame_files, assets_root=assets_root
+    )
     expected_total_ms = sum(
         int(round(float(fr["duration_ms"])))
         for fr in (m.get("frames") if isinstance(m.get("frames"), list) else [])
@@ -1195,7 +1228,7 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     ]
     neg_failed: list[str] = []
     for case_name, bad_manifest in neg_cases:
-        c_ok, _c_errs, _c_ms = validate_manifest_for_registry(bad_manifest, OUT_DIR)
+        c_ok, _c_errs, _c_ms = validate_manifest_for_registry(bad_manifest, target_out, assets_root=assets_root)
         if c_ok:
             neg_failed.append(case_name)
     require(
@@ -1263,11 +1296,21 @@ def run_checks(results: list[dict[str, Any]], manifest_path: Path) -> CheckRepor
     bad_flip = [r["meta"]["global_fid"] for r in mg_visible if r["meta"]["magnifier"].get("flip") is not True]
     require("magnifier_flip_continuity", f"{len(mg_visible)} visible magnifier frames, non-mirrored: {bad_flip or 'none'}", not bad_flip)
 
-    # 15. accepted deliverable is never written by this generator
-    accepted_dir = ROOT / "assets/animations/stone_inspection_preview"
-    disjoint = not str(OUT_DIR).startswith(str(accepted_dir))
-    require("accepted_deliverable_untouched",
-            f"accepted dir holds {len(list(accepted_dir.rglob('*.png')))} PNGs; output dir is {OUT_DIR.name}/", disjoint)
+    # 15. generator output stays isolated from other canonical animations
+    protected_dirs = [ROOT / "assets/animations/idle"] + sorted(
+        (ROOT / "assets/animations").glob("stone_cutting_v3_*")
+    )
+    resolved_out = target_out.resolve()
+    disjoint = all(
+        not str(resolved_out).startswith(str(p.resolve()))
+        for p in protected_dirs
+        if p.exists()
+    )
+    require(
+        "protected_baselines_isolated",
+        f"output dir {target_out.name}/ is isolated from idle and {len(protected_dirs) - 1} V3 directories",
+        disjoint,
+    )
 
     return report
 
@@ -1290,7 +1333,8 @@ SEGMENT_META = [
 ]
 
 
-def write_manifest(results: list[dict[str, Any]]) -> Path:
+def write_manifest(results: list[dict[str, Any]], out_dir: Path | None = None) -> Path:
+    target_out = out_dir or OUT_DIR
     frames_entries = [
         {
             "file": f"frames/{r['meta']['global_fid']}.png",
@@ -1328,14 +1372,14 @@ def write_manifest(results: list[dict[str, Any]]) -> Path:
             "magnifier": "hollow lens + 2x NEAREST stone-skin patch, content tracks lens position",
             "toggle": "beam OFF until the first tail-button press (B02/B03), OFF again after the second press (E02/E03)",
         },
-        "j3a_prototype_ref": "docs/animations/STONE_INSPECTION_J3A0_PROTOTYPE.md",
     }
-    path = OUT_DIR / "manifest.json"
+    path = target_out / "manifest.json"
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
 
 
-def make_contact_sheet(results: list[dict[str, Any]]) -> None:
+def make_contact_sheet(results: list[dict[str, Any]], preview_dir: Path | None = None) -> None:
+    target_preview = preview_dir or PREVIEW_DIR
     cell_w, cell_h = 250, 170
     cols = 8
     rows = math.ceil(len(results) / cols)
@@ -1348,10 +1392,11 @@ def make_contact_sheet(results: list[dict[str, Any]]) -> None:
         draw.rectangle((x + 6, y + 6, x + cell_w - 6, y + cell_h - 6), outline=(78, 90, 108, 255), width=1)
         sheet.alpha_composite(r["frame"].resize((236, 138), Image.Resampling.NEAREST), (x + 7, y + 10))
         draw.text((x + 10, y + 150), f"{r['meta']['fid']} {r['meta']['seg']}", fill=(160, 215, 190, 255), font=default_font())
-    sheet.save(PREVIEW_DIR / "stone_inspection_j3a_contact_sheet.png")
+    sheet.save(target_preview / "stone_inspection_j3a_contact_sheet.png")
 
 
-def make_segment_breakdown(results: list[dict[str, Any]]) -> None:
+def make_segment_breakdown(results: list[dict[str, Any]], preview_dir: Path | None = None) -> None:
+    target_preview = preview_dir or PREVIEW_DIR
     row_h = 150
     sheet = Image.new("RGBA", (1060, 42 + len(SEGMENT_META) * row_h), (30, 34, 42, 255))
     draw = ImageDraw.Draw(sheet)
@@ -1365,12 +1410,13 @@ def make_segment_breakdown(results: list[dict[str, Any]]) -> None:
             sheet.alpha_composite(r["frame"].resize((200, 117), Image.Resampling.NEAREST), (x, y))
             draw.text((x, y + 120), r["meta"]["fid"], fill=(160, 215, 190, 255), font=default_font())
         draw.text((18, y + row_h - 22), f"Segment {seg}: {label} — {note}", fill=(235, 239, 245, 255), font=default_font())
-    sheet.save(PREVIEW_DIR / "stone_inspection_j3a_segment_breakdown.png")
+    sheet.save(target_preview / "stone_inspection_j3a_segment_breakdown.png")
 
 
-def make_gif(results: list[dict[str, Any]]) -> None:
+def make_gif(results: list[dict[str, Any]], preview_dir: Path | None = None) -> None:
+    target_preview = preview_dir or PREVIEW_DIR
     frames = [r["frame"].quantize(colors=64) for r in results]
-    frames[0].save(PREVIEW_DIR / "stone_inspection_j3a_preview.gif", save_all=True,
+    frames[0].save(target_preview / "stone_inspection_j3a_preview.gif", save_all=True,
                    append_images=frames[1:], duration=BASE_MS, loop=0, disposal=2)
 
 
@@ -1383,33 +1429,44 @@ def default_font():
 # main
 # ---------------------------------------------------------------------------
 
-def main() -> None:
-    FRAMES_DIR.mkdir(parents=True, exist_ok=True)
-    LAYERS_DIR.mkdir(parents=True, exist_ok=True)
-    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+def generate_production(
+    out_dir: Path | None = None,
+    preview_dir: Path | None = None,
+    write_previews: bool = True,
+) -> CheckReport:
+    target_out = out_dir or OUT_DIR
+    target_frames = target_out / "frames"
+    target_layers = target_out / "layers"
+    target_preview = preview_dir or PREVIEW_DIR
+
+    target_frames.mkdir(parents=True, exist_ok=True)
+    target_layers.mkdir(parents=True, exist_ok=True)
+    if write_previews:
+        target_preview.mkdir(parents=True, exist_ok=True)
 
     results: list[dict[str, Any]] = []
     for gidx, spec in enumerate(FRAMES, start=1):
         art = compose_frame(spec)
         global_fid = f"F{gidx:03d}"
-        kp.save_hard(art["frame"], FRAMES_DIR / f"{global_fid}.png")
-        lay_dir = LAYERS_DIR / global_fid
+        kp.save_hard(art["frame"], target_frames / f"{global_fid}.png")
+        lay_dir = target_layers / global_fid
         for name, layer in art["layers"].items():
             kp.save_hard(layer, lay_dir / f"{name}.png")
         art["meta"]["global_fid"] = global_fid
         art["meta"]["seg_fid"] = spec["fid"]
         results.append(art)
 
-    manifest_path = write_manifest(results)
+    manifest_path = write_manifest(results, out_dir=target_out)
     manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
     total_duration_ms = sum(int(round(float(fr["duration_ms"]))) for fr in manifest_data["frames"])
-    report = run_checks(results, manifest_path)
+    report = run_checks(results, manifest_path, out_dir=target_out, frames_dir=target_frames)
 
-    make_contact_sheet(results)
-    make_segment_breakdown(results)
-    make_gif(results)
+    if write_previews:
+        make_contact_sheet(results, preview_dir=target_preview)
+        make_segment_breakdown(results, preview_dir=target_preview)
+        make_gif(results, preview_dir=target_preview)
 
-    (OUT_DIR / "j3a_production.json").write_text(json.dumps({
+    (target_out / "j3a_production.json").write_text(json.dumps({
         "stage": "J3-A",
         "base_fps": BASE_FPS,
         "frame_duration_ms": BASE_MS,
@@ -1420,7 +1477,23 @@ def main() -> None:
         "checks": report.rows,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"generated {len(results)} frames + manifest + contact sheet + segment breakdown + gif")
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate canonical 73-frame stone_inspection production assets.")
+    parser.add_argument("--out-dir", type=Path, default=OUT_DIR, help="Output directory for frames/, layers/, manifest.json")
+    parser.add_argument("--preview-dir", type=Path, default=PREVIEW_DIR, help="Output directory for preview sheets and GIF")
+    parser.add_argument("--skip-previews", action="store_true", help="Skip generating preview sheets and GIF")
+    args = parser.parse_args()
+
+    report = generate_production(
+        out_dir=args.out_dir,
+        preview_dir=args.preview_dir,
+        write_previews=not args.skip_previews,
+    )
+
+    print(f"generated {len(FRAMES)} frames + manifest in {args.out_dir}")
     for r in report.rows:
         print(f"{r['check'].ljust(34)} {r['status']}  {r['detail']}")
     failed = report.failed

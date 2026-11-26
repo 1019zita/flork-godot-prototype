@@ -15,14 +15,14 @@
 ### 1. 核心验收文档与图谱
 - **权威嘴部逻辑镜像**：[`references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png`](../references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png)
 - **面部与嘴部规范指南**：[`docs/FLORK_FACE_AND_MOUTH_GUIDE.md`](FLORK_FACE_AND_MOUTH_GUIDE.md)
-- **15 大表情高清图谱（含 `focus_smile`）**：[`docs/FLORK_EXPRESSION_ATLAS.png`](FLORK_EXPRESSION_ATLAS.png)
+- **15 大表情高清图谱（含 `focus_smile`）**：[`references/character/flork/FLORK_EXPRESSION_ATLAS.png`](../references/character/flork/FLORK_EXPRESSION_ATLAS.png)
 - **嘴部深度等级验收对照图**：[`docs/FLORK_MOUTH_DEPTH_COMPARISON.png`](FLORK_MOUTH_DEPTH_COMPARISON.png)
-- **10 大玉石结果资产图谱**：[`docs/JADE_RESULT_ASSET_CATALOG.png`](JADE_RESULT_ASSET_CATALOG.png)
+- **10 大玉石结果资产图谱**：[`docs/screenshots/v3/JADE_RESULT_ASSET_CATALOG.png`](screenshots/v3/JADE_RESULT_ASSET_CATALOG.png)
 - **10 大分支资产映射说明**：[`docs/JADE_RESULT_MAPPING.md`](JADE_RESULT_MAPPING.md)
-- **Base 56 帧全量故事板**：[`docs/STONE_CUTTING_V3_STORYBOARD.png`](STONE_CUTTING_V3_STORYBOARD.png)
-- **Showcase 10 分支总览图**：[`docs/STONE_CUTTING_V3_BRANCH_OVERVIEW.png`](STONE_CUTTING_V3_BRANCH_OVERVIEW.png)
+- **Base 56 帧全量故事板**：[`docs/screenshots/v3/stone_cutting_v3_storyboard.png`](screenshots/v3/stone_cutting_v3_storyboard.png)
+- **Showcase 10 分支总览图**：[`docs/screenshots/v3/stone_cutting_v3_branch_overview.png`](screenshots/v3/stone_cutting_v3_branch_overview.png)
 - **分支状态流转架构图**：[`docs/screenshots/v3/stone_cutting_v3_branch_flow.png`](screenshots/v3/stone_cutting_v3_branch_flow.png)
-- **完整 80 帧连贯演示 GIF**：[`docs/STONE_CUTTING_V3_PREVIEW.gif`](STONE_CUTTING_V3_PREVIEW.gif)
+- **完整 80 帧连贯演示 GIF**：[`docs/screenshots/v3/stone_cutting_v3_preview.gif`](screenshots/v3/stone_cutting_v3_preview.gif)
 
 ### 2. 冻结动画资产目录（12 个目录，共计 188 张独立 PNG，严禁直接覆盖）
 - **共享主动作 (56 帧 / 8,400 ms)**：[`assets/animations/stone_cutting_v3_base/manifest.json`](../assets/animations/stone_cutting_v3_base/manifest.json) · [`preview.gif`](../assets/animations/stone_cutting_v3_base/preview.gif)

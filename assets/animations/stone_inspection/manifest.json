@@ -426,6 +426,5 @@
     "beam": "see-through pixel trapezoid, 3 warm layers, 2px staircase edges, dithered boundary",
     "magnifier": "hollow lens + 2x NEAREST stone-skin patch, content tracks lens position",
     "toggle": "beam OFF until the first tail-button press (B02/B03), OFF again after the second press (E02/E03)"
-  },
-  "j3a_prototype_ref": "docs/animations/STONE_INSPECTION_J3A0_PROTOTYPE.md"
+  }
 }

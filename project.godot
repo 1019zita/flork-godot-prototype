@@ -6,12 +6,12 @@ config_version=5
 [application]
 
 config/name="Flork-Godot-Prototype"
-config/description="Flork 像素桌宠 Godot 4.x 原型（Stone Cutting 40帧逐帧动画与透明穿透窗口）"
+config/description="Flork 像素桌宠 Godot 4.x 原型（权威 480x280 切石 V3 / 鉴石动作与透明穿透窗口）"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/low_processor_mode=true
 run/max_fps=60
-config/icon="res://assets/characters/char_flork_idle_neutral.png"
+config/icon="res://assets/characters/locked/flork_locked_idle.png"
 
 [display]
 

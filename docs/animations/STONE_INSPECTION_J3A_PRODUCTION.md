@@ -3,7 +3,7 @@
 - 仓库：`1019zita/flork-godot-prototype`
 - 分支：`feat/stone-inspection-j3a-production`（原自 `main` `a8d118c` / PR #5 切出，现已合入包含 PR #6 的最新 `main` `c92e804`）
 - 性质：正式制作阶段（J3-A）——把已验收的关键姿态方案（PR #5）+ 已合入 `main` 的 J3-A0 确认 FX 规则（PR #6），制作成完整 73 帧 `one_shot` 逐帧动画并补齐 Godot `AnimationRegistry` 接入清单
-- 状态：**当前 PR #7 已实现并完成自动化与 Godot 4.7.2 无头运行时验证，仍待研究者本机目视审查与合并**（尚未合入 `main`，保持手动快捷键 `i` / 动态 UI 入口，未更改默认左键点击触发切石 V3 的行为）
+- 状态：**已验收并合入 `main`（PR #7 `cc06841`）；第二阶段（`chore/remove-superseded-assets`）完成生成器解耦与废弃原型引用清理**（73 张完整帧与 584 张分层源图逐字节零改动；公共锚点/绘图辅助已迁入 `tools/animation/stone_inspection_common.py`，`"PROMISING?"` 气泡已迁入 `assets/dialogue_bubbles/bubble_preliminary_look.png`，`manifest.json` 仅移除已废弃的 `j3a_prototype_ref` 字段）
 
 ## 一、交付概览
 
