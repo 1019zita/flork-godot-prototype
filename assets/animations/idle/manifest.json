@@ -2,15 +2,15 @@
   "schema_version": "1.0",
   "id": "idle",
   "display_name": "待机",
-  "description": "Flork 老板在赌石摊后的呼吸、眨眼与斜视原石待机循环动画。",
+  "description": "Flork 老板权威画风 480×280 待机循环（12 帧 / 4400 ms）：与切石 V3 及鉴石正式版完全统一的角色比例、3px 硬描边、桌椅与立牌锚点，包含克制的呼吸、自然眨眼、工作台轻扫与微弧闭嘴微笑。",
   "playback_mode": "loop",
   "base_fps": 8,
   "priority": 0,
   "interruptible": true,
   "on_complete": "",
   "canvas_size": [
-    240,
-    140
+    480,
+    280
   ],
   "logical_size": [
     480,
@@ -26,22 +26,25 @@
   "frames": [
     {
       "file": "frames/F001.png",
-      "duration_ms": 350,
+      "duration_ms": 480,
+      "phase": "rest_start",
       "events": []
     },
     {
       "file": "frames/F002.png",
-      "duration_ms": 300,
+      "duration_ms": 420,
+      "phase": "breath_in",
       "events": [
         {
           "type": "idle_breath_in",
-          "note": "轻吸气头胸微抬1px"
+          "note": "轻吸气头胸微抬 1px，双脚与桌面零位移"
         }
       ]
     },
     {
       "file": "frames/F003.png",
-      "duration_ms": 140,
+      "duration_ms": 120,
+      "phase": "blink_half",
       "events": [
         {
           "type": "idle_blink_half",
@@ -52,6 +55,7 @@
     {
       "file": "frames/F004.png",
       "duration_ms": 110,
+      "phase": "blink_closed",
       "events": [
         {
           "type": "idle_blink_closed",
@@ -61,37 +65,53 @@
     },
     {
       "file": "frames/F005.png",
-      "duration_ms": 450,
-      "events": [
-        {
-          "type": "idle_glance_jade",
-          "note": "睁眼看向右侧桌面的原石与翡翠"
-        }
-      ]
+      "duration_ms": 360,
+      "phase": "blink_recover",
+      "events": []
     },
     {
       "file": "frames/F006.png",
-      "duration_ms": 420,
+      "duration_ms": 520,
+      "phase": "glance_desk",
       "events": [
         {
-          "type": "idle_soft_smile",
-          "note": "满足的轻微嘴角微扬"
+          "type": "idle_glance_desk",
+          "note": "眼神克制向右下方工作台面轻扫"
         }
       ]
     },
     {
       "file": "frames/F007.png",
-      "duration_ms": 320,
+      "duration_ms": 540,
+      "phase": "soft_smile",
       "events": [
         {
-          "type": "idle_settle_exhale",
-          "note": "视线收回并呼气沉肩放松"
+          "type": "idle_soft_smile",
+          "note": "右顾工作台时露克制闭嘴微弧笑意"
         }
       ]
     },
     {
       "file": "frames/F008.png",
-      "duration_ms": 120,
+      "duration_ms": 440,
+      "phase": "exhale_settle",
+      "events": [
+        {
+          "type": "idle_settle_exhale",
+          "note": "视线收回正前，呼气沉肩 1px 放松"
+        }
+      ]
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 380,
+      "phase": "relaxed_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 110,
+      "phase": "micro_blink",
       "events": [
         {
           "type": "idle_micro_blink",
@@ -100,22 +120,19 @@
       ]
     },
     {
-      "file": "frames/F009.png",
-      "duration_ms": 350,
-      "events": [
-        {
-          "type": "idle_desk_tap",
-          "note": "起身回正并左手轻点桌沿"
-        }
-      ]
+      "file": "frames/F011.png",
+      "duration_ms": 360,
+      "phase": "rise_recover",
+      "events": []
     },
     {
-      "file": "frames/F010.png",
-      "duration_ms": 540,
+      "file": "frames/F012.png",
+      "duration_ms": 560,
+      "phase": "cycle_end",
       "events": [
         {
           "type": "idle_cycle_end",
-          "note": "平稳落回待机节奏衔接下一循环"
+          "note": "平稳归正衔接下一循环 F01"
         }
       ]
     }

@@ -1,14 +1,13 @@
 # 新会话无缝交接指引（NEW SESSION HANDOFF）
 
 > **当前正式项目状态**：
-> - **已合入 `main`（截至 `c92e804`）**：
->   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603`、PR #2 `0188097`）
->   - **历史基线**：`FLORK_BASELINE_2026-11-12`（G0/G2/`idle`/V2/`locked` 全部保持冻结零修改）
+> - **已合入 `main`（截至 `cc06841`）**：
+>   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603`、PR #2 `0188097`，12 目录 / 188 帧，480×280）
 >   - **Phase J0/J1 玉石加工架构设计 & Phase J2A 试点素材**：已合入 `main`（PR #3 `58a8a86`、PR #4 `20576f7`）
->   - **鉴石原型（关键姿态 + J3-A0 特效）**：已验收并合入 `main`（PR #5 `a8d118c`、PR #6 `c92e804`）
-> - **当前 PR #7 已实现（待审查／尚未合入 `main`）**：
->   - **`stone_inspection`（J3-A 正式生产，73 帧 / 584 张分层源图 / 12191 ms）**：已完成完整逐帧资产、73 帧 `manifest.json` 补齐、24/24 生成器自检、manifest 单元测试与 Godot 4.7.2 无头运行时播放验证；**仍待研究者审查与合并**。
-> - **下一阶段方向**：`NEXT: NEW ACTION GROUPS`（待 PR #7 审定后继续推进其余新动作组与后续加工系统阶段）
+>   - **鉴石原型（PR #5 `a8d118c` / PR #6 `c92e804`）与 J3-A 73 帧正式生产版（PR #7 `cc06841`）**：已验收并合入 `main`
+> - **当前 PR（`feat/shared-animation-refresh`）已实现（待视觉验收／尚未合入 `main`）**：
+>   - **共用 `idle` 权威画风重制（480×280，12 帧 / 4400 ms）** 与全仓迁移清理计划 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](CANONICAL_ASSET_MIGRATION_PLAN.md)
+> - **下一阶段方向**：完成本 PR 验收合并后，按 `CANONICAL_ASSET_MIGRATION_PLAN.md` 开展旧资产解耦清理及后续新动作组开发。
 
 ---
 
@@ -55,7 +54,7 @@
 
 | 推荐批次 | 建议 `action_id` | 动作剧本核心看点 | 推荐核心调用资产 / 表情 | 当前状态 |
 | :---: | --- | --- | --- | :---: |
-| **1** | `stone_inspection` | 桌下取手电按尾帽开暖色透光像素光束照未加工原石、托起 30° 步进转石、关灯放石收手电回桌下、再取放大镜 2× 局部放大细查皮壳、`PROMISING?` 6 帧初判后收放大镜回桌下接 `idle`（无绿色见肉特效） | `neutral_closed` / `focus_smile` / `skeptical` / `confused` / `happy`（无翡翠闪光）+ `prop_flashlight` + `prop_magnifier` + `raw_round_egg` + 暖色透光光束 + `PROMISING?` 气泡 | **原型已合入 `main`（PR #5/#6）；正式 73 帧序列在 PR #7 已实现（待审查／未合并）** |
+| **1** | `stone_inspection` | 桌下取手电按尾帽开暖色透光像素光束照未加工原石、托起 30° 步进转石、关灯放石收手电回桌下、再取放大镜 2× 局部放大细查皮壳、`PROMISING?` 6 帧初判后收放大镜回桌下接 `idle`（无绿色见肉特效） | `neutral_closed` / `focus_smile` / `skeptical` / `confused` / `happy`（无翡翠闪光）+ `prop_flashlight` + `prop_magnifier` + `raw_medium_block` + 暖色透光光束 + `PROMISING?` 气泡 | **已验收并合入 `main`（PR #7 `cc06841`，受保护基线）** |
 | **2** | `jade_polishing` | 双手打磨椭圆牌坯/手镯，配合擦拭顿挫与表面通透增亮 | `focus_smile` + `proc_polished_oval_preform` + `prod_bangle_two_tone` + `fx_green_sparkle` | **未开发（待排期）** |
 | **3** | `greet_customer` | 摇动蒲扇并举手微笑迎客，摊位招牌 `OPEN!` 呼应 | `happy` / `talking` + `prop_hand_fan` + `sign_open` | **未开发（待排期）** |
 | **4** | `celebrate_sale` | 收款牌与翡翠成交后双手举宝微笑+亮星庆祝 | `laughing` / `happy` + `prop_payment_sign` + `bubble_sold` + `tag_plus_100` + `fx_green_sparkle` | **未开发（待排期）** |
