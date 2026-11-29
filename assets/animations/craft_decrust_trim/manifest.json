@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0",
+  "id": "craft_decrust_trim",
+  "display_name": "去皮修料",
+  "description": "用磨头笔剥除带皮帝王绿明料外皮并产出鲜阳绿方砖坯（30 帧 / 4060 ms）。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 10,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "D",
+    "ui_visible": true,
+    "order": 40
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180,
+      "phase": "action_start",
+      "events": [
+        {
+          "type": "action_start"
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 125,
+      "phase": "draw_material",
+      "events": []
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 125,
+      "phase": "draw_material",
+      "events": []
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 125,
+      "phase": "draw_material",
+      "events": []
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 130,
+      "phase": "draw_tool",
+      "events": [
+        {
+          "type": "material_placed"
+        }
+      ]
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 125,
+      "phase": "draw_tool",
+      "events": [
+        {
+          "type": "tool_ready"
+        }
+      ]
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": [
+        {
+          "type": "decrust_contact"
+        }
+      ]
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F013.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F014.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F015.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F016.png",
+      "duration_ms": 115,
+      "phase": "decrust_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F017.png",
+      "duration_ms": 150,
+      "phase": "decrust_reveal",
+      "events": [
+        {
+          "type": "decrust_complete"
+        }
+      ]
+    },
+    {
+      "file": "frames/F018.png",
+      "duration_ms": 150,
+      "phase": "decrust_reveal",
+      "events": []
+    },
+    {
+      "file": "frames/F019.png",
+      "duration_ms": 150,
+      "phase": "decrust_reveal",
+      "events": []
+    },
+    {
+      "file": "frames/F020.png",
+      "duration_ms": 220,
+      "phase": "decrust_reveal",
+      "events": []
+    },
+    {
+      "file": "frames/F021.png",
+      "duration_ms": 125,
+      "phase": "stow_tool",
+      "events": []
+    },
+    {
+      "file": "frames/F022.png",
+      "duration_ms": 125,
+      "phase": "stow_tool",
+      "events": []
+    },
+    {
+      "file": "frames/F023.png",
+      "duration_ms": 125,
+      "phase": "clear_chips",
+      "events": []
+    },
+    {
+      "file": "frames/F024.png",
+      "duration_ms": 125,
+      "phase": "clear_chips",
+      "events": []
+    },
+    {
+      "file": "frames/F025.png",
+      "duration_ms": 130,
+      "phase": "store_ingot",
+      "events": []
+    },
+    {
+      "file": "frames/F026.png",
+      "duration_ms": 130,
+      "phase": "store_ingot",
+      "events": [
+        {
+          "type": "ingot_stored"
+        }
+      ]
+    },
+    {
+      "file": "frames/F027.png",
+      "duration_ms": 130,
+      "phase": "settle_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F028.png",
+      "duration_ms": 160,
+      "phase": "handoff_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F029.png",
+      "duration_ms": 160,
+      "phase": "handoff_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F030.png",
+      "duration_ms": 220,
+      "phase": "handoff_idle",
+      "events": [
+        {
+          "type": "action_complete"
+        }
+      ]
+    }
+  ]
+}

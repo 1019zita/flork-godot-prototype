@@ -1,0 +1,309 @@
+{
+  "schema_version": "1.0",
+  "id": "cleaning_stall",
+  "display_name": "清扫摊位",
+  "description": "Flork 老板戴工作手套清扫桌面切垮废石与碎渣（38 帧 / 5135 ms）：桌后取手套戴好 → 扫拢废石碎渣并倾倒入桌后废料筐 → 擦拭灰桌布拍灰微笑 → 收回手套无缝接回 idle。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 10,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "X",
+    "ui_visible": true,
+    "order": 30
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180,
+      "phase": "action_start",
+      "events": [
+        {
+          "type": "action_start",
+          "note": "察看桌面废石与碎渣"
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 125,
+      "phase": "draw_glove",
+      "events": [
+        {
+          "type": "glove_drawing"
+        }
+      ]
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 125,
+      "phase": "draw_glove",
+      "events": []
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 125,
+      "phase": "draw_glove",
+      "events": []
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 130,
+      "phase": "don_glove",
+      "events": [
+        {
+          "type": "glove_equipped"
+        }
+      ]
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 140,
+      "phase": "don_glove",
+      "events": []
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 140,
+      "phase": "don_glove",
+      "events": []
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 125,
+      "phase": "reach_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 125,
+      "phase": "reach_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 125,
+      "phase": "contact_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 125,
+      "phase": "contact_waste",
+      "events": [
+        {
+          "type": "contact_waste"
+        }
+      ]
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 120,
+      "phase": "sweep_waste",
+      "events": [
+        {
+          "type": "sweep_debris"
+        }
+      ]
+    },
+    {
+      "file": "frames/F013.png",
+      "duration_ms": 120,
+      "phase": "sweep_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F014.png",
+      "duration_ms": 120,
+      "phase": "sweep_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F015.png",
+      "duration_ms": 120,
+      "phase": "sweep_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F016.png",
+      "duration_ms": 120,
+      "phase": "sweep_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F017.png",
+      "duration_ms": 130,
+      "phase": "lift_waste",
+      "events": [
+        {
+          "type": "lift_waste"
+        }
+      ]
+    },
+    {
+      "file": "frames/F018.png",
+      "duration_ms": 130,
+      "phase": "lift_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F019.png",
+      "duration_ms": 130,
+      "phase": "lift_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F020.png",
+      "duration_ms": 130,
+      "phase": "dump_waste",
+      "events": []
+    },
+    {
+      "file": "frames/F021.png",
+      "duration_ms": 130,
+      "phase": "dump_waste",
+      "events": [
+        {
+          "type": "waste_dumped_rear"
+        }
+      ]
+    },
+    {
+      "file": "frames/F022.png",
+      "duration_ms": 140,
+      "phase": "dump_waste",
+      "events": [
+        {
+          "type": "table_waste_cleared"
+        }
+      ]
+    },
+    {
+      "file": "frames/F023.png",
+      "duration_ms": 120,
+      "phase": "wipe_table",
+      "events": [
+        {
+          "type": "wipe_cloth"
+        }
+      ]
+    },
+    {
+      "file": "frames/F024.png",
+      "duration_ms": 120,
+      "phase": "wipe_table",
+      "events": []
+    },
+    {
+      "file": "frames/F025.png",
+      "duration_ms": 120,
+      "phase": "wipe_table",
+      "events": []
+    },
+    {
+      "file": "frames/F026.png",
+      "duration_ms": 120,
+      "phase": "wipe_table",
+      "events": []
+    },
+    {
+      "file": "frames/F027.png",
+      "duration_ms": 120,
+      "phase": "wipe_table",
+      "events": []
+    },
+    {
+      "file": "frames/F028.png",
+      "duration_ms": 130,
+      "phase": "pat_clean",
+      "events": []
+    },
+    {
+      "file": "frames/F029.png",
+      "duration_ms": 120,
+      "phase": "pat_clean",
+      "events": []
+    },
+    {
+      "file": "frames/F030.png",
+      "duration_ms": 130,
+      "phase": "pat_clean",
+      "events": []
+    },
+    {
+      "file": "frames/F031.png",
+      "duration_ms": 240,
+      "phase": "pat_clean",
+      "events": [
+        {
+          "type": "stall_clean_verified"
+        }
+      ]
+    },
+    {
+      "file": "frames/F032.png",
+      "duration_ms": 125,
+      "phase": "stow_glove",
+      "events": []
+    },
+    {
+      "file": "frames/F033.png",
+      "duration_ms": 125,
+      "phase": "stow_glove",
+      "events": []
+    },
+    {
+      "file": "frames/F034.png",
+      "duration_ms": 125,
+      "phase": "stow_glove",
+      "events": [
+        {
+          "type": "glove_stowing"
+        }
+      ]
+    },
+    {
+      "file": "frames/F035.png",
+      "duration_ms": 125,
+      "phase": "stow_glove",
+      "events": []
+    },
+    {
+      "file": "frames/F036.png",
+      "duration_ms": 140,
+      "phase": "settle_idle",
+      "events": [
+        {
+          "type": "glove_stowed"
+        }
+      ]
+    },
+    {
+      "file": "frames/F037.png",
+      "duration_ms": 180,
+      "phase": "settle_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F038.png",
+      "duration_ms": 240,
+      "phase": "handoff_idle",
+      "events": [
+        {
+          "type": "action_complete"
+        }
+      ]
+    }
+  ]
+}

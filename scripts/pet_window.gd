@@ -13,7 +13,10 @@ const MENU_TOGGLE_NO_FOCUS := 4
 const MENU_TOGGLE_VISIBLE := 5
 const MENU_RESET_POS := 6
 const MENU_QUIT := 7
+const MENU_CRAFT_CUT := 20
+const MENU_CRAFT_GRANT_DEMO := 21
 const MENU_ANIM_BASE := 1000
+const MENU_CRAFT_RECIPE_BASE := 2000
 
 @onready var pet_scene: FlorkAnimationController = $PetScene
 @onready var interaction: FlorkInteractionController = $InteractionController
@@ -28,20 +31,29 @@ const MENU_ANIM_BASE := 1000
 
 var _no_focus_enabled: bool = true
 var _hud_visible: bool = true
+var _is_clean_pet: bool = false
 var _pet_hidden: bool = false
 var _saved_pos_before_hide: Vector2i = Vector2i.ZERO
 var _has_saved_pos: bool = false
 var _tray_icon: StatusIndicator
 var _tray_menu: PopupMenu
+var _craft_submenu_ctx: PopupMenu
+var _craft_submenu_tray: PopupMenu
 var _dump_dir: String = ""
 var _anim_button_map: Dictionary = {}  # anim_id -> Button
 var _menu_id_to_anim: Dictionary = {}  # int -> anim_id
+var _craft_menu_id_to_recipe: Dictionary = {}  # int -> recipe_id
+
+var crafting_catalog := CraftingCatalogLoader.new()
+var crafting_state: CraftingState
+var crafting_orchestrator := CraftingOrchestrator.new()
 
 
 func _ready() -> void:
 	_setup_window_flags()
 	_setup_initial_position()
 	_setup_hud()
+	_setup_crafting()
 	_setup_menus_and_tray()
 
 	interaction.setup(pet_scene, self, _get_hud_rect)
@@ -151,7 +163,7 @@ func _rebuild_anim_buttons() -> void:
 		var btn := Button.new()
 		btn.name = "BtnAnim_%s" % aid
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 11)
+		btn.add_theme_font_size_override("font_size", 10)
 		btn.text = dname
 		btn.tooltip_text = "%s (%s)" % [dname, aid]
 		btn.pressed.connect(_on_anim_button_pressed.bind(aid))
@@ -164,13 +176,27 @@ func _on_anim_button_pressed(anim_id: String) -> void:
 	pet_scene.play_animation(anim_id, false)
 
 
+func _setup_crafting() -> void:
+	crafting_catalog.load_from_files()
+	crafting_state = CraftingState.new(CraftingState.DEFAULT_SAVE_PATH)
+	crafting_orchestrator.setup(pet_scene, crafting_catalog, crafting_state)
+
+
 func _setup_menus_and_tray() -> void:
 	context_menu.id_pressed.connect(_on_menu_id_pressed)
+	_craft_submenu_ctx = PopupMenu.new()
+	_craft_submenu_ctx.name = "CraftSubmenuCtx"
+	_craft_submenu_ctx.id_pressed.connect(_on_craft_submenu_pressed)
+	context_menu.add_child(_craft_submenu_ctx)
 
 	_tray_menu = PopupMenu.new()
 	_tray_menu.name = "TrayMenu"
 	_tray_menu.id_pressed.connect(_on_menu_id_pressed)
 	add_child(_tray_menu)
+	_craft_submenu_tray = PopupMenu.new()
+	_craft_submenu_tray.name = "CraftSubmenuTray"
+	_craft_submenu_tray.id_pressed.connect(_on_craft_submenu_pressed)
+	_tray_menu.add_child(_craft_submenu_tray)
 
 	_tray_icon = StatusIndicator.new()
 	_tray_icon.name = "FlorkTrayIndicator"
@@ -188,6 +214,12 @@ func _populate_menu(menu: PopupMenu) -> void:
 		return
 	menu.clear()
 	_menu_id_to_anim.clear()
+
+	menu.add_item("🪨 赌石开料 (入库模式)", MENU_CRAFT_CUT)
+	var sub := _craft_submenu_ctx if menu == context_menu else _craft_submenu_tray
+	if sub != null:
+		menu.add_submenu_node_item("🎒 玉料仓库与加工", sub)
+	menu.add_separator()
 
 	var ui_anims := pet_scene.get_ui_animations()
 	for idx in range(ui_anims.size()):
@@ -245,6 +277,74 @@ func _sync_menu_labels(menu: PopupMenu) -> void:
 	if vis_idx >= 0:
 		menu.set_item_text(vis_idx, "👁️ 恢复显示桌宠" if _pet_hidden else "👁️ 隐藏桌宠 (H)")
 
+	var cut_idx := menu.get_item_index(MENU_CRAFT_CUT)
+	if cut_idx >= 0:
+		menu.set_item_disabled(cut_idx, busy)
+	var sub := _craft_submenu_ctx if menu == context_menu else _craft_submenu_tray
+	if sub != null:
+		_sync_craft_submenu(sub)
+
+
+func _sync_craft_submenu(sub: PopupMenu) -> void:
+	sub.clear()
+	_craft_menu_id_to_recipe.clear()
+	if crafting_state == null:
+		return
+
+	var busy := pet_scene.is_busy()
+	var header_idx := sub.item_count
+	sub.add_item("毛石库存: %d  |  当前持有玉料:" % crafting_state.raw_stone_stock)
+	sub.set_item_disabled(header_idx, true)
+
+	var any_item := false
+	for mid_var in crafting_state.inventory.keys():
+		var mid := str(mid_var)
+		var cnt := crafting_state.get_count(mid)
+		if cnt <= 0:
+			continue
+		any_item = true
+		var mat := crafting_catalog.get_material(mid)
+		var mname := str(mat.get("display_name", mid))
+		var idx := sub.item_count
+		sub.add_item("  • %s ×%d" % [mname, cnt])
+		sub.set_item_disabled(idx, true)
+	if not any_item:
+		var empty_idx := sub.item_count
+		sub.add_item("  (暂无玉料，请先点「赌石开料」)")
+		sub.set_item_disabled(empty_idx, true)
+
+	sub.add_separator()
+	var r_offset := 0
+	for rcp in crafting_catalog.get_all_recipes():
+		if str(rcp.get("status", "")) != "ACTIVE":
+			continue
+		var rid := str(rcp["recipe_id"])
+		var rname := str(rcp.get("display_name", rid))
+		var matched := crafting_orchestrator.find_matching_input_for_recipe(rid)
+		var can_craft := (not matched.is_empty()) and (not busy)
+		var item_id := MENU_CRAFT_RECIPE_BASE + r_offset
+		r_offset += 1
+		var idx := sub.item_count
+		sub.add_item(("⚒️ %s [可制作]" if can_craft else "⚒️ %s [缺材料]") % rname, item_id)
+		sub.set_item_disabled(idx, not can_craft)
+		_craft_menu_id_to_recipe[item_id] = rid
+
+	if not _is_clean_pet:
+		sub.add_separator()
+		sub.add_item("🎁 [测试] 补充示例玉料包", MENU_CRAFT_GRANT_DEMO)
+
+
+func _on_craft_submenu_pressed(id: int) -> void:
+	if id == MENU_CRAFT_GRANT_DEMO:
+		crafting_state.add_material("mat_imperial_cut_boulder", 1)
+		crafting_state.add_material("mat_multifacet_jade_block", 1)
+		crafting_state.add_material("mat_waste_dud_rock", 1)
+		crafting_state.save_state()
+		return
+	if _craft_menu_id_to_recipe.has(id):
+		set_pet_hidden(false)
+		crafting_orchestrator.start_recipe(_craft_menu_id_to_recipe[id])
+
 
 func _on_context_menu_requested(screen_pos: Vector2i) -> void:
 	_sync_menu_labels(context_menu)
@@ -264,6 +364,9 @@ func _on_menu_id_pressed(id: int) -> void:
 		pet_scene.play_animation(_menu_id_to_anim[id], false)
 		return
 	match id:
+		MENU_CRAFT_CUT:
+			set_pet_hidden(false)
+			crafting_orchestrator.start_cutting_for_craft()
 		MENU_RELOAD:
 			pet_scene.reload_animation_registry()
 		MENU_TOGGLE_PASSTHROUGH:
@@ -403,6 +506,7 @@ func _apply_cli_overrides() -> void:
 	var args := OS.get_cmdline_user_args()
 	for arg in args:
 		if arg == "--clean-pet":
+			_is_clean_pet = true
 			set_hud_visible(false)
 		elif arg == "--bake-frames":
 			var err := pet_scene.bake_sprite_frames_resource()

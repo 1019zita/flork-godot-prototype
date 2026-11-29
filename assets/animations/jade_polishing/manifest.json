@@ -1,0 +1,260 @@
+{
+  "schema_version": "1.0",
+  "id": "jade_polishing",
+  "display_name": "打磨抛光",
+  "description": "台式抛光轮粗磨定圆 + 软垫精抛起莹产出帝王绿蛋面（34 帧 / 4400 ms）。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 10,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "J",
+    "ui_visible": true,
+    "order": 45
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 180,
+      "phase": "action_start",
+      "events": [
+        {
+          "type": "action_start"
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 125,
+      "phase": "setup_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 125,
+      "phase": "setup_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 125,
+      "phase": "setup_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 125,
+      "phase": "setup_wheel",
+      "events": [
+        {
+          "type": "wheel_placed"
+        }
+      ]
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 125,
+      "phase": "draw_rough",
+      "events": []
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 120,
+      "phase": "approach_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 120,
+      "phase": "approach_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": [
+        {
+          "type": "wheel_grinding"
+        }
+      ]
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F013.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F014.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F015.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F016.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": [
+        {
+          "type": "preform_shaped"
+        }
+      ]
+    },
+    {
+      "file": "frames/F017.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F018.png",
+      "duration_ms": 110,
+      "phase": "wheel_grind",
+      "events": []
+    },
+    {
+      "file": "frames/F019.png",
+      "duration_ms": 125,
+      "phase": "stow_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F020.png",
+      "duration_ms": 120,
+      "phase": "stow_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F021.png",
+      "duration_ms": 120,
+      "phase": "stow_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F022.png",
+      "duration_ms": 120,
+      "phase": "stow_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F023.png",
+      "duration_ms": 120,
+      "phase": "stow_wheel",
+      "events": []
+    },
+    {
+      "file": "frames/F024.png",
+      "duration_ms": 125,
+      "phase": "fine_polish",
+      "events": []
+    },
+    {
+      "file": "frames/F025.png",
+      "duration_ms": 130,
+      "phase": "fine_polish",
+      "events": []
+    },
+    {
+      "file": "frames/F026.png",
+      "duration_ms": 130,
+      "phase": "fine_polish",
+      "events": []
+    },
+    {
+      "file": "frames/F027.png",
+      "duration_ms": 130,
+      "phase": "fine_polish",
+      "events": []
+    },
+    {
+      "file": "frames/F028.png",
+      "duration_ms": 130,
+      "phase": "fine_polish",
+      "events": [
+        {
+          "type": "cabochon_finished"
+        }
+      ]
+    },
+    {
+      "file": "frames/F029.png",
+      "duration_ms": 240,
+      "phase": "fine_polish",
+      "events": []
+    },
+    {
+      "file": "frames/F030.png",
+      "duration_ms": 125,
+      "phase": "store_finished",
+      "events": []
+    },
+    {
+      "file": "frames/F031.png",
+      "duration_ms": 130,
+      "phase": "store_finished",
+      "events": [
+        {
+          "type": "product_stored"
+        }
+      ]
+    },
+    {
+      "file": "frames/F032.png",
+      "duration_ms": 130,
+      "phase": "settle_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F033.png",
+      "duration_ms": 160,
+      "phase": "handoff_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F034.png",
+      "duration_ms": 220,
+      "phase": "handoff_idle",
+      "events": [
+        {
+          "type": "action_complete"
+        }
+      ]
+    }
+  ]
+}

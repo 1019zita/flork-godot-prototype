@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "id": "craft_workbench_return",
+  "display_name": "加工台归位",
+  "description": "通用加工台收起红绒托盘回空桌并无缝衔接 idle（12 帧 / 1675 ms）。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 12,
+  "interruptible": false,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "chain",
+    "hotkey": "",
+    "ui_visible": false,
+    "order": 95
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 130,
+      "phase": "grip_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 125,
+      "phase": "lift_tray",
+      "events": []
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 125,
+      "phase": "lift_tray",
+      "events": []
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 125,
+      "phase": "stow_tray",
+      "events": []
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 125,
+      "phase": "stow_tray",
+      "events": []
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 125,
+      "phase": "stow_tray",
+      "events": [
+        {
+          "type": "tray_stowed"
+        }
+      ]
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 130,
+      "phase": "settle_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 130,
+      "phase": "settle_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 150,
+      "phase": "handoff_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 150,
+      "phase": "handoff_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 160,
+      "phase": "handoff_idle",
+      "events": []
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 200,
+      "phase": "handoff_idle",
+      "events": [
+        {
+          "type": "action_complete"
+        }
+      ]
+    }
+  ]
+}

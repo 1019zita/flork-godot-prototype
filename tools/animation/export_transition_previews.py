@@ -230,10 +230,30 @@ def export_all_transition_previews(
         output_path=out_dir / "idle_to_inspection_transition_demo.gif",
         anim_root=anim_root,
     )
-    return {
+    out: dict[str, Any] = {
         "idle_to_v3": v3_report,
         "idle_to_inspection": insp_report,
     }
+    if (anim_root / "cleaning_stall" / "manifest.json").is_file():
+        out["idle_to_cleaning_stall"] = export_sequence_gif(
+            anim_sequence=["idle", "cleaning_stall"],
+            output_path=out_dir / "idle_to_cleaning_stall_transition_demo.gif",
+            anim_root=anim_root,
+        )
+    cabochon_seq = [
+        "idle",
+        "craft_decrust_trim",
+        "jade_polishing",
+        "craft_product_showcase",
+        "craft_workbench_return",
+    ]
+    if all((anim_root / aid / "manifest.json").is_file() for aid in cabochon_seq):
+        out["idle_to_cabochon_craft"] = export_sequence_gif(
+            anim_sequence=cabochon_seq,
+            output_path=out_dir / "idle_to_cabochon_craft_transition_demo.gif",
+            anim_root=anim_root,
+        )
+    return out
 
 
 def main() -> None:

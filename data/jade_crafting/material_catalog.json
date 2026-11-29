@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "result_to_material_map": {
+    "imperial_round": {
+      "primary_material_id": "mat_imperial_cut_boulder",
+      "quantity": 1,
+      "auto_byproducts": [
+        { "material_id": "mat_waste_crust_chips", "quantity": 1 }
+      ]
+    },
+    "split_pair": {
+      "primary_material_id": "mat_split_pair_imperial",
+      "quantity": 1,
+      "auto_byproducts": [
+        { "material_id": "mat_waste_table_debris", "quantity": 1 }
+      ]
+    },
+    "dud_plain": {
+      "primary_material_id": "mat_waste_dud_rock",
+      "quantity": 1,
+      "auto_byproducts": [
+        { "material_id": "mat_waste_table_debris", "quantity": 1 }
+      ]
+    },
+    "cracked_mixed": {
+      "primary_material_id": "mat_cracked_defect_rock",
+      "quantity": 1,
+      "auto_byproducts": [
+        { "material_id": "mat_jade_splinters", "quantity": 1 },
+        { "material_id": "mat_waste_table_debris", "quantity": 1 }
+      ]
+    },
+    "icy_slice": {
+      "primary_material_id": "mat_single_cut_slab",
+      "quantity": 1,
+      "auto_byproducts": []
+    },
+    "windowed_good": {
+      "primary_material_id": "mat_windowed_imperial_stone",
+      "quantity": 1,
+      "auto_byproducts": []
+    },
+    "white_mist_jade": {
+      "primary_material_id": "mat_white_mist_block",
+      "quantity": 1,
+      "auto_byproducts": []
+    },
+    "spring_floating_flower": {
+      "primary_material_id": "mat_pastel_spring_cube",
+      "quantity": 1,
+      "auto_byproducts": []
+    },
+    "deep_oldmine": {
+      "primary_material_id": "mat_deep_oldmine_block",
+      "quantity": 1,
+      "auto_byproducts": []
+    },
+    "multifacet_prism": {
+      "primary_material_id": "mat_multifacet_jade_block",
+      "quantity": 1,
+      "auto_byproducts": [
+        { "material_id": "mat_jade_splinters", "quantity": 1 }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "material_id": "mat_imperial_cut_boulder",
+      "display_name": "带皮帝王绿明料",
+      "status": "ACTIVE",
+      "asset_id": "split_face_showpiece",
+      "asset_path": "res://assets/gems/rough_stones/split_face_showpiece.png",
+      "material_type": "imperial_jade",
+      "material_state": "CUT_SHOWCASE_CRUSTED",
+      "quality_tier": "rare",
+      "requires_pre_processing": true,
+      "eligible_recipes": ["rcp_pre_decrust_imperial", "rcp_cabochon_full_from_boulder"]
+    },
+    {
+      "material_id": "mat_split_pair_imperial",
+      "display_name": "对半满绿双切块",
+      "status": "ACTIVE",
+      "asset_id": "split_pair_imperial_green",
+      "asset_path": "res://assets/gems/rough_stones/split_pair_imperial_green.png",
+      "material_type": "vivid_green_core",
+      "material_state": "CUT_SHOWCASE_CRUSTED",
+      "quality_tier": "great",
+      "requires_pre_processing": true,
+      "eligible_recipes": ["rcp_pre_decrust_imperial", "rcp_cabochon_full_from_boulder"]
+    },
+    {
+      "material_id": "mat_waste_dud_rock",
+      "display_name": "白灰干垮废石",
+      "status": "ACTIVE",
+      "asset_id": "split_pair_dud_gray",
+      "asset_path": "res://assets/gems/rough_stones/split_pair_dud_gray.png",
+      "material_type": "plain_gray_rock",
+      "material_state": "WASTE_SCRAP",
+      "quality_tier": "common",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_dispose_dud_scrap"]
+    },
+    {
+      "material_id": "mat_cracked_defect_rock",
+      "display_name": "裂纹杂色瑕疵料",
+      "status": "ACTIVE",
+      "asset_id": "cut_half_moss_broke",
+      "asset_path": "res://assets/gems/rough_stones/cut_half_moss_broke.png",
+      "material_type": "cracked_moss_rock",
+      "material_state": "HALF_CUT",
+      "quality_tier": "common",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_dispose_dud_scrap"]
+    },
+    {
+      "material_id": "mat_single_cut_slab",
+      "display_name": "褐皮绿面切板",
+      "status": "ACTIVE",
+      "asset_id": "proc_cut_single_slab",
+      "asset_path": "res://assets/gems/processed_stones/proc_cut_single_slab.png",
+      "material_type": "icy_floating_flower",
+      "material_state": "CUT_SHOWCASE_CRUSTED",
+      "quality_tier": "great",
+      "requires_pre_processing": true,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_windowed_imperial_stone",
+      "display_name": "开窗见绿俏色石",
+      "status": "ACTIVE",
+      "asset_id": "win_big_imperial",
+      "asset_path": "res://assets/gems/rough_stones/win_big_imperial.png",
+      "material_type": "windowed_green",
+      "material_state": "RAW_WINDOWED",
+      "quality_tier": "good",
+      "requires_pre_processing": true,
+      "eligible_recipes": ["rcp_pre_decrust_imperial"]
+    },
+    {
+      "material_id": "mat_white_mist_block",
+      "display_name": "白雾内绿玉块",
+      "status": "ACTIVE",
+      "asset_id": "proc_white_mist_jade",
+      "asset_path": "res://assets/gems/processed_stones/proc_white_mist_jade.png",
+      "material_type": "white_mist_jade",
+      "material_state": "ROUGH_BLOCK_SKINNED",
+      "quality_tier": "good",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_pastel_spring_cube",
+      "display_name": "浅晴水方玉块",
+      "status": "ACTIVE",
+      "asset_id": "proc_pastel_spring_cube",
+      "asset_path": "res://assets/gems/processed_stones/proc_pastel_spring_cube.png",
+      "material_type": "pastel_spring_flower",
+      "material_state": "ROUGH_BLOCK_SKINNED",
+      "quality_tier": "great",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_deep_oldmine_block",
+      "display_name": "深老坑浓绿方料",
+      "status": "ACTIVE",
+      "asset_id": "proc_deep_oldmine_block",
+      "asset_path": "res://assets/gems/processed_stones/proc_deep_oldmine_block.png",
+      "material_type": "deep_oldmine_jade",
+      "material_state": "ROUGH_BLOCK_SKINNED",
+      "quality_tier": "rare",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_multifacet_jade_block",
+      "display_name": "多面几何棱晶料",
+      "status": "ACTIVE",
+      "asset_id": "proc_cut_multifacet_block",
+      "asset_path": "res://assets/gems/processed_stones/proc_cut_multifacet_block.png",
+      "material_type": "crystal_multifacet",
+      "material_state": "ROUGH_BLOCK_SKINNED",
+      "quality_tier": "rare",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_showpiece_imperial_prism"]
+    },
+    {
+      "material_id": "mat_vivid_emerald_ingot",
+      "display_name": "去皮鲜阳绿方砖坯",
+      "status": "ACTIVE",
+      "asset_id": "proc_vivid_emerald_ingot",
+      "asset_path": "res://assets/gems/processed_stones/proc_vivid_emerald_ingot.png",
+      "material_type": "vivid_green_core",
+      "material_state": "ROUGH_BLOCK_SKINNED",
+      "quality_tier": "great",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_cabochon_imperial"]
+    },
+    {
+      "material_id": "mat_polished_oval_preform",
+      "display_name": "椭圆玉石精坯",
+      "status": "ACTIVE",
+      "asset_id": "proc_polished_oval_preform",
+      "asset_path": "res://assets/gems/processed_stones/proc_polished_oval_preform.png",
+      "material_type": "vivid_green_core",
+      "material_state": "PREFORM_POLISHED",
+      "quality_tier": "great",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_prod_cabochon_imperial",
+      "display_name": "高鼓帝王绿大蛋面",
+      "status": "ACTIVE",
+      "asset_id": "prod_cabochon_imperial",
+      "asset_path": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+      "material_type": "imperial_jade",
+      "material_state": "FINISHED_PRODUCT",
+      "quality_tier": "rare",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_prod_showpiece_prism",
+      "display_name": "精抛六角棱晶鉴赏件",
+      "status": "ACTIVE",
+      "asset_id": "proc_showpiece_imperial_prism",
+      "asset_path": "res://assets/gems/processed_stones/proc_showpiece_imperial_prism.png",
+      "material_type": "crystal_multifacet",
+      "material_state": "FINISHED_PRODUCT",
+      "quality_tier": "rare",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_jade_splinters",
+      "display_name": "高绿边角碎玉",
+      "status": "ACTIVE",
+      "asset_id": "scrap_jade_splinters",
+      "asset_path": "res://assets/gems/rough_stones/scrap_jade_splinters.png",
+      "material_type": "jade_byproduct",
+      "material_state": "BYPRODUCT_USABLE",
+      "quality_tier": "good",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_waste_table_debris",
+      "display_name": "切石台碎石杂渣",
+      "status": "ACTIVE",
+      "asset_id": "scrap_table_debris",
+      "asset_path": "res://assets/gems/rough_stones/scrap_table_debris.png",
+      "material_type": "debris_scrap",
+      "material_state": "WASTE_SCRAP",
+      "quality_tier": "common",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_dispose_dud_scrap"]
+    },
+    {
+      "material_id": "mat_waste_crust_chips",
+      "display_name": "剥落废皮碎壳",
+      "status": "ACTIVE",
+      "asset_id": "scrap_crust_chips",
+      "asset_path": "res://assets/gems/rough_stones/scrap_crust_chips.png",
+      "material_type": "crust_scrap",
+      "material_state": "WASTE_SCRAP",
+      "quality_tier": "common",
+      "requires_pre_processing": false,
+      "eligible_recipes": ["rcp_dispose_dud_scrap"]
+    },
+    {
+      "material_id": "mat_two_tone_green_yellow",
+      "display_name": "黄加绿双色试样(待解锁)",
+      "status": "UNRESOLVED",
+      "asset_id": "proc_two_tone_green_yellow",
+      "asset_path": "res://assets/crafting/materials/proc_two_tone_green_yellow.png",
+      "material_type": "two_tone_jade",
+      "material_state": "ROUGH_BLOCK_SKINNED",
+      "quality_tier": "rare",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    },
+    {
+      "material_id": "mat_violet_jade_block",
+      "display_name": "紫罗兰试样(待解锁)",
+      "status": "UNRESOLVED",
+      "asset_id": "proc_violet_jade_block",
+      "asset_path": "res://assets/crafting/materials/proc_violet_jade_block.png",
+      "material_type": "violet_jade",
+      "material_state": "ROUGH_BLOCK_SKINNED",
+      "quality_tier": "rare",
+      "requires_pre_processing": false,
+      "eligible_recipes": []
+    }
+  ]
+}
