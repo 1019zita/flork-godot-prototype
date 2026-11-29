@@ -10,7 +10,10 @@
 > - **当前 PR 分支（`feat/j2b-j3-crafting-vertical-slice`，待合并入 `main`）**：
 >   - 新增 `cleaning_stall`（38 帧）与帝王绿蛋面垂直切片 4 动作（`craft_decrust_trim` 30 帧、`jade_polishing` 34 帧、`craft_product_showcase` 18 帧、`craft_workbench_return` 12 帧），正式注册动作增至 **19 个**；
 >   - 落地 `data/jade_crafting/*.json`、`scripts/crafting/`、`OverlayGemSprite` 及右键/托盘加工菜单（通过 36 项 Python 测试 + Godot 无头 `TC-01~TC-18` + 用户 2026-11-29 实机验收）。
-> - **下一阶段方向**：**4A 日常经营循环动作组**（暂不含买卖与客人交互）→ **补齐多条玉石加工结果分支与中间素材** → **状态机与连贯串联调度**。
+> - **当前分支（`feat/j5a-daily-loop-actions`，基于 PR #10 待立项 PR）**：
+>   - 新增 **4A 日常经营循环主动作组**（4 个动作，总注册数 **19 → 23**）：`idle_peek_around`（36 帧 / `K`）、`greet_customer`（38 帧 / `G`）、`idle_lean_whistle`（77 帧 / `W`）、`idle_stool_thinker`（80 帧 / `S`），新增静态资源置于 `assets/daily/`；
+>   - 新增全产品线补图与分支规划文档 [`docs/jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md`](jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md)（暂缓买卖成交与客人交互）。
+> - **下一阶段方向**：**J4 加工分支 P1（B 类吊坠线）** → **D 类雕件 / A 类手镯掏芯 / C 类戒指珠串 / P5 新切石入口**（详见 [`docs/jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md`](jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md)）→ **状态机与连贯串联调度**。
 
 ---
 
@@ -60,7 +63,7 @@
 | **1** | `stone_inspection` | 桌下取手电按尾帽开暖色透光像素光束照未加工原石、托起 30° 步进转石、关灯放石收手电回桌下、再取放大镜 2× 局部放大细查皮壳、`PROMISING?` 6 帧初判后收放大镜回桌下接 `idle`（无绿色见肉特效） | `neutral_closed` / `focus_smile` / `skeptical` / `confused` / `happy`（无翡翠闪光）+ `prop_flashlight` + `prop_magnifier` + `raw_medium_block` + 暖色透光光束 + `PROMISING?` 气泡 | **已验收并合入 `main`（PR #7 `cc06841`，受保护基线）** |
 | **2** | `cleaning_stall` | 桌后取工作手套戴好、聚拢废石碎渣倒回桌后废料筐、拍灰微笑、手套收回桌后无缝接 `idle` | `neutral_closed` / `focus_smile` / `happy`（无绿点）+ `prop_work_glove` + `split_pair_dud_gray` + `scrap_table_debris` + `fx_stone_dust` | **已完成并实机验收（`feat/j2b-j3-crafting-vertical-slice`）** |
 | **3** | `craft_decrust_trim` / `jade_polishing` / `craft_product_showcase` / `craft_workbench_return` | 帝王绿蛋面垂直切片 4 动作组 + `data/jade_crafting/*.json` + `scripts/crafting/*` + `OverlayGemSprite` 动态成品展示 + 右键/托盘菜单 | `focus_smile` + J2-A 磨头笔/抛光轮/抛光垫/红绒托盘 + `OverlayGemSprite` + `CraftingOrchestrator` | **已完成并实机验收（`feat/j2b-j3-crafting-vertical-slice`）** |
-| **4A** | `idle_peek_around` / `greet_customer` / `idle_lean_whistle` / `idle_stool_thinker` | 摊位日常循环主动作组（探头探脑、摇扇招揽、绕桌前左侧倚桌吹口哨、搬右凳坐后沉思） | 新增静态资源放 `assets/daily/`，不含买卖/客人 | **下一阶段优先制作** |
+| **4A** | `idle_peek_around` / `greet_customer` / `idle_lean_whistle` / `idle_stool_thinker` | 摊位日常循环主动作组：`idle_peek_around`（36 帧 / `5360 ms` / 快捷键 `K`）、`greet_customer`（38 帧 / `4430 ms` / 快捷键 `G`）、`idle_lean_whistle`（77 帧 / `8865 ms` / 快捷键 `W`）、`idle_stool_thinker`（80 帧 / `10565 ms` / 快捷键 `S`） | 新增静态资源放 `assets/daily/`，不含买卖/客人 | **已完成（`feat/j5a-daily-loop-actions`，待 PR）** |
 | **4B** | `celebrate_sale` | 收款牌与翡翠成交后双手举宝微笑+亮星庆祝 | `laughing` / `happy` + `prop_payment_sign` + `bubble_sold` + `tag_plus_100` + `fx_green_sparkle` | **暂缓（待客人形象与交互确定）** |
 
 ---

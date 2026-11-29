@@ -15,6 +15,9 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 >   - **新增 5 个正式动作（总注册数 14 → 19）**：`cleaning_stall`（38 帧 / `5135 ms`）与帝王绿蛋面加工垂直切片 4 动作组（`craft_decrust_trim` 30 帧、`jade_polishing` 34 帧、`craft_product_showcase` 18 帧、`craft_workbench_return` 12 帧）。
 >   - **J3 运行时编排与 UI 接入**：新增 `data/jade_crafting/*.json` 静态目录、`scripts/crafting/` 运行时模块、`pet_scene.tscn` 中动态展示节点 `OverlayGemSprite`，以及右键/托盘子菜单「🪨 赌石开料 (入库模式)」与「🎒 玉料仓库与加工」。
 
+> - **当前 4A 分支（`feat/j5a-daily-loop-actions`，待审 PR）**：
+>   - **新增 4 个日常循环动作（总注册数 19 → 23）**：`idle_peek_around`（36 帧 / `K`）、`greet_customer`（38 帧 / `G`）、`idle_lean_whistle`（77 帧 / `W`）、`idle_stool_thinker`（80 帧 / `S`），新增全产品线总规划 [`docs/jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md`](docs/jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md)。
+
 ---
 
 ## 核心规格与角色规范
@@ -25,7 +28,7 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 
 ---
 
-## 动画版本状态与冻结基线（共 19 个注册动作）
+## 动画版本状态与冻结基线（共 23 个注册动作）
 
 | 动作组 / 系列 | 构成与帧数 | 状态 | 备注 |
 |---|---|---|---|
@@ -34,8 +37,9 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 | **`stone_inspection`（鉴石 J3-A 正式版）** | **73 帧 / 584 张分层源图（480×280，A10/B8/C10/D9/E16/F20，`6 fps` / `12191 ms`）** | **FROZEN / ACCEPTED / MAIN** | PR #7 (`cc06841`) 已合入 `main`；手动快捷键 `i` 与动态 HUD 入口，不改动默认切石 V3 触发 |
 | **`cleaning_stall`（清理切石台废料）** | **38 帧（480×280，`5135 ms`，`F038 == idle/F001`）** | **USER VERIFIED / PR PENDING** | `feat/j2b-j3-crafting-vertical-slice` 新增；戴手套扫除废石与碎渣 |
 | **帝王绿蛋面垂直切片（4 动作）** | `craft_decrust_trim` (30 帧 / `4060 ms`)、`jade_polishing` (34 帧 / `4400 ms`)、`craft_product_showcase` (18 帧 / `2965 ms`)、`craft_workbench_return` (12 帧 / `1675 ms`)，共 94 帧 | **USER VERIFIED / PR PENDING** | 配合 `pet_scene.tscn` 中 `OverlayGemSprite` 动态展示成品 |
+| **4A 日常循环（4 动作）** | `idle_peek_around` (36 帧 / `K`)、`greet_customer` (38 帧 / `G`)、`idle_lean_whistle` (77 帧 / `W`)、`idle_stool_thinker` (80 帧 / `S`)，共 231 帧 | **IN BRANCH / PENDING REVIEW** | `feat/j5a-daily-loop-actions` 新增；不含买卖与客人交互 |
 | **历史 G0/G2、V2 切石与鉴石原型** | 原 `stone_cutting*`、`stone_cutting_v2_*`、`stone_inspection_preview/prototype` | **REMOVED IN PHASE 2** | 已在 PR #9 (`7549ec0`) 解耦并清理（历史版本由 Git 保留，见 `docs/CANONICAL_ASSET_MIGRATION_PLAN.md`） |
-| **下一阶段规划** | 见 `docs/NEW_SESSION_HANDOFF.md`（4A 日常循环动作组 → 多条玉石加工分支 → 状态机串联） | **NEXT** | 必须在独立目录/分支推进，严禁影响现有受保护成品 |
+| **下一阶段规划** | 见 [`docs/jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md`](docs/jade_crafting/J4_FULL_PRODUCT_LINE_PLAN.md)（J4 加工分支 P1–P5 → 状态机串联） | **NEXT** | 必须在独立目录/分支推进，严禁影响现有受保护成品 |
 
 > **保护与迁移规则**：`idle`、`stone_cutting_v3_*`、`stone_inspection` 与 `assets/characters/locked/` 为受保护权威基线，严禁原地改动；完整清理与依赖迁移记录见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](docs/CANONICAL_ASSET_MIGRATION_PLAN.md)。
 
@@ -92,7 +96,7 @@ godot-console --path . --headless -- --bake-frames
 - Python 环境要求：Python 3.10+，依赖见 `tools/requirements.txt`（`Pillow`, `numpy`, `scipy`）。
 - 玉石加工数据目录与运行时模块：[`data/jade_crafting/`](data/jade_crafting/)、`[`scripts/crafting/`](scripts/crafting/)`。
 - 自动化 QA 回归入口：
-  - 全量 Python + Godot 无头测试（36 项）：`python -m unittest discover -s tests -p "test_*.py" -v`
+  - 全量 Python + Godot 无头测试（40 项）：`python -m unittest discover -s tests -p "test_*.py" -v`
   - Godot 无头编排套件（`TC-01 ~ TC-18`）：`godot-console --headless --path . --script res://tests/gdunit_crafting_suite.gd`
 - 离线完整帧序衔接预览导出：
   - `python tools/animation/export_transition_previews.py`
