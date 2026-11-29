@@ -40,6 +40,22 @@ EXPECTED_SPECS = {
         # F001 仅微蹲 +1px 作为伸手拿道具预备，差异像素占全画布比例极小（< 2.0%）
         "max_f01_diff_ratio": 0.020,
     },
+    "idle_lean_whistle": {
+        "frames": 77,
+        "min_total_ms": 7500,
+        "hotkey": "W",
+        "stool_static": True,
+        # F001 仅微抬右脚向左跨步 2px 起步，差异像素占全画布比例极小（< 2.5%）
+        "max_f01_diff_ratio": 0.025,
+    },
+    "idle_stool_thinker": {
+        "frames": 80,
+        "min_total_ms": 8500,
+        "hotkey": "S",
+        "stool_static": False,
+        # F001 仅向右微挪 2px + 微蹲 1px + 右看眼珠作为起步，差异像素极小（< 3.5%）
+        "max_f01_diff_ratio": 0.035,
+    },
 }
 
 

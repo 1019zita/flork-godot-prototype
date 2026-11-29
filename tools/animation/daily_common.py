@@ -165,15 +165,15 @@ def _render_custom_legs_160(
             dr.line([(hx, 114), (fx, 143)], fill=atlas.COLOR_OUTLINE, width=3)
             dr.rectangle([fx, 142, fx + 7, 143], fill=atlas.COLOR_OUTLINE)
     elif leg_pose == "lean_crossed":
-        # Relaxed crossed stance leaning against left table corner
-        knee_l = (61, 129)
-        foot_l = (60, 143)
-        knee_r = (76, 130)
-        foot_r = (69, 142)
+        # Upright support leg (left) + relaxed ankle-crossed leg (right) leaning at table corner
+        foot_l = (66, 143)
+        knee_l = (66, 129)
+        knee_r = (86, 128)
+        foot_r = (62, 141)
         for p1, p2 in ((hip_l, knee_l), (knee_l, foot_l), (hip_r, knee_r), (knee_r, foot_r)):
             dr.line([p1, p2], fill=atlas.COLOR_OUTLINE, width=3)
-        dr.rectangle([foot_l[0], foot_l[1] - 1, foot_l[0] + 6, foot_l[1]], fill=atlas.COLOR_OUTLINE)
-        dr.rectangle([foot_r[0], foot_r[1] - 1, foot_r[0] + 7, foot_r[1]], fill=atlas.COLOR_OUTLINE)
+        dr.rectangle([foot_l[0], foot_l[1] - 1, foot_l[0] + 7, foot_l[1]], fill=atlas.COLOR_OUTLINE)
+        dr.rectangle([foot_r[0] - 5, foot_r[1] - 1, foot_r[0] + 1, foot_r[1]], fill=atlas.COLOR_OUTLINE)
     else:
         raise ValueError(f"Unknown custom leg_pose: {leg_pose}")
     return atlas.enforce_hard_alpha(im)
@@ -195,6 +195,13 @@ def render_daily_character(
     """Render positioned body/legs layers and exact shoulder anchors in 480x280 space."""
     char_160 = render_daily_face_160(face)
     body_160, legs_idle_160 = v3._strip_original_limbs(char_160, strip_left_arm=strip_l, strip_right_arm=strip_r)
+    if not clip_torso_behind:
+        # In front-of-table views, preserve the curved bottom torso contour (rows 111..114)
+        # from char_160 so the bottom of Flork's white body is cleanly outlined above the legs.
+        c_arr = np.array(char_160, dtype=np.uint8)
+        b_full = np.array(body_160, dtype=np.uint8)
+        b_full[111:115, :, :] = c_arr[111:115, :, :]
+        body_160 = Image.fromarray(b_full, mode="RGBA")
     body_160 = _apply_upper_lean_shear(body_160, lean_top_dx)
     legs_160 = legs_idle_160 if leg_pose == "idle" else _render_custom_legs_160(leg_pose, step_l, step_r)
 

@@ -1,0 +1,498 @@
+{
+  "schema_version": "1.0",
+  "id": "idle_lean_whistle",
+  "display_name": "桌前倚靠吹口哨",
+  "description": "Flork 老板离开摊位后方走到桌子左前角侧倚桌沿吹口哨（77 帧），音符飘出后再绕回桌后恢复待机。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 10,
+  "interruptible": true,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "W",
+    "ui_visible": true,
+    "order": 70
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 120,
+      "phase": "leave_start",
+      "events": [
+        {
+          "type": "action_start"
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 110,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F013.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F014.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F015.png",
+      "duration_ms": 105,
+      "phase": "walk_left_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F016.png",
+      "duration_ms": 110,
+      "phase": "plane_to_front",
+      "events": []
+    },
+    {
+      "file": "frames/F017.png",
+      "duration_ms": 105,
+      "phase": "walk_forward_front",
+      "events": []
+    },
+    {
+      "file": "frames/F018.png",
+      "duration_ms": 105,
+      "phase": "walk_forward_front",
+      "events": []
+    },
+    {
+      "file": "frames/F019.png",
+      "duration_ms": 105,
+      "phase": "walk_forward_front",
+      "events": []
+    },
+    {
+      "file": "frames/F020.png",
+      "duration_ms": 105,
+      "phase": "walk_forward_front",
+      "events": []
+    },
+    {
+      "file": "frames/F021.png",
+      "duration_ms": 105,
+      "phase": "walk_forward_front",
+      "events": []
+    },
+    {
+      "file": "frames/F022.png",
+      "duration_ms": 105,
+      "phase": "walk_forward_front",
+      "events": []
+    },
+    {
+      "file": "frames/F023.png",
+      "duration_ms": 105,
+      "phase": "walk_forward_front",
+      "events": []
+    },
+    {
+      "file": "frames/F024.png",
+      "duration_ms": 105,
+      "phase": "walk_to_corner",
+      "events": []
+    },
+    {
+      "file": "frames/F025.png",
+      "duration_ms": 105,
+      "phase": "walk_to_corner",
+      "events": []
+    },
+    {
+      "file": "frames/F026.png",
+      "duration_ms": 105,
+      "phase": "walk_to_corner",
+      "events": []
+    },
+    {
+      "file": "frames/F027.png",
+      "duration_ms": 105,
+      "phase": "walk_to_corner",
+      "events": []
+    },
+    {
+      "file": "frames/F028.png",
+      "duration_ms": 105,
+      "phase": "walk_to_corner",
+      "events": []
+    },
+    {
+      "file": "frames/F029.png",
+      "duration_ms": 105,
+      "phase": "walk_to_corner",
+      "events": []
+    },
+    {
+      "file": "frames/F030.png",
+      "duration_ms": 105,
+      "phase": "walk_to_corner",
+      "events": []
+    },
+    {
+      "file": "frames/F031.png",
+      "duration_ms": 150,
+      "phase": "lean_settle",
+      "events": []
+    },
+    {
+      "file": "frames/F032.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": [
+        {
+          "type": "whistle_start"
+        }
+      ]
+    },
+    {
+      "file": "frames/F033.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F034.png",
+      "duration_ms": 145,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F035.png",
+      "duration_ms": 145,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F036.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F037.png",
+      "duration_ms": 130,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F038.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F039.png",
+      "duration_ms": 145,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F040.png",
+      "duration_ms": 145,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F041.png",
+      "duration_ms": 115,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F042.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F043.png",
+      "duration_ms": 125,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F044.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F045.png",
+      "duration_ms": 145,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F046.png",
+      "duration_ms": 145,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F047.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F048.png",
+      "duration_ms": 140,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F049.png",
+      "duration_ms": 150,
+      "phase": "whistle",
+      "events": []
+    },
+    {
+      "file": "frames/F050.png",
+      "duration_ms": 120,
+      "phase": "unlean",
+      "events": []
+    },
+    {
+      "file": "frames/F051.png",
+      "duration_ms": 105,
+      "phase": "walk_back_left",
+      "events": []
+    },
+    {
+      "file": "frames/F052.png",
+      "duration_ms": 105,
+      "phase": "walk_back_left",
+      "events": []
+    },
+    {
+      "file": "frames/F053.png",
+      "duration_ms": 105,
+      "phase": "walk_back_left",
+      "events": []
+    },
+    {
+      "file": "frames/F054.png",
+      "duration_ms": 105,
+      "phase": "walk_back_left",
+      "events": []
+    },
+    {
+      "file": "frames/F055.png",
+      "duration_ms": 105,
+      "phase": "walk_back_left",
+      "events": []
+    },
+    {
+      "file": "frames/F056.png",
+      "duration_ms": 105,
+      "phase": "walk_back_left",
+      "events": []
+    },
+    {
+      "file": "frames/F057.png",
+      "duration_ms": 105,
+      "phase": "walk_back_z",
+      "events": []
+    },
+    {
+      "file": "frames/F058.png",
+      "duration_ms": 105,
+      "phase": "walk_back_z",
+      "events": []
+    },
+    {
+      "file": "frames/F059.png",
+      "duration_ms": 105,
+      "phase": "walk_back_z",
+      "events": []
+    },
+    {
+      "file": "frames/F060.png",
+      "duration_ms": 105,
+      "phase": "walk_back_z",
+      "events": []
+    },
+    {
+      "file": "frames/F061.png",
+      "duration_ms": 105,
+      "phase": "walk_back_z",
+      "events": []
+    },
+    {
+      "file": "frames/F062.png",
+      "duration_ms": 105,
+      "phase": "walk_back_z",
+      "events": []
+    },
+    {
+      "file": "frames/F063.png",
+      "duration_ms": 110,
+      "phase": "plane_to_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F064.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F065.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F066.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F067.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F068.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F069.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F070.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F071.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F072.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F073.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F074.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F075.png",
+      "duration_ms": 105,
+      "phase": "walk_right_behind",
+      "events": []
+    },
+    {
+      "file": "frames/F076.png",
+      "duration_ms": 120,
+      "phase": "settle_step",
+      "events": []
+    },
+    {
+      "file": "frames/F077.png",
+      "duration_ms": 160,
+      "phase": "settle_idle",
+      "events": []
+    }
+  ]
+}

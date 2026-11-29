@@ -1,0 +1,1454 @@
+{
+  "id": "idle_stool_thinker",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "base_fps": 8,
+  "frame_count": 80,
+  "total_duration_ms": 10565,
+  "frame_hashes": {
+    "F001": "607d189b9650d3b6e09459c1ae57e331564e07413d7757221594ee78f4a80e4e",
+    "F002": "9332d822b1e961f0006ee32a42a760955a0ef92f6108ad047cef174cba5ce082",
+    "F003": "322a4fad46efdf91ef0534232be274ee46995376e6541d981da0f0a832b0c51f",
+    "F004": "3f1ba8f27ffd6026af6bc84d94a21d38db04e780e37c676c194d642169ded0b8",
+    "F005": "73f5b4bd425ba6be26b8d4e737f71e37da38a04889f385fe7ec19b9f952be66a",
+    "F006": "c1a38720c8dd566d596b7c8d553345913ea8ce2064e98e8e1a8861fc9065a139",
+    "F007": "cdfdefcf6d3e03d376e04a20301f3f4e047928c9daf46bfb16f991c02d845fd6",
+    "F008": "772a90bb73566d0495df7502d65b775aca81c1bb69c17b1b975ed577cce58873",
+    "F009": "a0d6cd1e28e0f248986c33f927455fec88092684e7d86c0b923b3a6296ae2438",
+    "F010": "e9a57787b1e36f1febd0ecec40adf2585eda31ac75217f4990342b1f1f5f96a7",
+    "F011": "a23fc176e4c090d789ba76182975c2badf7777e9b17057b2fa2bb486c208ad5a",
+    "F012": "3712c5bd66142d4f0ad926fc02a9c557d45e55d5105614393547587ff418f52e",
+    "F013": "6cbf5d99fdec90269f18258bdf4e150d3bb641eaeda8cf1b27742a5253fc9fde",
+    "F014": "4cfd322289ed7eac8561d525d6815db0df7d8dcdd70f41cb4ffcc6c5a60af247",
+    "F015": "749fb56181ff81304761aa352ede0b5aa1e39e3786ef083657c5853a5e2ad75b",
+    "F016": "835360484fe0d3412822e5da244ef0bf9c3dbf829e7c0ac88500ce14507c65b3",
+    "F017": "9a2253a8f18953041ac97b6d389c235796850e1fd8b6d403ea2a05b9219c9c68",
+    "F018": "997a052d61439b6770590d119f31e33219ddbf26241fa4a9aec27af5aff4d119",
+    "F019": "0d36f7941b72247dd202bf3b7c4117a8a8cd7f6cc60dd02dc72909a6cee67896",
+    "F020": "9167281d70a70b5ecf3c77e45e044c61484c59fffd522b7725d7c9ad40af1f10",
+    "F021": "49dcc4bb5b50f87979e4c2b45bb6fa8d4ba64926190377935046a065826dcf32",
+    "F022": "fb43c89e2900d3d90c079e744d9d956d39d5f7877a6e51b7cc08435b8df9ad4c",
+    "F023": "fe36fa808b40e2c2adb4efae08b07f70ff2dc33bc7847efd1838de9802c97fc7",
+    "F024": "bbcb9dd70d045cc5b283eb61de58d857682380e1b73b044e601acd6a6e1f02e2",
+    "F025": "2804054ae0edf6393e22298baf19df48915667485a5c6dad6029ad5098ceac2d",
+    "F026": "49188799a2d9766e5db020ea0f97e97385791ffeda5017c0d211ed3748dd34be",
+    "F027": "3f23fa59f8e074c1ac55d20d5e3f48b127d7a51cf8f5ad6a9256e1b16d9ff466",
+    "F028": "ae149a752b8e450ecf5eef823155de2f1b59bcd11cd6cc6e24ecb22f9e688af5",
+    "F029": "3b5474aa8583206045b77ec782a913488bc8614881a38ec4d9524d87ebaea0ae",
+    "F030": "35425141eb6d33e31aa7842080aab8df80574250b045e6ec6081a02f49951f0e",
+    "F031": "a5801b4e4d57b3a8cb4ffd253050c42e5505be6b901b624131fa45a860ec8832",
+    "F032": "186456dd3d6442219954996b7528b7bda2244639c5ac455d0471c140d801156d",
+    "F033": "1d0bd81d2dbbd4394d12708a0673e33bee46bab3e2fa0efbada21af5e48d9c58",
+    "F034": "98d058a1e9b8b476687b7602407b44ed964e40b553e47b593061283872fbb437",
+    "F035": "1f7ddde57cade97d521cbc631a0cd2f8ea51c964831650b4b93799dbed611b60",
+    "F036": "6cfece2a1ecd0bb313edf99bf66a5ae6731aec8fad9a46a133136ff2bfe83776",
+    "F037": "e2767f66866247dd659c1dbc22ee7963aec5d2b299a27979cd842d5cf79fe72e",
+    "F038": "bb53470823c4df104fc1048a13d58fed96058eb4b8a52df068c3df3a95fca304",
+    "F039": "bb53470823c4df104fc1048a13d58fed96058eb4b8a52df068c3df3a95fca304",
+    "F040": "8ee2c309b9fcca84dfed0ea59e5a696b54f10cdc39cdbd5dcf6a8212011b99f3",
+    "F041": "e2767f66866247dd659c1dbc22ee7963aec5d2b299a27979cd842d5cf79fe72e",
+    "F042": "8ee2c309b9fcca84dfed0ea59e5a696b54f10cdc39cdbd5dcf6a8212011b99f3",
+    "F043": "bb53470823c4df104fc1048a13d58fed96058eb4b8a52df068c3df3a95fca304",
+    "F044": "bb53470823c4df104fc1048a13d58fed96058eb4b8a52df068c3df3a95fca304",
+    "F045": "8ee2c309b9fcca84dfed0ea59e5a696b54f10cdc39cdbd5dcf6a8212011b99f3",
+    "F046": "e2767f66866247dd659c1dbc22ee7963aec5d2b299a27979cd842d5cf79fe72e",
+    "F047": "6cfece2a1ecd0bb313edf99bf66a5ae6731aec8fad9a46a133136ff2bfe83776",
+    "F048": "b70a92d2414deb219c5218df6e2672a1514c2b13b4e807ce821db9b083bbec99",
+    "F049": "2d674933cfc6e004fa723204c01bc32c046beaf5fec5a42647d11f7f17b70572",
+    "F050": "0e9593ac541c46119ed5850c575f56cfc6d8a9e09a5baa0fa29d79aab12719bf",
+    "F051": "0ece75b30faf66ade9acfba19c7f88f14135c34566bb14efc3bb6406fd64f744",
+    "F052": "2c4a39c4fbad31194a8ba64cc14983ef12d1e17cec6091c66ab640f2cbf1a2fb",
+    "F053": "7c4e0c78ceca39e0c6a73b540b32c51182a64d320e4896401f93bdf1608e0021",
+    "F054": "f7b09fee5ea7eec87dbca6295f48ea62ba7e8f20350cd4281b13cc799ef7b36d",
+    "F055": "7128be5c5f6d3d077933773a088df2a12d86fc947e3aa3f66764c526ecfdc95e",
+    "F056": "cb3406d9f7f3994a6d623c6d4d28ee513faab77e68272799e70aaca015aba61b",
+    "F057": "52a0556264c35a015cea812738feb2e50a865fe2997bce79dd1409945cfb836c",
+    "F058": "7f4da3fc2abaeb42fe707a875830bb79e250aa1db9c72968df503801f2ffd66d",
+    "F059": "26928b73a8b092c8f6bbd8097a7a9c022ef65afa3ede0ad4ca06a59b5d84b388",
+    "F060": "e7a80f715589a9753145ba06a43492b2e790b72c375e8857e15f96ffe833fbb1",
+    "F061": "2b7b9bf93260262640f18adc44f9d79b6a6a88636436522890d821db76cbbe4d",
+    "F062": "dec3f8ffc928b0aa46893c56c8abd715b91f2d797b4266721084be7b44f6f19c",
+    "F063": "737033e6ff55cbee2b5f495cecf984da851e5e6858840629f1093790b2748d5b",
+    "F064": "6a57c17be88822ef1114eb309c087f9e420791a724bcd0a3413e50cdd5aed92a",
+    "F065": "21b2af9a81bf189115d475f1517225c4767faaa3e0bd3e3f7fd1973daf4d2436",
+    "F066": "20417dbc4c204d4dc49a4c4445fdcd6c02c39ba6cc4a140ccd36abe57307f492",
+    "F067": "ebf6d9c8bb1839f25b277a3f0a9dabe0d24a812d6198ae74adbe5d65dac2ada6",
+    "F068": "eb0f775c7f71fb15293b412fa7ee280acdd45f27cbcfc7c299cd98ca3562adbd",
+    "F069": "01f7799999f6eae72da745f75ba432a0b1f73047fdaa155e593f05e011ff84ac",
+    "F070": "7da0e9388a39f360dee790c2e02ec4d9a6c8daaeb32d649a608833d1dc8b2d8a",
+    "F071": "d253587e4f3d5d3386d3487b6b07861054323d522a8f908c94327c49d82d4f0f",
+    "F072": "ffc9c36915b4432bef7b97e47fae058de49ce7f07119d93769700a4852727a01",
+    "F073": "bccdfaa5d6cee6a193ad21b1cb68d243ec31408c2e241df06b326614da35008c",
+    "F074": "a52e1c4528355bcaf23949315c2bff5d0fb4275692fec4bd899f787cd8ee5bb1",
+    "F075": "ead31d55b60d917fd5eabca77ad4d09d0892c84c13d4e4396ab0ca21aadbddce",
+    "F076": "1f5c8b7232709427920b598925fdac4b6c8c80ea7b1ec954e41d41f5f59101ad",
+    "F077": "e06a0017faaf8041ea86d16992d3ebd27a04ad9ac6652bf7bc88136119deba5e",
+    "F078": "acb5060ca0859d9160ab227ee5ca35c9640962ff4815e8091036ca2beacc0569",
+    "F079": "8c7e703e6822edeb054b3bee5ab1f9a71cdb30e3baf647ba4ff6d1ae727fc514",
+    "F080": "3df4c57861a3cdcb01702ce2746881dbbae2db36050b612b385aaed4ccfc0d78"
+  },
+  "frames": [
+    {
+      "fid": "F001",
+      "phase": "approach_start",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 260,
+      "crouch_y": 1,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F002",
+      "phase": "approach_right",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 268,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F003",
+      "phase": "approach_right",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 276,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F004",
+      "phase": "approach_right",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 284,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F005",
+      "phase": "approach_right",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 292,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F006",
+      "phase": "approach_right",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F007",
+      "phase": "reach_stool",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F008",
+      "phase": "reach_stool",
+      "face": "look_far_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 4,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F009",
+      "phase": "grasp_stool",
+      "face": "look_far_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 4,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F010",
+      "phase": "lift_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 4,
+      "stool_state": "lifting",
+      "stool_pos": [
+        382,
+        128
+      ],
+      "stool_grip": [
+        416,
+        134
+      ]
+    },
+    {
+      "fid": "F011",
+      "phase": "lift_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 4,
+      "stool_state": "lifting",
+      "stool_pos": [
+        382,
+        112
+      ],
+      "stool_grip": [
+        416,
+        118
+      ]
+    },
+    {
+      "fid": "F012",
+      "phase": "lift_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 4,
+      "stool_state": "lifting",
+      "stool_pos": [
+        382,
+        94
+      ],
+      "stool_grip": [
+        416,
+        100
+      ]
+    },
+    {
+      "fid": "F013",
+      "phase": "lift_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "lifting",
+      "stool_pos": [
+        382,
+        76
+      ],
+      "stool_grip": [
+        416,
+        82
+      ]
+    },
+    {
+      "fid": "F014",
+      "phase": "lift_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "lifting",
+      "stool_pos": [
+        382,
+        58
+      ],
+      "stool_grip": [
+        416,
+        64
+      ]
+    },
+    {
+      "fid": "F015",
+      "phase": "lift_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "lifting",
+      "stool_pos": [
+        382,
+        46
+      ],
+      "stool_grip": [
+        416,
+        52
+      ]
+    },
+    {
+      "fid": "F016",
+      "phase": "lift_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "lifting",
+      "stool_pos": [
+        382,
+        42
+      ],
+      "stool_grip": [
+        416,
+        48
+      ]
+    },
+    {
+      "fid": "F017",
+      "phase": "carry_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 286,
+      "crouch_y": 0,
+      "stool_state": "carrying",
+      "stool_pos": [
+        366,
+        42
+      ],
+      "stool_grip": [
+        400,
+        48
+      ]
+    },
+    {
+      "fid": "F018",
+      "phase": "carry_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 274,
+      "crouch_y": 0,
+      "stool_state": "carrying",
+      "stool_pos": [
+        346,
+        42
+      ],
+      "stool_grip": [
+        380,
+        48
+      ]
+    },
+    {
+      "fid": "F019",
+      "phase": "carry_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 260,
+      "crouch_y": 0,
+      "stool_state": "carrying",
+      "stool_pos": [
+        322,
+        42
+      ],
+      "stool_grip": [
+        356,
+        48
+      ]
+    },
+    {
+      "fid": "F020",
+      "phase": "carry_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 250,
+      "crouch_y": 0,
+      "stool_state": "carrying",
+      "stool_pos": [
+        298,
+        43
+      ],
+      "stool_grip": [
+        332,
+        49
+      ]
+    },
+    {
+      "fid": "F021",
+      "phase": "carry_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 248,
+      "crouch_y": 0,
+      "stool_state": "carrying",
+      "stool_pos": [
+        272,
+        43
+      ],
+      "stool_grip": [
+        306,
+        49
+      ]
+    },
+    {
+      "fid": "F022",
+      "phase": "carry_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 248,
+      "crouch_y": 0,
+      "stool_state": "carrying",
+      "stool_pos": [
+        248,
+        44
+      ],
+      "stool_grip": [
+        282,
+        50
+      ]
+    },
+    {
+      "fid": "F023",
+      "phase": "carry_stool",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 252,
+      "crouch_y": 0,
+      "stool_state": "carrying",
+      "stool_pos": [
+        228,
+        45
+      ],
+      "stool_grip": [
+        262,
+        51
+      ]
+    },
+    {
+      "fid": "F024",
+      "phase": "place_stool_behind",
+      "face": "glance_desk",
+      "plane": "behind",
+      "base_x": 254,
+      "crouch_y": 2,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        64
+      ],
+      "stool_grip": [
+        262,
+        70
+      ]
+    },
+    {
+      "fid": "F025",
+      "phase": "place_stool_behind",
+      "face": "glance_desk",
+      "plane": "behind",
+      "base_x": 254,
+      "crouch_y": 2,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        86
+      ],
+      "stool_grip": [
+        262,
+        92
+      ]
+    },
+    {
+      "fid": "F026",
+      "phase": "place_stool_behind",
+      "face": "glance_desk",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 2,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        108
+      ],
+      "stool_grip": [
+        262,
+        114
+      ]
+    },
+    {
+      "fid": "F027",
+      "phase": "place_stool_behind",
+      "face": "glance_desk",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 2,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        126
+      ],
+      "stool_grip": [
+        262,
+        132
+      ]
+    },
+    {
+      "fid": "F028",
+      "phase": "place_stool_behind",
+      "face": "glance_desk",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 2,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F029",
+      "phase": "sit_prep",
+      "face": "soft_smile",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 4,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F030",
+      "phase": "sit_down",
+      "face": "soft_smile",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 8,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F031",
+      "phase": "sit_down",
+      "face": "soft_smile",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 15,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F032",
+      "phase": "sit_down",
+      "face": "soft_smile",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 22,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F033",
+      "phase": "sit_down",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 27,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F034",
+      "phase": "sit_down",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F035",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F036",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F037",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F038",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 31,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F039",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 31,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F040",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F041",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F042",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F043",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 31,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F044",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 31,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F045",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F046",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F047",
+      "phase": "thinker_hold",
+      "face": "thinker_closed",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 30,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F048",
+      "phase": "thinker_hold",
+      "face": "blink_half",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 29,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F049",
+      "phase": "thinker_hold",
+      "face": "soft_smile",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 29,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F050",
+      "phase": "thinker_hold",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 29,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F051",
+      "phase": "stand_up",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 24,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F052",
+      "phase": "stand_up",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 16,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F053",
+      "phase": "stand_up",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 8,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F054",
+      "phase": "stand_up",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 0,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F055",
+      "phase": "regrab_stool",
+      "face": "glance_desk",
+      "plane": "behind",
+      "base_x": 254,
+      "crouch_y": 2,
+      "stool_state": "placed_behind",
+      "stool_pos": [
+        228,
+        140
+      ],
+      "stool_grip": [
+        262,
+        146
+      ]
+    },
+    {
+      "fid": "F056",
+      "phase": "lift_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 252,
+      "crouch_y": 0,
+      "stool_state": "lifting_back",
+      "stool_pos": [
+        228,
+        128
+      ],
+      "stool_grip": [
+        262,
+        134
+      ]
+    },
+    {
+      "fid": "F057",
+      "phase": "lift_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 252,
+      "crouch_y": 0,
+      "stool_state": "lifting_back",
+      "stool_pos": [
+        228,
+        108
+      ],
+      "stool_grip": [
+        262,
+        114
+      ]
+    },
+    {
+      "fid": "F058",
+      "phase": "lift_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 252,
+      "crouch_y": 2,
+      "stool_state": "lifting_back",
+      "stool_pos": [
+        228,
+        86
+      ],
+      "stool_grip": [
+        262,
+        92
+      ]
+    },
+    {
+      "fid": "F059",
+      "phase": "lift_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 252,
+      "crouch_y": 2,
+      "stool_state": "lifting_back",
+      "stool_pos": [
+        228,
+        64
+      ],
+      "stool_grip": [
+        262,
+        70
+      ]
+    },
+    {
+      "fid": "F060",
+      "phase": "lift_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 252,
+      "crouch_y": 2,
+      "stool_state": "lifting_back",
+      "stool_pos": [
+        228,
+        46
+      ],
+      "stool_grip": [
+        262,
+        52
+      ]
+    },
+    {
+      "fid": "F061",
+      "phase": "lift_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 252,
+      "crouch_y": 2,
+      "stool_state": "lifting_back",
+      "stool_pos": [
+        228,
+        42
+      ],
+      "stool_grip": [
+        262,
+        48
+      ]
+    },
+    {
+      "fid": "F062",
+      "phase": "carry_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 250,
+      "crouch_y": 0,
+      "stool_state": "carrying_back",
+      "stool_pos": [
+        250,
+        42
+      ],
+      "stool_grip": [
+        284,
+        48
+      ]
+    },
+    {
+      "fid": "F063",
+      "phase": "carry_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 254,
+      "crouch_y": 0,
+      "stool_state": "carrying_back",
+      "stool_pos": [
+        274,
+        42
+      ],
+      "stool_grip": [
+        308,
+        48
+      ]
+    },
+    {
+      "fid": "F064",
+      "phase": "carry_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 266,
+      "crouch_y": 0,
+      "stool_state": "carrying_back",
+      "stool_pos": [
+        300,
+        42
+      ],
+      "stool_grip": [
+        334,
+        48
+      ]
+    },
+    {
+      "fid": "F065",
+      "phase": "carry_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 278,
+      "crouch_y": 0,
+      "stool_state": "carrying_back",
+      "stool_pos": [
+        326,
+        42
+      ],
+      "stool_grip": [
+        360,
+        48
+      ]
+    },
+    {
+      "fid": "F066",
+      "phase": "carry_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 288,
+      "crouch_y": 0,
+      "stool_state": "carrying_back",
+      "stool_pos": [
+        352,
+        42
+      ],
+      "stool_grip": [
+        386,
+        48
+      ]
+    },
+    {
+      "fid": "F067",
+      "phase": "carry_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 294,
+      "crouch_y": 0,
+      "stool_state": "carrying_back",
+      "stool_pos": [
+        370,
+        43
+      ],
+      "stool_grip": [
+        404,
+        49
+      ]
+    },
+    {
+      "fid": "F068",
+      "phase": "carry_stool_back",
+      "face": "focus_smile",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 0,
+      "stool_state": "carrying_back",
+      "stool_pos": [
+        382,
+        44
+      ],
+      "stool_grip": [
+        416,
+        50
+      ]
+    },
+    {
+      "fid": "F069",
+      "phase": "place_stool_home",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "lowering_back",
+      "stool_pos": [
+        382,
+        62
+      ],
+      "stool_grip": [
+        416,
+        68
+      ]
+    },
+    {
+      "fid": "F070",
+      "phase": "place_stool_home",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "lowering_back",
+      "stool_pos": [
+        382,
+        84
+      ],
+      "stool_grip": [
+        416,
+        90
+      ]
+    },
+    {
+      "fid": "F071",
+      "phase": "place_stool_home",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "lowering_back",
+      "stool_pos": [
+        382,
+        106
+      ],
+      "stool_grip": [
+        416,
+        112
+      ]
+    },
+    {
+      "fid": "F072",
+      "phase": "place_stool_home",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 4,
+      "stool_state": "lowering_back",
+      "stool_pos": [
+        382,
+        126
+      ],
+      "stool_grip": [
+        416,
+        132
+      ]
+    },
+    {
+      "fid": "F073",
+      "phase": "place_stool_home",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 4,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F074",
+      "phase": "release_home",
+      "face": "look_right",
+      "plane": "behind",
+      "base_x": 298,
+      "crouch_y": 2,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F075",
+      "phase": "return_center",
+      "face": "look_left",
+      "plane": "behind",
+      "base_x": 290,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F076",
+      "phase": "return_center",
+      "face": "look_left",
+      "plane": "behind",
+      "base_x": 282,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F077",
+      "phase": "return_center",
+      "face": "look_left",
+      "plane": "behind",
+      "base_x": 274,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F078",
+      "phase": "return_center",
+      "face": "look_left",
+      "plane": "behind",
+      "base_x": 266,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F079",
+      "phase": "settle_step",
+      "face": "soft_smile",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 1,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    },
+    {
+      "fid": "F080",
+      "phase": "settle_idle",
+      "face": "neutral",
+      "plane": "behind",
+      "base_x": 258,
+      "crouch_y": 0,
+      "stool_state": "resting_home",
+      "stool_pos": [
+        382,
+        142
+      ],
+      "stool_grip": [
+        416,
+        148
+      ]
+    }
+  ]
+}
