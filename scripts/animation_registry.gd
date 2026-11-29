@@ -174,7 +174,7 @@ func _load_and_validate_manifest(manifest_path: String, abs_manifest: String, se
 		_record_error("[AnimationRegistry] 动画 '%s' 的 base_fps (%s) 必须大于 0" % [anim_id, str(base_fps)])
 		return {}
 
-	var expected_size := _parse_vec2i(data.get("canvas_size", []), Vector2i(240, 140))
+	var expected_size := _parse_vec2i(data.get("canvas_size", []), Vector2i(480, 280))
 	var logical_size := _parse_vec2i(data.get("logical_size", []), Vector2i(480, 280))
 	var anim_dir := manifest_path.get_base_dir()
 	var validated_frames: Array[Dictionary] = []
@@ -232,7 +232,7 @@ func _load_and_validate_manifest(manifest_path: String, abs_manifest: String, se
 	var trigger := {
 		"type": str(raw_trigger.get("type", "manual")),
 		"hotkey": str(raw_trigger.get("hotkey", "")),
-		"ui_visible": bool(raw_trigger.get("ui_visible", playback_mode != "one_shot" or anim_id == "stone_cutting")),
+		"ui_visible": bool(raw_trigger.get("ui_visible", playback_mode != "one_shot")),
 		"order": int(raw_trigger.get("order", 100)),
 	}
 
@@ -276,7 +276,7 @@ func _resolve_frame_path(anim_dir: String, rel_file: String) -> String:
 		return ""
 	var joined := "%s/%s" % [anim_dir, clean_rel]
 	var simplified := joined.simplify_path()
-	# 限定引用路径落在当前扫描根的同级资产目录下（支持 ../stone_cutting/... 但拒绝逃逸至项目外）
+	# 限定引用路径落在当前扫描根或 res://assets/ 目录下（拒绝逃逸至项目外）
 	var root_prefix := _root_dir.simplify_path()
 	if not simplified.begins_with(root_prefix + "/") and not simplified.begins_with("res://assets/"):
 		return ""

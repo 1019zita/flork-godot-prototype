@@ -40,33 +40,22 @@ V3_BRANCH_IDS = [
 
 class TestStoneCuttingV3QA(unittest.TestCase):
 
-    def test_01_frozen_baseline_and_v2_untouched_vs_origin_main(self):
-        """验证受保护基线（V3、鉴石、V2、历史 G0/G2 切石、角色母版、静态资产、scripts/scenes 及 project.godot）相对 origin/main 零改动（idle 已按共用动画迁移计划授权重制）"""
+    def test_01_protected_canonical_assets_untouched_vs_origin_main(self):
+        """验证受保护权威资产（新版 idle、切石 V3 12 目录、鉴石 73 帧与 584 分层源图、角色母版、静态公共素材与 J2A 试点素材）相对 origin/main 零改动"""
         protected = [
-            "project.godot",
-            "scripts",
-            "scenes",
             "assets/characters/locked",
             "assets/scene",
             "assets/props",
             "assets/gems",
             "assets/signs",
-            "assets/dialogue_bubbles",
             "assets/effects",
             "assets/fonts",
-            "assets/animations/stone_cutting",
-            "assets/animations/stone_showcase",
-            "assets/animations/stone_cutting_return",
-            "assets/animations/stone_cutting_v2_base",
-            "assets/animations/stone_cutting_v2_return",
-            "assets/animations/stone_cutting_v2_showcase_dud_plain",
-            "assets/animations/stone_cutting_v2_showcase_icy_slice",
-            "assets/animations/stone_cutting_v2_showcase_imperial_round",
-            "assets/animations/stone_cutting_v2_showcase_split_pair",
-            "assets/animations/stone_cutting_v2_showcase_windowed_good",
+            "assets/crafting",
+            "assets/animations/idle",
             "assets/animations/stone_cutting_v3_base",
             "assets/animations/stone_cutting_v3_return",
-            "assets/animations/stone_inspection",
+            "assets/animations/stone_inspection/frames",
+            "assets/animations/stone_inspection/layers",
         ] + [f"assets/animations/stone_cutting_v3_showcase_{bid}" for bid in V3_BRANCH_IDS]
         res = subprocess.run(
             ["git", "diff", "--name-only", "origin/main", "--"] + protected,
@@ -76,7 +65,26 @@ class TestStoneCuttingV3QA(unittest.TestCase):
             check=True,
         )
         changed = [line.strip() for line in res.stdout.splitlines() if line.strip()]
-        self.assertEqual(changed, [], f"Protected frozen paths modified: {changed}")
+        self.assertEqual(changed, [], f"Protected canonical asset paths modified: {changed}")
+
+        # 原有 dialogue_bubbles 不得修改，仅允许迁入 bubble_preliminary_look.png(.import)
+        res_bubbles = subprocess.run(
+            ["git", "diff", "--name-only", "origin/main", "--", "assets/dialogue_bubbles"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        allowed_bubbles = {
+            "assets/dialogue_bubbles/bubble_preliminary_look.png",
+            "assets/dialogue_bubbles/bubble_preliminary_look.png.import",
+        }
+        bad_bubbles = [
+            line.strip()
+            for line in res_bubbles.stdout.splitlines()
+            if line.strip() and line.strip() not in allowed_bubbles
+        ]
+        self.assertEqual(bad_bubbles, [], f"Existing dialogue_bubbles modified: {bad_bubbles}")
 
     def test_02_v3_manifests_and_chain_integrity(self):
         """验证全部 12 个 V3 动画 Manifest 结构、帧数合计 188 帧及 on_complete 链路"""
@@ -195,6 +203,19 @@ class TestStoneCuttingV3QA(unittest.TestCase):
             for r, g, b in tongue_rgb:
                 has_t = bool(np.any((arr[:, :, 0] == r) & (arr[:, :, 1] == g) & (arr[:, :, 2] == b) & (arr[:, :, 3] == 255)))
                 self.assertFalse(has_t, f"Legacy tongue color ({r},{g},{b}) found in V3 base {p.name}!")
+
+    def test_09_exact_14_canonical_animations_registered(self):
+        """验证清理完成后 assets/animations/ 仅保留且完整包含 14 个正式注册动作（idle + 12 V3 + stone_inspection）"""
+        expected = sorted(
+            ["idle", "stone_cutting_v3_base", "stone_cutting_v3_return", "stone_inspection"]
+            + [f"stone_cutting_v3_showcase_{bid}" for bid in V3_BRANCH_IDS]
+        )
+        actual_dirs = sorted(d.name for d in ANIM_DIR.iterdir() if d.is_dir())
+        self.assertEqual(actual_dirs, expected, f"Unexpected animation directories: {actual_dirs}")
+        self.assertEqual(len(actual_dirs), 14)
+        for aid in actual_dirs:
+            m = json.loads((ANIM_DIR / aid / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(m.get("id"), aid)
 
 
 if __name__ == "__main__":

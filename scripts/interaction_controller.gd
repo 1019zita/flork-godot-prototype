@@ -70,7 +70,7 @@ func _precompute_polygons() -> void:
 		if not sf.has_animation(sname):
 			continue
 		var anim_def: Dictionary = _anim_controller.registry.get_animation(aid)
-		var canvas: Vector2i = anim_def.get("canvas_size", Vector2i(240, 140))
+		var canvas: Vector2i = anim_def.get("canvas_size", Vector2i(480, 280))
 		var logical: Vector2i = anim_def.get("logical_size", Vector2i(480, 280))
 		var anim_scale := Vector2(
 			float(logical.x) / maxf(1.0, float(canvas.x)),
@@ -227,9 +227,7 @@ func apply_passthrough() -> void:
 
 	var base_poly: PackedVector2Array
 	var aid := _anim_controller.current_animation_id
-	if aid in ["stone_cutting", "stone_showcase", "stone_cutting_return"] and _action_union_polygon.size() >= 3:
-		base_poly = _action_union_polygon
-	elif _polygons_by_anim.has(aid):
+	if _polygons_by_anim.has(aid):
 		base_poly = _polygons_by_anim[aid]
 	elif not _action_union_polygon.is_empty():
 		base_poly = _action_union_polygon

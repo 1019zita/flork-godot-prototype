@@ -22,10 +22,9 @@
 | `flork_locked_reach_arm.png` | `160×160` | 右臂前探 + 左臂后举维持平衡，三指张开 | 桌上取石、按开关、擦拭/递出引导 | 可按需调整手臂弯曲与前臂 Z 层 |
 | `flork_locked_hold_gem.png` | `160×160` | 浅蹲 `crouch_y=2.5`、双臂环抱托举 | 举起展示翡翠、高价值玉料递送 | 可搭配 `split_holdable_half` 等任意中型玉件 |
 
-### 1.2 历史 Phase G0 参考图（`assets/characters/` 根目录 · 6 张 · 只读兼容）
+### 1.2 历史 Phase G0/A0 参考图（已于 Phase 2 清理）
 
-- 文件清单：`char_flork_idle_neutral.png`、`char_flork_idle_smile.png`、`char_flork_arms_down.png`、`char_flork_front_aux.png`、`char_flork_reach_arm.png`、`char_flork_with_apron.png`（全 `96×96 px`）。
-- **使用纪律**：保留仅供审计历史 `stone_cutting` / `idle` 参考，**新建动作严禁以其细线造型作画风基准**。
+- 原 `assets/characters/char_flork_*.png`（6 张 `96×96 px` 旧版细线角色静图）已在第二阶段清理（`chore/remove-superseded-assets`）移除；应用与托盘图标已统一替换为 `assets/characters/locked/flork_locked_idle.png`（历史文件由 Git 保留）。
 
 ---
 
@@ -168,12 +167,13 @@
 | 品级标签 | `tag_grade_a_plus.png` / `tag_grade_s.png` / `tag_grade_icy.png` | `57×13` / `57×13` / `55×13` | 翡翠品级角标（`A+` / `S` / `ICY`） |
 | 货品/状态 | `tag_cat_raw.png` / `tag_status_new.png` / `tag_status_sold.png` | `29×13` / `32×13` / `34×13` | `RAW` 原石分类 / `NEW` 上新 / `SOLD` 已售角标 |
 
-### 4.3 角色对话气泡（[`assets/dialogue_bubbles/`](../assets/dialogue_bubbles) · 10 件）
+### 4.3 角色对话气泡（[`assets/dialogue_bubbles/`](../assets/dialogue_bubbles) · 11 件）
 
 | 文件名 | 尺寸 | 完整显示文案 | 情绪触发时机 |
 | --- | :---: | --- | --- |
 | `bubble_waiting.png` | `75×31` | 沙漏 + `WAITING...` | 闲置待客中 |
 | `bubble_checking.png` | `85×29` | 放大/观察 + `CHECKING...` | `stone_inspection` 鉴石观察过程 |
+| `bubble_preliminary_look.png` | `87×31` | 琥珀菱形 + `PROMISING?` | `stone_inspection` 鉴石初步看好候选（Phase 2 从原型目录迁入正式路径） |
 | `bubble_cutting.png` | `73×31` | 锯片 + `CUTTING!` | `stone_cutting` 切割高压阶段 |
 | `bubble_looks_good.png` | `87×31` | 绿星 + `LOOKS GOOD` | 开窗发现不错表现 |
 | `bubble_opened_green.png` | `66×29` | 翡翠 + `GREEN!!` | 切石瞬间出绿欢呼 |

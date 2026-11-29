@@ -1,7 +1,7 @@
 # Flork 角色面部与嘴部物理逻辑规范指南（正式冻结标准）
 
 > **唯一最高视觉参考**：[`references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png`](../references/character/flork/FLORK_MOUTH_EXPRESSION_LOGIC.png)  
-> **配套高清表情图集**：[`docs/FLORK_EXPRESSION_ATLAS.png`](FLORK_EXPRESSION_ATLAS.png)  
+> **配套高清表情图集**：[`references/character/flork/FLORK_EXPRESSION_ATLAS.png`](../references/character/flork/FLORK_EXPRESSION_ATLAS.png)  
 > **嘴部深度验收对照图**：[`docs/FLORK_MOUTH_DEPTH_COMPARISON.png`](FLORK_MOUTH_DEPTH_COMPARISON.png)
 
 ---
