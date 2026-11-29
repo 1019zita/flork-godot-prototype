@@ -204,8 +204,8 @@ class TestStoneCuttingV3QA(unittest.TestCase):
                 has_t = bool(np.any((arr[:, :, 0] == r) & (arr[:, :, 1] == g) & (arr[:, :, 2] == b) & (arr[:, :, 3] == 255)))
                 self.assertFalse(has_t, f"Legacy tongue color ({r},{g},{b}) found in V3 base {p.name}!")
 
-    def test_09_exact_19_canonical_animations_registered(self):
-        """验证 assets/animations/ 仅保留且完整包含 19 个正式注册动作（idle + 12 V3 + stone_inspection + cleaning_stall + 4 cabochon crafting）"""
+    def test_09_exact_21_canonical_animations_registered(self):
+        """验证 assets/animations/ 仅保留且完整包含 21 个正式注册动作（idle + 12 V3 + stone_inspection + cleaning_stall + 4 cabochon crafting + 2 daily loop）"""
         expected = sorted(
             [
                 "idle",
@@ -217,12 +217,14 @@ class TestStoneCuttingV3QA(unittest.TestCase):
                 "jade_polishing",
                 "craft_product_showcase",
                 "craft_workbench_return",
+                "idle_peek_around",
+                "greet_customer",
             ]
             + [f"stone_cutting_v3_showcase_{bid}" for bid in V3_BRANCH_IDS]
         )
         actual_dirs = sorted(d.name for d in ANIM_DIR.iterdir() if d.is_dir())
         self.assertEqual(actual_dirs, expected, f"Unexpected animation directories: {actual_dirs}")
-        self.assertEqual(len(actual_dirs), 19)
+        self.assertEqual(len(actual_dirs), 21)
         for aid in actual_dirs:
             m = json.loads((ANIM_DIR / aid / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(m.get("id"), aid)

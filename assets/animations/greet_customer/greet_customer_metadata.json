@@ -1,0 +1,394 @@
+{
+  "id": "greet_customer",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "base_fps": 8,
+  "frame_count": 38,
+  "total_duration_ms": 4430,
+  "frame_hashes": {
+    "F001": "9411c1f7aba2165c8acdcc58e5c8e3e8314762c83bced3bb509cd6062529de32",
+    "F002": "f8126f7849940d734d7055735f079564dc2f876b527fb7c55b26e17d3f93d394",
+    "F003": "5bb868e3f21a0cf2af4be94365e8d0894b75efb5c6c3d4e44f3378f9d995e755",
+    "F004": "964d29b6e34d9218d71637aeda5c088bd3a7257103e71773e9b3e713120cdd4b",
+    "F005": "3553ac085caca04fecc9d1470707e9eba1b6a8de22cdb9109f37bbb2f53cc5d4",
+    "F006": "18eab7333cc399fd30521943812dfc84113d97e6913e6d76f372b1cdc0fe8408",
+    "F007": "c3d611703e8d5180206e49b79dfe1b4d11511916fbba4d013e7f0c5ec849d5e9",
+    "F008": "43e9d3a9abb46adf0a99a50d345faab4c224dec28d010f5ff31c3d4064b44910",
+    "F009": "912821fb8259dca348f5f630fb9e3df8786000430e509df27bd09afe03b609a0",
+    "F010": "7b803a832d03b777eec573fc4338bd358889b075bd552b38ad81920bee733abe",
+    "F011": "948e812809f629ad5aba262445de8ec945fb5ccd1e6ab8cbd53e5df42f10ccc6",
+    "F012": "89b8480440fc31092f5b638f3411b168863ba87da435ab5af9aa372b5572b47f",
+    "F013": "c3d611703e8d5180206e49b79dfe1b4d11511916fbba4d013e7f0c5ec849d5e9",
+    "F014": "43e9d3a9abb46adf0a99a50d345faab4c224dec28d010f5ff31c3d4064b44910",
+    "F015": "912821fb8259dca348f5f630fb9e3df8786000430e509df27bd09afe03b609a0",
+    "F016": "7b803a832d03b777eec573fc4338bd358889b075bd552b38ad81920bee733abe",
+    "F017": "f3a401a58e4e9cd175e60293d718ec61f7055120f10cc29840b3a66ddcea26ec",
+    "F018": "89b8480440fc31092f5b638f3411b168863ba87da435ab5af9aa372b5572b47f",
+    "F019": "c3d611703e8d5180206e49b79dfe1b4d11511916fbba4d013e7f0c5ec849d5e9",
+    "F020": "43e9d3a9abb46adf0a99a50d345faab4c224dec28d010f5ff31c3d4064b44910",
+    "F021": "912821fb8259dca348f5f630fb9e3df8786000430e509df27bd09afe03b609a0",
+    "F022": "7b803a832d03b777eec573fc4338bd358889b075bd552b38ad81920bee733abe",
+    "F023": "948e812809f629ad5aba262445de8ec945fb5ccd1e6ab8cbd53e5df42f10ccc6",
+    "F024": "89b8480440fc31092f5b638f3411b168863ba87da435ab5af9aa372b5572b47f",
+    "F025": "c3d611703e8d5180206e49b79dfe1b4d11511916fbba4d013e7f0c5ec849d5e9",
+    "F026": "43e9d3a9abb46adf0a99a50d345faab4c224dec28d010f5ff31c3d4064b44910",
+    "F027": "912821fb8259dca348f5f630fb9e3df8786000430e509df27bd09afe03b609a0",
+    "F028": "7b803a832d03b777eec573fc4338bd358889b075bd552b38ad81920bee733abe",
+    "F029": "948e812809f629ad5aba262445de8ec945fb5ccd1e6ab8cbd53e5df42f10ccc6",
+    "F030": "89b8480440fc31092f5b638f3411b168863ba87da435ab5af9aa372b5572b47f",
+    "F031": "5cc01d0ed11e577f6cf44e2a1ee7e13a945b47d4731047d02c141e2600ec11c7",
+    "F032": "7b495614f941b95454f881afb7c9e47dbf3aa9916bc61f5587fbacbd8b375d30",
+    "F033": "bf9893aaddcc841dbe20fc710a1a1abe13f049b6906e8354bddf783a1dac3e72",
+    "F034": "535d6d3accfa2a54c079a19d72af9f66666c46a0f4f24a35d41f2de78fd94ea0",
+    "F035": "f8126f7849940d734d7055735f079564dc2f876b527fb7c55b26e17d3f93d394",
+    "F036": "5b24e70c7f4ca1a5fd688747378aca8c673aea33a114d0f1a159c8abbfa2c83d",
+    "F037": "9411c1f7aba2165c8acdcc58e5c8e3e8314762c83bced3bb509cd6062529de32",
+    "F038": "3df4c57861a3cdcb01702ce2746881dbbae2db36050b612b385aaed4ccfc0d78"
+  },
+  "frames": [
+    {
+      "fid": "F001",
+      "phase": "start_idle",
+      "face": "neutral",
+      "plane": "behind",
+      "fan_state": "stowed",
+      "sign_state": "stowed",
+      "fan_deg": 0.0
+    },
+    {
+      "fid": "F002",
+      "phase": "draw_props",
+      "face": "glance_desk",
+      "plane": "behind",
+      "fan_state": "drawing",
+      "sign_state": "drawing",
+      "fan_deg": 0.0
+    },
+    {
+      "fid": "F003",
+      "phase": "draw_props",
+      "face": "soft_smile",
+      "plane": "behind",
+      "fan_state": "drawing",
+      "sign_state": "drawing",
+      "fan_deg": -4.0
+    },
+    {
+      "fid": "F004",
+      "phase": "draw_props",
+      "face": "soft_smile",
+      "plane": "behind",
+      "fan_state": "drawing",
+      "sign_state": "drawing",
+      "fan_deg": -8.0
+    },
+    {
+      "fid": "F005",
+      "phase": "draw_props",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -12.0
+    },
+    {
+      "fid": "F006",
+      "phase": "present_open",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -16.0
+    },
+    {
+      "fid": "F007",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -26.0
+    },
+    {
+      "fid": "F008",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -8.0
+    },
+    {
+      "fid": "F009",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 14.0
+    },
+    {
+      "fid": "F010",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 26.0
+    },
+    {
+      "fid": "F011",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 10.0
+    },
+    {
+      "fid": "F012",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -12.0
+    },
+    {
+      "fid": "F013",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -26.0
+    },
+    {
+      "fid": "F014",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -8.0
+    },
+    {
+      "fid": "F015",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 14.0
+    },
+    {
+      "fid": "F016",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 26.0
+    },
+    {
+      "fid": "F017",
+      "phase": "wave_fan",
+      "face": "blink_half",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 10.0
+    },
+    {
+      "fid": "F018",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -12.0
+    },
+    {
+      "fid": "F019",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -26.0
+    },
+    {
+      "fid": "F020",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -8.0
+    },
+    {
+      "fid": "F021",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 14.0
+    },
+    {
+      "fid": "F022",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 26.0
+    },
+    {
+      "fid": "F023",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 10.0
+    },
+    {
+      "fid": "F024",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -12.0
+    },
+    {
+      "fid": "F025",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -26.0
+    },
+    {
+      "fid": "F026",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -8.0
+    },
+    {
+      "fid": "F027",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 14.0
+    },
+    {
+      "fid": "F028",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 26.0
+    },
+    {
+      "fid": "F029",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": 10.0
+    },
+    {
+      "fid": "F030",
+      "phase": "wave_fan",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -12.0
+    },
+    {
+      "fid": "F031",
+      "phase": "lower_props",
+      "face": "happy",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -10.0
+    },
+    {
+      "fid": "F032",
+      "phase": "lower_props",
+      "face": "soft_smile",
+      "plane": "behind",
+      "fan_state": "held",
+      "sign_state": "held",
+      "fan_deg": -6.0
+    },
+    {
+      "fid": "F033",
+      "phase": "stow_props",
+      "face": "soft_smile",
+      "plane": "behind",
+      "fan_state": "drawing",
+      "sign_state": "drawing",
+      "fan_deg": -3.0
+    },
+    {
+      "fid": "F034",
+      "phase": "stow_props",
+      "face": "soft_smile",
+      "plane": "behind",
+      "fan_state": "drawing",
+      "sign_state": "drawing",
+      "fan_deg": 0.0
+    },
+    {
+      "fid": "F035",
+      "phase": "stow_props",
+      "face": "glance_desk",
+      "plane": "behind",
+      "fan_state": "drawing",
+      "sign_state": "drawing",
+      "fan_deg": 0.0
+    },
+    {
+      "fid": "F036",
+      "phase": "recover",
+      "face": "soft_smile",
+      "plane": "behind",
+      "fan_state": "stowed",
+      "sign_state": "stowed",
+      "fan_deg": 0.0
+    },
+    {
+      "fid": "F037",
+      "phase": "recover",
+      "face": "neutral",
+      "plane": "behind",
+      "fan_state": "stowed",
+      "sign_state": "stowed",
+      "fan_deg": 0.0
+    },
+    {
+      "fid": "F038",
+      "phase": "settle_idle",
+      "face": "neutral",
+      "plane": "behind",
+      "fan_state": "stowed",
+      "sign_state": "stowed",
+      "fan_deg": 0.0
+    }
+  ]
+}

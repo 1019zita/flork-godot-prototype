@@ -253,6 +253,13 @@ def export_all_transition_previews(
             output_path=out_dir / "idle_to_cabochon_craft_transition_demo.gif",
             anim_root=anim_root,
         )
+    for daily_id in ("idle_peek_around", "greet_customer", "idle_lean_whistle", "idle_stool_thinker"):
+        if (anim_root / daily_id / "manifest.json").is_file():
+            out[f"idle_to_{daily_id}"] = export_sequence_gif(
+                anim_sequence=["idle", daily_id],
+                output_path=out_dir / f"idle_to_{daily_id}_transition_demo.gif",
+                anim_root=anim_root,
+            )
     return out
 
 

@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "id": "idle_peek_around",
+  "display_name": "摊位探头张望",
+  "description": "Flork 老板在摊位后蹲低探头向左/右张望（36 帧），谨慎扫视周围后再自然起身回待机。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 10,
+  "interruptible": true,
+  "on_complete": "idle",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "K",
+    "ui_visible": true,
+    "order": 60
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 130,
+      "phase": "anticipation",
+      "events": [
+        {
+          "type": "action_start"
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 110,
+      "phase": "duck_down",
+      "events": []
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 110,
+      "phase": "duck_down",
+      "events": []
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 110,
+      "phase": "duck_down",
+      "events": []
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 180,
+      "phase": "duck_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 110,
+      "phase": "duck_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 110,
+      "phase": "peek_left_out",
+      "events": []
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 110,
+      "phase": "peek_left_out",
+      "events": []
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 130,
+      "phase": "peek_left_out",
+      "events": []
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 340,
+      "phase": "peek_left_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 110,
+      "phase": "peek_left_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 260,
+      "phase": "peek_left_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F013.png",
+      "duration_ms": 220,
+      "phase": "peek_left_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F014.png",
+      "duration_ms": 110,
+      "phase": "peek_left_back",
+      "events": []
+    },
+    {
+      "file": "frames/F015.png",
+      "duration_ms": 110,
+      "phase": "peek_left_back",
+      "events": []
+    },
+    {
+      "file": "frames/F016.png",
+      "duration_ms": 190,
+      "phase": "duck_center",
+      "events": []
+    },
+    {
+      "file": "frames/F017.png",
+      "duration_ms": 110,
+      "phase": "peek_right_out",
+      "events": []
+    },
+    {
+      "file": "frames/F018.png",
+      "duration_ms": 110,
+      "phase": "peek_right_out",
+      "events": []
+    },
+    {
+      "file": "frames/F019.png",
+      "duration_ms": 130,
+      "phase": "peek_right_out",
+      "events": []
+    },
+    {
+      "file": "frames/F020.png",
+      "duration_ms": 340,
+      "phase": "peek_right_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F021.png",
+      "duration_ms": 260,
+      "phase": "peek_right_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F022.png",
+      "duration_ms": 110,
+      "phase": "peek_right_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F023.png",
+      "duration_ms": 220,
+      "phase": "peek_right_hold",
+      "events": []
+    },
+    {
+      "file": "frames/F024.png",
+      "duration_ms": 110,
+      "phase": "peek_right_back",
+      "events": []
+    },
+    {
+      "file": "frames/F025.png",
+      "duration_ms": 110,
+      "phase": "peek_right_back",
+      "events": []
+    },
+    {
+      "file": "frames/F026.png",
+      "duration_ms": 170,
+      "phase": "duck_center_2",
+      "events": []
+    },
+    {
+      "file": "frames/F027.png",
+      "duration_ms": 110,
+      "phase": "rise_up",
+      "events": []
+    },
+    {
+      "file": "frames/F028.png",
+      "duration_ms": 110,
+      "phase": "rise_up",
+      "events": []
+    },
+    {
+      "file": "frames/F029.png",
+      "duration_ms": 110,
+      "phase": "rise_up",
+      "events": []
+    },
+    {
+      "file": "frames/F030.png",
+      "duration_ms": 140,
+      "phase": "rise_check",
+      "events": []
+    },
+    {
+      "file": "frames/F031.png",
+      "duration_ms": 120,
+      "phase": "rise_check",
+      "events": []
+    },
+    {
+      "file": "frames/F032.png",
+      "duration_ms": 140,
+      "phase": "rise_check",
+      "events": []
+    },
+    {
+      "file": "frames/F033.png",
+      "duration_ms": 120,
+      "phase": "rise_check",
+      "events": []
+    },
+    {
+      "file": "frames/F034.png",
+      "duration_ms": 120,
+      "phase": "settle",
+      "events": []
+    },
+    {
+      "file": "frames/F035.png",
+      "duration_ms": 120,
+      "phase": "settle",
+      "events": []
+    },
+    {
+      "file": "frames/F036.png",
+      "duration_ms": 160,
+      "phase": "settle",
+      "events": []
+    }
+  ]
+}
