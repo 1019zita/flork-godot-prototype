@@ -1,11 +1,13 @@
 # Flork 动画冻结基线与资产保护规范（FROZEN ANIMATION BASELINES）
 
-> **当前项目正式状态（随第二阶段旧资产清理更新）**：
-> - **权威受保护画风与成品基线（共 14 个注册动作）**：
+> **当前项目正式状态（截至 `feat/j2b-j3-crafting-vertical-slice`）**：
+> - **权威受保护画风与成品基线（PR #9 `7549ec0` 已合入 `main`，共 14 个动作，受 `test_01` 保护）**：
 >   - **共用 `idle` 权威画风正式版**：`FROZEN / ACCEPTED / MAIN`（PR #8 `d31bc9d`，12 帧 / 48 层，480×280 / `4400 ms`）
 >   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603` / PR #2 `0188097`，12 目录 / 188 帧，480×280）
 >   - **Stone Inspection J3-A 正式版**：`FROZEN / ACCEPTED / MAIN`（PR #7 `cc06841`，73 帧 / 584 分层源图，480×280）
-> - **第二阶段清理说明**：历史 G0/G2 切石（3 目录）、V2 切石（7 目录）、鉴石原型（2 目录）、旧 Phase A0 角色静图及对应废弃脚本与运行时旧分支已在 `chore/remove-superseded-assets` 完成解耦清理；详见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](../CANONICAL_ASSET_MIGRATION_PLAN.md)。
+> - **新增已实机验收基线（当前分支 `feat/j2b-j3-crafting-vertical-slice`，5 个动作，总注册数 = 19）**：
+>   - `cleaning_stall`（38 帧 / `5135 ms`）与帝王绿蛋面垂直切片 4 动作（`craft_decrust_trim` 30 帧 / `4060 ms`、`jade_polishing` 34 帧 / `4400 ms`、`craft_product_showcase` 18 帧 / `2965 ms`、`craft_workbench_return` 12 帧 / `1675 ms`）已于 **2026-11-29 通过用户实机验收**；待当前 PR 合入 `main` 后，再统一将其加入 `test_stone_cutting_v3_qa.py::test_01` 的受保护目录清单（合入前不得提前写入 `test_01` 列表）。
+> - **第二阶段清理说明**：历史 G0/G2 切石、V2 切石、鉴石原型、旧 Phase A0 角色静图及废弃脚本已在 PR #9（`7549ec0`）完成解耦清理；详见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](../CANONICAL_ASSET_MIGRATION_PLAN.md)。
 > - **正式仓库**：`1019zita/flork-godot-prototype`
 
 ---
@@ -18,6 +20,8 @@
 | **待机基准（Idle，权威画风正式版）** | `assets/animations/idle/` | **12 帧无缝循环（480×280 / 逻辑 480×280，4400 ms）** | **`FROZEN / ACCEPTED / MAIN`** | PR #8 已合入 `main`（`d31bc9d`），受保护成品基线 |
 | **Stone Cutting V3（当前主切石）** | `assets/animations/stone_cutting_v3_*`（12 目录） | **56 Base + 10×12 Showcase + 12 Return（188 帧，480×280）** | **`FROZEN / ACCEPTED / MAIN`** | 受保护成品基线，严禁直接覆盖 |
 | **Stone Inspection（鉴石 J3-A 正式版）** | `assets/animations/stone_inspection/` | **73 帧 + 584 张分层源图（480×280，12191 ms）** | **`FROZEN / ACCEPTED / MAIN`** | PR #7 已合入 `main`（`cc06841`），受保护成品基线（仅允许清理废弃 `j3a_prototype_ref` 字段） |
+| **Cleaning Stall（清理切石台废料）** | `assets/animations/cleaning_stall/` | **38 帧（480×280，`5135 ms`，`F038 == idle/F001`）** | **`USER VERIFIED (2026-11-29)`** | `feat/j2b-j3-crafting-vertical-slice` 已通过实机验收；PR 合入 `main` 后再纳入 `test_01` 受保护清单 |
+| **帝王绿蛋面垂直切片（4 动作）** | `assets/animations/{craft_decrust_trim,jade_polishing,craft_product_showcase,craft_workbench_return}/` | **30 + 34 + 18 + 12 = 94 帧（480×280）** | **`USER VERIFIED (2026-11-29)`** | 含 `OverlayGemSprite` 动态事件展示；PR 合入 `main` 后再纳入 `test_01` 受保护清单 |
 | **历史 G0/G2、V2 切石与鉴石原型** | 原 `stone_cutting*`、`stone_cutting_v2_*`、`stone_inspection_preview/prototype` | 已替代旧动画与原型 | `REMOVED IN PHASE 2` | 已在 `chore/remove-superseded-assets` 解耦清理，历史版本由 Git 保留 |
 | **静态素材库与 J2-A 资产** | `assets/scene/`、`props/`、`gems/`、`signs/`、`dialogue_bubbles/`、`effects/`、`fonts/`、`crafting/` | 正式静态物料与 J2-A 试点素材 | `FROZEN / ACTIVE` | 只读复用，严禁篡改既有文件（Phase 2 新增正式气泡 `bubble_preliminary_look.png`） |
 

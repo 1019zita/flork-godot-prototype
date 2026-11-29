@@ -5,13 +5,15 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 本工程为 Flork 桌宠的**唯一正式开发主线**与动画研发平台，已完成数据驱动动画注册系统、像素级鼠标穿透、透明无边框置顶窗口、非均匀帧时长控制、深嘴腔表情体系与完整切石动作链路流转。
 
 > **当前项目状态**
-> - **已合入 `main`（受保护权威画风与已完成阶段，截至 `d31bc9d`）**：
+> - **已合入 `main`（受保护权威画风与已完成基线，截至 PR #9 `7549ec0`）**：
 >   - **权威画风共用 `idle` 待机动画**：`FROZEN / ACCEPTED / MAIN`（PR #8 `d31bc9d`，12 帧 / 48 层，480×280 / `4400 ms`）
 >   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603`、PR #2 `0188097`，12 目录 / 188 帧，480×280）
 >   - **玉石加工系统设计（Phase J0/J1）与试点素材（Phase J2A）**：已合入 `main`（PR #3 `58a8a86`、PR #4 `20576f7`）
 >   - **鉴石 J3-A 73 帧正式版**：`FROZEN / ACCEPTED / MAIN`（PR #7 `cc06841`；手动快捷键 `i` 与动态 HUD 入口，不改变默认点击触发切石 V3）
-> - **当前 PR（`chore/remove-superseded-assets`）已完成（待审查／尚未合入 `main`）**：
->   - **第二阶段历史资源清理与预览补正**：解耦鉴石生成器并迁移 `"PROMISING?"` 气泡至正式目录，清理 G0/G2、V2、鉴石原型、旧角色图及重复预览，清理运行时旧分支并将 `--auto-cut` / `--dump-frames=` 迁移至 V3，注册动作精简为 **14 个权威正式动作**；新增可复现的完整帧序衔接预览导出脚本 [`tools/animation/export_transition_previews.py`](tools/animation/export_transition_previews.py)。详见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](docs/CANONICAL_ASSET_MIGRATION_PLAN.md)。
+>   - **第二阶段历史资源清理（PR #9 `7549ec0`）**：解耦鉴石并迁移气泡，移除 G0/G2、V2、鉴石原型与旧角色图，收敛至 14 个受保护动作，新增 [`tools/animation/export_transition_previews.py`](tools/animation/export_transition_previews.py)。详见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](docs/CANONICAL_ASSET_MIGRATION_PLAN.md)。
+> - **当前 PR 分支（`feat/j2b-j3-crafting-vertical-slice`，待合并入 `main`，已通过用户实机验收）**：
+>   - **新增 5 个正式动作（总注册数 14 → 19）**：`cleaning_stall`（38 帧 / `5135 ms`）与帝王绿蛋面加工垂直切片 4 动作组（`craft_decrust_trim` 30 帧、`jade_polishing` 34 帧、`craft_product_showcase` 18 帧、`craft_workbench_return` 12 帧）。
+>   - **J3 运行时编排与 UI 接入**：新增 `data/jade_crafting/*.json` 静态目录、`scripts/crafting/` 运行时模块、`pet_scene.tscn` 中动态展示节点 `OverlayGemSprite`，以及右键/托盘子菜单「🪨 赌石开料 (入库模式)」与「🎒 玉料仓库与加工」。
 
 ---
 
@@ -23,15 +25,17 @@ Flork 像素桌宠独立 **Godot 4.7.2-stable (GDScript)** Windows 桌面宠物�
 
 ---
 
-## 动画版本状态与冻结基线（共 14 个注册动作）
+## 动画版本状态与冻结基线（共 19 个注册动作）
 
 | 动作组 / 系列 | 构成与帧数 | 状态 | 备注 |
 |---|---|---|---|
 | **`idle`（权威画风正式版）** | **12 帧无缝循环待机（480×280，4400 ms）** | **FROZEN / ACCEPTED / MAIN** | PR #8 (`d31bc9d`) 已合入 `main`；`F001` 与 V3 Return `F012` 逐字节一致 |
 | **`stone_cutting_v3` 系列（12 动作）** | **56 帧 Base + 10 组 Showcase（各 12 帧，共 120 帧）+ 12 帧 Return，总计 188 帧（480×280）** | **FROZEN / ACCEPTED / MAIN** | PR #1 (`0819603`) / PR #2 (`0188097`) 已合入 `main`；默认点击主动作链路 `Base → Showcase → Return → Idle` |
 | **`stone_inspection`（鉴石 J3-A 正式版）** | **73 帧 / 584 张分层源图（480×280，A10/B8/C10/D9/E16/F20，`6 fps` / `12191 ms`）** | **FROZEN / ACCEPTED / MAIN** | PR #7 (`cc06841`) 已合入 `main`；手动快捷键 `i` 与动态 HUD 入口，不改动默认切石 V3 触发 |
-| **历史 G0/G2、V2 切石与鉴石原型** | 原 `stone_cutting*`、`stone_cutting_v2_*`、`stone_inspection_preview/prototype` | **REMOVED IN PHASE 2** | 已在 `chore/remove-superseded-assets` 解耦并清理（历史版本由 Git 保留，见 `docs/CANONICAL_ASSET_MIGRATION_PLAN.md`） |
-| **其余新动作组（待规划/开发）** | 见 `docs/NEW_SESSION_HANDOFF.md`（`jade_polishing`、`greet_customer`、`celebrate_sale`、`cleaning_stall`） | **NEXT: NEW ACTION GROUPS** | 尚未开发；必须在独立目录/分支推进，严禁影响现有受保护成品 |
+| **`cleaning_stall`（清理切石台废料）** | **38 帧（480×280，`5135 ms`，`F038 == idle/F001`）** | **USER VERIFIED / PR PENDING** | `feat/j2b-j3-crafting-vertical-slice` 新增；戴手套扫除废石与碎渣 |
+| **帝王绿蛋面垂直切片（4 动作）** | `craft_decrust_trim` (30 帧 / `4060 ms`)、`jade_polishing` (34 帧 / `4400 ms`)、`craft_product_showcase` (18 帧 / `2965 ms`)、`craft_workbench_return` (12 帧 / `1675 ms`)，共 94 帧 | **USER VERIFIED / PR PENDING** | 配合 `pet_scene.tscn` 中 `OverlayGemSprite` 动态展示成品 |
+| **历史 G0/G2、V2 切石与鉴石原型** | 原 `stone_cutting*`、`stone_cutting_v2_*`、`stone_inspection_preview/prototype` | **REMOVED IN PHASE 2** | 已在 PR #9 (`7549ec0`) 解耦并清理（历史版本由 Git 保留，见 `docs/CANONICAL_ASSET_MIGRATION_PLAN.md`） |
+| **下一阶段规划** | 见 `docs/NEW_SESSION_HANDOFF.md`（4A 日常循环动作组 → 多条玉石加工分支 → 状态机串联） | **NEXT** | 必须在独立目录/分支推进，严禁影响现有受保护成品 |
 
 > **保护与迁移规则**：`idle`、`stone_cutting_v3_*`、`stone_inspection` 与 `assets/characters/locked/` 为受保护权威基线，严禁原地改动；完整清理与依赖迁移记录见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](docs/CANONICAL_ASSET_MIGRATION_PLAN.md)。
 
@@ -78,16 +82,18 @@ godot-console --path . --headless -- --bake-frames
 |---|---|
 | **左键单击** Flork / 工作台 | 触发主切石动作链路（`stone_cutting_v3`），播放期间防重复触发 |
 | **左键按住拖动**（位移 > 5px） | 在桌面自由拖拽窗口位置；动作播放中可随时拖动，穿透轮廓实时动态同步 |
-| **右键单击** 角色 / 工作台 | 呼出原生上下文菜单（切换动作、切换穿透模式、隐藏到托盘、重置位置等） |
-| **系统托盘图标** | 位于任务栏右下角托盘区（已切换为 `flork_locked_idle.png`），支持单击显隐与右键菜单 |
+| **右键单击** 角色 / 工作台 | 呼出原生上下文菜单（含「🪨 赌石开料 (入库模式)」、「🎒 玉料仓库与加工」子菜单、切换动作、切换穿透模式、隐藏到托盘、重置位置等） |
+| **系统托盘图标** | 位于任务栏右下角托盘区（已切换为 `flork_locked_idle.png`），支持单击显隐与右键菜单（含同款加工子菜单） |
 
 ---
 
 ## 动画与资产生成工具链 (`tools/` & `tests/`)
 
 - Python 环境要求：Python 3.10+，依赖见 `tools/requirements.txt`（`Pillow`, `numpy`, `scipy`）。
+- 玉石加工数据目录与运行时模块：[`data/jade_crafting/`](data/jade_crafting/)、`[`scripts/crafting/`](scripts/crafting/)`。
 - 自动化 QA 回归入口：
-  - `python -m unittest tests/test_flork_mouth_v4.py tests/test_stone_cutting_v3_qa.py tests/test_stone_inspection_manifest.py tests/test_idle_refresh.py -v`
+  - 全量 Python + Godot 无头测试（36 项）：`python -m unittest discover -s tests -p "test_*.py" -v`
+  - Godot 无头编排套件（`TC-01 ~ TC-18`）：`godot-console --headless --path . --script res://tests/gdunit_crafting_suite.gd`
 - 离线完整帧序衔接预览导出：
   - `python tools/animation/export_transition_previews.py`
 - **工具路径与冻结提醒：**
