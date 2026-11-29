@@ -143,7 +143,7 @@ class TestDailyLoopActions(unittest.TestCase):
 
                 if fm.get("plane", "behind") == "behind":
                     body_layer = np.array(Image.open(adir / f"layers/{fid}/body.png").convert("RGBA"))
-                    self.assertEqual(int((body_layer[160:, :, 3] > 0).sum()), 0, f"Torso leaked in {aid}/{fid}")
+                    self.assertEqual(int((body_layer[160:, 152:408, 3] > 0).sum()), 0, f"Torso leaked in {aid}/{fid}")
                     rear_layer = np.array(Image.open(adir / f"layers/{fid}/rear_props.png").convert("RGBA"))
                     self.assertEqual(int((rear_layer[160:, :, 3] > 0).sum()), 0, f"Rear props leaked in {aid}/{fid}")
 

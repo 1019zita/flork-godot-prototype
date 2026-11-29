@@ -195,13 +195,12 @@ def render_daily_character(
     """Render positioned body/legs layers and exact shoulder anchors in 480x280 space."""
     char_160 = render_daily_face_160(face)
     body_160, legs_idle_160 = v3._strip_original_limbs(char_160, strip_left_arm=strip_l, strip_right_arm=strip_r)
-    if not clip_torso_behind:
-        # In front-of-table views, preserve the curved bottom torso contour (rows 111..114)
-        # from char_160 so the bottom of Flork's white body is cleanly outlined above the legs.
-        c_arr = np.array(char_160, dtype=np.uint8)
-        b_full = np.array(body_160, dtype=np.uint8)
-        b_full[111:115, :, :] = c_arr[111:115, :, :]
-        body_160 = Image.fromarray(b_full, mode="RGBA")
+    # Preserve the curved bottom torso contour (rows 111..114) across all planes;
+    # table column clipping in behind-table plane wipes y >= TORSO_CLIP_Y only within x=152..407.
+    c_arr = np.array(char_160, dtype=np.uint8)
+    b_full = np.array(body_160, dtype=np.uint8)
+    b_full[111:115, :, :] = c_arr[111:115, :, :]
+    body_160 = Image.fromarray(b_full, mode="RGBA")
     body_160 = _apply_upper_lean_shear(body_160, lean_top_dx)
     legs_160 = legs_idle_160 if leg_pose == "idle" else _render_custom_legs_160(leg_pose, step_l, step_r)
 
@@ -222,7 +221,9 @@ def render_daily_character(
     body_layer.alpha_composite(body_scaled, (offset_x, body_offset_y))
     if clip_torso_behind:
         b_arr = np.array(body_layer, dtype=np.uint8)
-        b_arr[v3.TORSO_CLIP_Y:, :, :] = 0
+        tx0 = v3.TABLE_POS[0]
+        tx1 = tx0 + 256
+        b_arr[v3.TORSO_CLIP_Y :, tx0:tx1, :] = 0
         body_layer = Image.fromarray(b_arr, mode="RGBA")
 
     # Uniform torso horizontal shift matches _apply_upper_lean_shear(dx) scaled by FLORK_SCALE
@@ -542,7 +543,9 @@ def common_qa_checks(
         if stool_static and not np.array_equal(np.array(r["layers"]["stool"]), ref_stool):
             stool_drift.append(fid)
         if r["meta"].get("plane", "behind") == "behind":
-            if int((np.array(r["layers"]["body"])[v3.TORSO_CLIP_Y:, :, 3] > 0).sum()) > 0:
+            tx0 = v3.TABLE_POS[0]
+            tx1 = tx0 + 256
+            if int((np.array(r["layers"]["body"])[v3.TORSO_CLIP_Y:, tx0:tx1, 3] > 0).sum()) > 0:
                 torso_leaks.append(fid)
     add("table_zero_drift", f"drift={table_drift or 'none'}", not table_drift)
     if stool_static:

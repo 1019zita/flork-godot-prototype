@@ -894,9 +894,9 @@ ACTION_DEFS = {
         "order": 70,
         "specs": LEAN_SPECS,
         "composer": compose_lean_frame,
-        "zoom_indices": [0, 14, 15, 22, 32, 42, 60, len(LEAN_SPECS) - 1],
+        "zoom_indices": [0, 10, 14, 15, 22, 32, 60, len(LEAN_SPECS) - 1],
         "zoom_box": (0, 20, 480, 270),
-        "zoom_title": "FLORK IDLE_LEAN_WHISTLE — 2x OVERVIEW (walk behind / front switch / corner / whistle / return)",
+        "zoom_title": "FLORK IDLE_LEAN_WHISTLE — 2x OVERVIEW (walk behind / edge cross / front switch / corner / whistle / return)",
     },
     "idle_stool_thinker": {
         "display_name": "搬凳沉思",
