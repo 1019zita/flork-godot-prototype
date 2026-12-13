@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 小电子秤</title>
+  <path d="M126 310H386C397 310 406 319 406 330V392C406 403 397 412 386 412H126C115 412 106 403 106 392V330C106 319 115 310 126 310Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M236 245H296V294H236Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M92 286H420C428 286 434 292 434 300V310H78V300C78 292 84 286 92 286Z" fill="#c9c9c9" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="218" y="183" width="96" height="65" rx="12" fill="#b8e9a7" stroke="#0b0b0b" stroke-width="8"/>
+</svg>

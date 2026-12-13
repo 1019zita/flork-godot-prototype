@@ -19,6 +19,7 @@ interface DebugNodes {
 export class FlorkRig {
   private svg!: SVGSVGElement;
   private root!: SVGGElement;
+  private armsRoot!: SVGGElement;
   private torso!: SVGGElement;
   private debugLayer!: SVGGElement;
   private bodyBoundsRect!: SVGRectElement;
@@ -35,6 +36,7 @@ export class FlorkRig {
 
     this.svg = this.requireElement<SVGSVGElement>("flork__rig");
     this.root = this.requireElement<SVGGElement>(this.manifest.rootElementId);
+    this.armsRoot = this.requireElement<SVGGElement>("flork__arms_root");
     this.torso = this.requireElement<SVGGElement>(this.manifest.parts.torso.elementId);
     this.debugLayer = this.requireElement<SVGGElement>("flork__debug_overlay");
     this.requireElement(this.manifest.parts.body.elementId);
@@ -129,9 +131,20 @@ export class FlorkRig {
     };
   }
 
-  render(bodyOffset: Vec2, snapshots: LimbSnapshots, pose: BodyDeformationPose): void {
-    this.root.setAttribute("transform", `translate(${bodyOffset.x} ${bodyOffset.y})`);
-    this.bodyBoundsRect.setAttribute("transform", `translate(${bodyOffset.x} ${bodyOffset.y})`);
+  render(
+    bodyOffset: Vec2,
+    snapshots: LimbSnapshots,
+    pose: BodyDeformationPose,
+    layout?: { x: number; y: number; scale: number; rotation: number },
+  ): void {
+    const targetX = (layout ? layout.x : 71.0) + bodyOffset.x;
+    const targetY = (layout ? layout.y : 68.5) + bodyOffset.y;
+    const cScale = layout?.scale ?? 1;
+    const cRot = layout?.rotation ?? 0;
+    const tStr = `translate(${targetX} ${targetY}) rotate(${cRot}) scale(${cScale}) translate(-71.0 -68.5)`;
+    this.root.setAttribute("transform", tStr);
+    this.armsRoot.setAttribute("transform", tStr);
+    this.bodyBoundsRect.setAttribute("transform", tStr);
     const pivot = this.manifest.physics.torso.pivot;
     this.torso.setAttribute(
       "transform",

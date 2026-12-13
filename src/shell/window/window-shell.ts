@@ -1,3 +1,4 @@
+import type { SceneLayoutConfig } from "../../render/workshop/scene-layout";
 import type { RigCalibration } from "../../assets/rig-manifest";
 
 /** 窗口客户区坐标系下的 CSS 像素位置（左上角为原点）。 */
@@ -19,4 +20,6 @@ export interface WindowShell {
   onCursorMoved(handler: (position: CursorPosition) => void): Promise<() => void>;
   loadRigCalibration(): Promise<RigCalibration | null>;
   saveRigCalibration(calibration: RigCalibration): Promise<string>;
+  loadSceneLayout(): Promise<SceneLayoutConfig | null>;
+  saveSceneLayout(layout: SceneLayoutConfig): Promise<string>;
 }

@@ -1,0 +1,44 @@
+{
+  "assets": [
+    {"filename":"apron_handdrawn.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[20,25,350,325],"keep":[[180,170]],"use":"老板身份配件；作为角色身体前层围裙"},
+    {"filename":"small_stool.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[385,35,675,300],"keep":[[520,175]],"use":"桌面/摊位小板凳道具"},
+    {"filename":"hand_fan.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[730,25,1030,325],"keep":[[875,150]],"use":"老板手持降温或交互道具"},
+    {"filename":"flashlight_handdrawn.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[1050,60,1415,315],"keep":[[1200,180]],"use":"看料/照明手持道具"},
+    {"filename":"magnifier.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[25,410,350,710],"keep":[[170,535]],"use":"观察玉石细节的手持道具"},
+    {"filename":"marker_pen.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[390,400,700,700],"keep":[[520,520],[585,570]],"use":"在原石上画记号的经营道具；笔帽保留"},
+    {"filename":"spray_bottle.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[720,395,1040,710],"keep":[[870,555]],"use":"喷水观察原石表面的经营道具"},
+    {"filename":"stone_cutter_handdrawn.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[1020,390,1420,720],"keep":[[1200,550]],"use":"切石机；桌面切割场景道具"},
+    {"filename":"work_glove.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[25,750,330,1025],"keep":[[160,880]],"use":"安全操作原石的工作手套"},
+    {"filename":"digital_scale.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[335,775,720,1035],"keep":[[520,900]],"use":"称量原石/玉石的桌面道具"},
+    {"filename":"jade_tray.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[725,765,1115,1030],"keep":[[900,900]],"use":"陈列玉石成品和小颗粒的展示托盘"},
+    {"filename":"payment_sign.png","category":"tools_and_business","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png","crop":[1110,755,1420,1035],"keep":[[1250,880]],"use":"摊位收款提示牌"},
+
+    {"filename":"raw_stone_gray_handdrawn.png","category":"raw_stone","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[25,45,365,345],"keep":[[180,190]],"use":"灰皮原石；普通未开窗状态"},
+    {"filename":"raw_stone_open_green.png","category":"raw_stone","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[365,40,735,355],"keep":[[520,180],[650,270]],"use":"开窗露绿原石；保留主石与源图同标签的切开片段"},
+    {"filename":"jade_polished_imperial_green.png","category":"polished_jade_cabochon","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[735,35,1060,330],"keep":[[875,170]],"use":"帝王绿抛光椭圆玉石；陈列或手持商品"},
+    {"filename":"jade_polished_white.png","category":"polished_jade_cabochon","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[1080,45,1425,335],"keep":[[1240,180]],"use":"糯白/白玉抛光椭圆玉石"},
+    {"filename":"jade_polished_light_green.png","category":"polished_jade_cabochon","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[25,400,350,690],"keep":[[175,535]],"use":"浅绿色抛光椭圆玉石"},
+    {"filename":"jade_polished_purple.png","category":"polished_jade_cabochon","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[365,400,710,690],"keep":[[520,535]],"use":"紫罗兰抛光椭圆玉石"},
+    {"filename":"jade_polished_yellow.png","category":"polished_jade_cabochon","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[720,390,1045,700],"keep":[[875,535]],"use":"黄翡抛光椭圆玉石"},
+    {"filename":"jade_polished_floating_flower.png","category":"polished_jade_cabochon","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[1070,395,1425,700],"keep":[[1240,540]],"use":"飘花抛光椭圆玉石；保留花纹与高光"},
+    {"filename":"jade_pebbles.png","category":"other_jade_products","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[25,750,335,970],"keep":[[120,860],[210,805],[275,860],[170,920]],"use":"玉石小颗粒；整体作为一组可撒落/陈列"},
+    {"filename":"jade_bangle.png","category":"other_jade_products","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[345,750,710,980],"keep":[[520,850]],"use":"玉镯；展示盘或手持商品"},
+    {"filename":"jade_pendant.png","category":"other_jade_products","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[720,745,1050,1005],"keep":[[870,850],[875,785]],"use":"玉坠；保留挂绳与吊坠本体"},
+    {"filename":"jade_bead_bracelet.png","category":"other_jade_products","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png","crop":[1060,745,1425,1005],"keep":[[1240,865]],"use":"翡翠手串；可独立缩放旋转陈列"},
+
+    {"filename":"bubble_waiting_handdrawn.png","category":"speech_bubble","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[15,55,365,345],"keep":[[180,180]],"closing":15,"use":"waiting 状态气泡；保留气泡内部文字与沙漏图形"},
+    {"filename":"bubble_looks_good.png","category":"speech_bubble","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[360,55,730,345],"keep":[[535,180]],"closing":15,"use":"looks good 状态气泡；保留气泡内部文字与点赞图形"},
+    {"filename":"bubble_cutting.png","category":"speech_bubble","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[725,55,1075,345],"keep":[[1000,260]],"closing":15,"use":"cutting 状态气泡；保留气泡内部文字与切石机图形"},
+    {"filename":"bubble_opened_green.png","category":"speech_bubble","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[1080,25,1445,355],"keep":[[1260,170]],"closing":15,"use":"opened green 状态气泡；保留气泡内部文字与开窗石图形"},
+    {"filename":"bubble_oops.png","category":"speech_bubble","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[15,405,365,725],"keep":[[180,555]],"closing":15,"use":"oops 状态气泡；保留气泡内部文字与碎石图形"},
+    {"filename":"sign_browse_freely.png","category":"stall_sign","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[350,385,705,740],"keep":[[520,545]],"use":"摊位招牌；招客与自由浏览"},
+    {"filename":"sign_one_cut_rich_or_broke.png","category":"stall_sign","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[690,385,1080,740],"keep":[[875,555]],"use":"摊位招牌；保留内部英文标语与石头图形"},
+    {"filename":"sign_goal_imperial_green.png","category":"stall_sign","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[1080,370,1445,745],"keep":[[1260,550]],"use":"摊位招牌；帝王绿目标提示"},
+    {"filename":"effect_green_sparkle.png","category":"effect","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[60,780,360,1035],"keep":[[155,900],[240,835],[220,955]],"use":"绿色闪光；独立成功/高价值特效"},
+    {"filename":"effect_sweat_drop.png","category":"effect","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[420,780,700,1035],"keep":[[500,880],[575,900],[520,940]],"use":"汗滴；独立紧张/炎热特效"},
+    {"filename":"effect_stone_dust.png","category":"effect","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[750,775,1035,1030],"keep":[[830,875],[910,925],[810,970],[955,905]],"use":"碎石屑；切石与失败反应特效"},
+    {"filename":"effect_dark_cloud.png","category":"effect","source":"assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png","crop":[1070,775,1445,1035],"keep":[[1250,890],[1190,970]],"use":"小乌云与雨线；失败/低落状态特效"},
+
+    {"filename":"table_gray_cloth.png","category":"furniture","source":"assets/flork-asset-pack/png/可爱手绘灰布桌","crop":[25,320,1230,1000],"keep":[[620,520],[220,875],[1035,875]],"use":"完整灰色桌布长方形桌子；桌面、自然下垂桌布、桌腿"}
+  ]
+}

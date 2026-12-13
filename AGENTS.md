@@ -23,3 +23,16 @@
 - 当前项目是 Windows 桌面应用，没有服务器运行目录；桌面验证使用仓库命令、Tauri 进程和人工验收证据记录。
 - Prototype P 已完成并收编。没有用户明确指令时，不自动开始 Phase 1，也不扩展到 idle、walking、stall、cut、particles 或 AI。
 - 工作区中已有的未提交代码必须先核对归属和意图，再与后续任务合并或拆分；文档任务不得顺手清理或重写它们。
+
+## 动画 Skill 路由
+
+动画专业知识位于项目级 `.omp/skills/`，不要复制回本文件：
+
+- 场景布局、坐标、锚点、Bounds、遮挡 → `animation-spatial-foundation`
+- 人物姿势、重心、支撑、Reach / Bend / Turn / Lift → `character-body-mechanics`
+- 人物与道具接触、Attach / Detach、状态和连续性 → `prop-contact-interaction`
+- SVG 层级、Pivot、关节、IK、GSAP 生命周期 → `svg-rigging-gsap`
+- 动画检查、采样、慢放、逐帧、A/B 和人工视觉验收 → `animation-visual-qa`
+- GSAP 实现按任务组合 `gsap-core`、`gsap-timeline`、`gsap-utils`、`gsap-plugins`、`gsap-performance`
+
+项目可选的只读 `.omp/agents/animation-director.md` 使用 `autoloadSkills` 组合上述能力。新会话优先按任务显式调用 `/skill:<name>`；不要修改全局 Skills 或 `config.yml`。本阶段只建设知识和 QA 方案，不据此自动修改 Workshop Scene、SVG、PNG 或 GSAP runtime。

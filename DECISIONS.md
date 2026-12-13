@@ -12,3 +12,5 @@
 | `DEC-006` | 正式行为使用模块化 state machine / actor；当前尚未实现 | 设计确认，待 Phase 3 | [STATE_MACHINE.md](docs/STATE_MACHINE.md) |
 | `DEC-007` | 工作区中的窗口穿透实验不纳入 Phase 1，回退后按 ADR-001 重做 | 已执行 | [ACTIVE_TASKS.md](ACTIVE_TASKS.md)、[ADR-001](docs/decisions/ADR-001-window-shell.md) |
 | `DEC-008` | 穿透机制采用整窗 `setIgnoreCursorEvents` 切换，位置源为后端全局光标轮询；否决 WM_NCHITTEST/HTTRANSPARENT | 已确认，待实机 gate | [ADR-001 §4.1](docs/decisions/ADR-001-window-shell.md) |
+| `DEC-009` | Phase 2 首轮 clip 使用 GSAP + nested SVG animation groups；`AnimationDirector` 只保留一个 active timeline，physics 继续写独立 physics layer | 已实现；正式状态机待 Phase 3 | [ANIMATION_RUNTIME.md](docs/ANIMATION_RUNTIME.md)、[ARCHITECTURE.md §8](docs/ARCHITECTURE.md) |
+| `DEC-010` | 表现力架构改为 Living Rig：姿态向量 + 纯函数几何求解 + 二阶动力学 + 约束（软管肢体、桌沿换层、构造性道具接触）+ 协程动作 + 行为调度，Canvas2D 渲染；桌面窗口入口改为 `living.html`，旧 SVG/GSAP 入口与 Godot 逐帧谱系保留为参考 | 纵切已实现并通过自动化与浏览器验证；桌面实机验收待用户；旧管线去留待用户决定 | [ADR-002](docs/decisions/ADR-002-living-rig.md) |

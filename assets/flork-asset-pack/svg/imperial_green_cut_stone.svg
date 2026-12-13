@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">帝王绿切面石头</title>
+  <path d="M112 313l20-112 84-70 126 24 69 86-27 111-112 58-112-27z" fill="#cfcfcf" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M132 201l84 47 126-93M216 248l-45 104M216 248l127 4 41 88" fill="none" stroke="#8e8e8e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M216 248l63-47 76-46 37 48-49 49z" fill="#087548" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M235 241l44-25 52-27" fill="none" stroke="#b8e9a7" stroke-width="9" stroke-linecap="round"/>
+  <path d="M292 273l47-18" fill="none" stroke="#0b5c3a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M163 314l30 18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+</svg>

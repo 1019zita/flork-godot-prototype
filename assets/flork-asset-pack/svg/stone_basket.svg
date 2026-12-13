@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 原石小筐</title>
+  <path d="M168 248C168 226 183 208 206 208C228 208 243 225 243 247C243 264 226 276 205 276C184 276 168 265 168 248Z" fill="#c9c9c9" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M264 246C264 223 282 207 305 207C328 207 347 224 347 246C347 265 328 276 306 276C284 276 264 264 264 246Z" fill="#bdbdbd" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M113 251C113 235 129 224 148 224H364C383 224 399 235 399 251L369 392C367 404 357 412 345 412H167C155 412 145 404 143 392Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+</svg>

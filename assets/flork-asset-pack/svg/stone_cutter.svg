@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 小切割机</title>
+  <path d="M135 359V192C135 179 145 169 158 169H275C288 169 298 179 298 192V359Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M181 169V132H256V169Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M91 359H413C420 359 425 363 429 370L444 399C447 405 443 410 436 410H75C68 410 65 405 68 399L83 370C87 363 84 359 91 359Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M209 229H263C268 229 272 233 272 238V275C272 280 268 284 263 284H209C204 284 200 280 200 275V238C200 233 204 229 209 229Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="318" cy="286" r="71" fill="#fff" stroke="#0b0b0b" stroke-width="8"/>
+  <circle cx="318" cy="286" r="53" fill="#b8e9a7" stroke="#0b0b0b" stroke-width="8"/>
+  <circle cx="318" cy="286" r="12" fill="#fff" stroke="#0b0b0b" stroke-width="7"/>
+  <path d="M218 244H247C251 244 254 247 254 251C254 255 251 258 247 258H218C214 258 211 255 211 251C211 247 214 244 218 244Z" fill="#62c370"/>
+</svg>

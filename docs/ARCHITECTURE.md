@@ -1,8 +1,8 @@
 # FlorkPet 架构设计
 
-> 状态：Phase 0 规划基线；Prototype P 已人工通过并完成收编
-> 日期：2026-10-03
-> 范围：Windows 桌面宠物；正式 Phase 1–4 尚未开始。
+> 状态：Phase 0 规划基线；Prototype P 已人工通过并完成收编；Phase 2 首轮 Workshop Scene 与 GSAP Animation Runtime 已实现
+> 日期：2026-11-04
+> 范围：Windows 桌面宠物；Phase 1 仍有人工 DPI gate，Phase 2 资源转换 pipeline 与 Phase 3 正式状态机仍未完成。
 
 ## 1. 结论
 
@@ -18,9 +18,9 @@ FlorkPet 选择 **Tauri 2 + Windows WebView2 + TypeScript/Vite + XState v5 + 内
 
 正式 Phase 之前允许建立隔离的 `prototype/physics-feel/` 纵切原型，优先验证 Flork 被慢拖、猛甩、急停、反向和松开时的实际玩偶手感。该例外只放宽工程完整度，不推翻本文件的技术和边界决策：仍使用 Tauri 2/WebView2/TypeScript/Vite、inline SVG、独立 body/face/四肢、damped spring，以及 `shell / rig / drag input / limb physics` 分层。2026-10-03，用户已人工确认核心手感合格并选择 Soft 作为正式默认基线；随后完成 Prototype Consolidation。
 
-收编后的正式模块位于 `src/physics/limbs`、`src/physics/body`、`src/input/gesture`、`src/shell/window` 与 `src/render/rig`；参数和锚点进入 `public/assets/manifests/flork.rig.json`，开发调参面板进入 `src/devtools`。旧 prototype 入口、TypeScript 临时 manifest、临时资源路径和临时持久化命名已删除。处置细节见 [PROTOTYPE_P_CONSOLIDATION.md](PROTOTYPE_P_CONSOLIDATION.md)。
+收编后的正式模块位于 `src/physics/limbs`、`src/physics/body`、`src/input/gesture`、`src/shell/window`、`src/render/rig`、`src/render/workshop` 与 `src/animation`；参数和锚点进入 `public/assets/manifests/flork.rig.json`，开发工具进入 `src/devtools`。旧 prototype 入口、TypeScript 临时 manifest、临时资源路径和临时持久化命名已删除。处置细节见 [PROTOTYPE_P_CONSOLIDATION.md](PROTOTYPE_P_CONSOLIDATION.md)。
 
-这一路径改变的是验证顺序，不改变正式架构：Phase 1 仍决定窗口壳能否成为生产基线，Phase 2 仍补齐可重复 asset pipeline，Phase 3 仍建立正式事件和状态机，Phase 4 再把已收编 solver 接入这些生命周期并实现正式 fling/落下。当前已有代码不代表这些 Phase 已验收。
+这一路径改变的是验证顺序，不改变正式架构：Phase 1 仍决定窗口壳能否成为生产基线；Phase 2 首轮已补齐可运行的 workshop scene、runtime rig、GSAP clip、attachment binding 和 dev playground，但可重复 asset pipeline 仍未完成；Phase 3 仍建立正式事件和状态机；Phase 4 再把已收编 solver 接入这些生命周期并实现正式 fling/落下。当前已有代码不代表这些 Phase 全部验收。
 
 ## 2. AI-Live-Overflow 的证据边界
 
@@ -214,7 +214,7 @@ interface BehaviorDefinition {
 
 - 角色与可交互道具用**内联 SVG DOM**。`<img src="...svg">` 只允许用于完全静态且不需操纵的装饰。
 - `transform` 由嵌套 group 分层：窗口/场景 transform → body root → part pivot → animation transform → physics transform。
-- 常规循环动画用 CSS；一次性、可取消、需要完成信号的动画用 Web Animations API；跨状态插值和物理由 JS 写 transform。
+- 首轮实现使用 GSAP 作为可取消 clip 的 timeline backend：`AnimationDirector` 统一创建唯一 active timeline，`JointController` 负责受控 joint 的 kill/reset；后续正式状态机仍通过窄接口调用 director。
 - channel owner 的正式键为 `(part, layer)`。`layer` 只有 `animation` 和 `physics`；每个键同时只有一个 owner。逻辑 channel 是 `locomotion`、`body`、`face`、`arm_left`、`arm_right`、`leg_left`、`leg_right`、`prop`、`effect`。
 - 组合顺序固定为 `scene × rootMotion × partSlot × animationTransform × physicsTransform × visualGeometry`。普通 clip 只写 animation layer；limb solver 只写四肢 physics layer。
 - 拖拽开始会先取消占用冲突四肢 animation layer 的低优先级行为，再由物理 owner 接管对应 physics layer；脸、非冲突道具和点击表情仍可独立播放。

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "flork_gambling_stall_anchor_01",
+  "status": "anchor_batch",
+  "revision": 5,
+  "cleanupStatus": "partial_rework_and_semantic_cleanup",
+  "cleanedAnchors": ["raw_stone_gray", "raw_stone_half_open_green", "stone_cutter", "apron", "bubble_waiting", "bubble_green_hit"],
+  "expansionBatch": "sample_02",
+  "canvas": [512, 512],
+  "background": "transparent",
+  "style": {
+    "stroke": "#0b0b0b",
+    "strokeWidth": 8,
+    "lineCap": "round",
+    "lineJoin": "round",
+    "baseFill": "#ffffff",
+    "jadePalette": ["#b8e9a7", "#62c370", "#087548"]
+  },
+  "assets": [
+    { "id": "apron", "category": "wearable", "state": ["waiting"], "png": "png/apron.png", "svg": "svg/apron.svg" },
+    { "id": "flashlight", "category": "tool", "state": ["inspect"], "png": "png/flashlight.png", "svg": "svg/flashlight.svg" },
+    { "id": "stone_cutter", "category": "tool", "state": ["cut"], "png": "png/stone_cutter.png", "svg": "svg/stone_cutter.svg" },
+    { "id": "raw_stone_gray", "category": "stone", "state": ["inspect", "before_reveal"], "png": "png/raw_stone_gray.png", "svg": "svg/raw_stone_gray.svg" },
+    { "id": "raw_stone_half_open_green", "category": "stone", "state": ["inspect", "hope"], "png": "png/raw_stone_half_open_green.png", "svg": "svg/raw_stone_half_open_green.svg" },
+    { "id": "imperial_green_cut_stone", "category": "stone", "state": ["green_hit", "fortune"], "png": "png/imperial_green_cut_stone.png", "svg": "svg/imperial_green_cut_stone.svg" },
+    { "id": "bubble_waiting", "category": "bubble", "state": ["waiting"], "text": "等客中...", "png": "png/bubble_waiting.png", "svg": "svg/bubble_waiting.svg" },
+    { "id": "bubble_green_hit", "category": "bubble", "state": ["green_hit", "fortune"], "text": "出绿了！！！", "png": "png/bubble_green_hit.png", "svg": "svg/bubble_green_hit.svg" },
+    { "id": "sign_browse", "category": "sign", "state": ["waiting"], "text": "随便看看", "png": "png/sign_browse.png", "svg": "svg/sign_browse.svg" },
+    { "id": "magnifier", "category": "tool", "state": ["inspect"], "png": "png/magnifier.png", "svg": "svg/magnifier.svg" },
+    { "id": "marker_pen", "category": "tool", "state": ["inspect", "cut"], "png": "png/marker_pen.png", "svg": "svg/marker_pen.svg" },
+    { "id": "spray_bottle", "category": "tool", "state": ["inspect"], "png": "png/spray_bottle.png", "svg": "svg/spray_bottle.svg" },
+    { "id": "digital_scale", "category": "stall_tool", "state": ["operate"], "png": "png/digital_scale.png", "svg": "svg/digital_scale.svg" },
+    { "id": "stone_basket", "category": "stall_prop", "state": ["waiting", "inspect"], "png": "png/stone_basket.png", "svg": "svg/stone_basket.svg" },
+    { "id": "stone_white", "category": "stone", "state": ["reveal", "quality"], "png": "png/stone_white.png", "svg": "svg/stone_white.svg" },
+    { "id": "stone_light_green", "category": "stone", "state": ["reveal", "quality"], "png": "png/stone_light_green.png", "svg": "svg/stone_light_green.svg" },
+    { "id": "stone_purple", "category": "stone", "state": ["reveal", "quality"], "png": "png/stone_purple.png", "svg": "svg/stone_purple.svg" },
+    { "id": "bubble_checking", "category": "bubble", "state": ["inspect"], "text": "我看看……", "png": "png/bubble_checking.png", "svg": "svg/bubble_checking.svg" },
+    { "id": "bubble_fail", "category": "bubble", "state": ["fail"], "text": "啊？", "png": "png/bubble_fail.png", "svg": "svg/bubble_fail.svg" }
+  ]
+}

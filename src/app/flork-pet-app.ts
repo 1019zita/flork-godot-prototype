@@ -1,3 +1,12 @@
+import { BossStateController } from "../animation/boss-states/boss-state-controller";
+import { CANONICAL_BASELINE } from "../animation/boss-states/boss-state-schema";
+import { SceneLayoutEditor } from "../devtools/scene-layout-editor/scene-layout-editor";
+import { isTauri } from "@tauri-apps/api/core";
+import { AnimationDirector } from "../animation/animation-director";
+import { AttachmentPoints } from "../animation/attachment-points";
+import { CharacterRig } from "../animation/character-rig";
+import { AnimationPlayground } from "../devtools/animation-playground/animation-playground";
+import { WorkshopScene } from "../render/workshop/workshop-scene";
 import {
   applyRigCalibration,
   createRigCalibration,
@@ -14,16 +23,27 @@ import { scale } from "../physics/shared/vector";
 import type { PhysicsParameters, Vec2 } from "../physics/shared/types";
 import { FlorkRig } from "../render/rig/flork-rig";
 import { PassthroughController } from "../shell/window/passthrough-controller";
+import { BrowserWindowShell } from "../shell/window/browser-window-shell";
 import { TauriWindowShell } from "../shell/window/tauri-window-shell";
 import type { WindowShell } from "../shell/window/window-shell";
+
+
 
 const ZERO: Vec2 = { x: 0, y: 0 };
 
 export class FlorkPetApp {
+  private readonly shell: WindowShell;
   private rig!: FlorkRig;
+  private scene!: WorkshopScene;
+  private animationDirector!: AnimationDirector;
   private limbs!: DampedSpringLimbSolver;
   private bodySpring!: BodySpringSolver;
   private panel: PhysicsTuningPanel | null = null;
+  private animationPlayground: AnimationPlayground | null = null;
+  private layoutEditor: SceneLayoutEditor | null = null;
+  private bossStateController!: BossStateController;
+  private characterTransform = { ...CANONICAL_BASELINE.objects.character };
+  private isLayoutEditMode = false;
   private parameters!: PhysicsParameters;
   private bodyOffset: Vec2 = { ...ZERO };
   private bodyVelocity: Vec2 = { ...ZERO };
@@ -35,8 +55,9 @@ export class FlorkPetApp {
   private rigReady = false;
   private uiRects: DOMRect[] | null = null;
   private uiRectsMeasuredAt = Number.NEGATIVE_INFINITY;
-
-  constructor(private readonly shell: WindowShell = new TauriWindowShell()) {}
+  constructor(shell?: WindowShell) {
+    this.shell = shell ?? (isTauri() ? new TauriWindowShell() : new BrowserWindowShell());
+  }
 
   async start(): Promise<void> {
     this.passthrough = new PassthroughController({
@@ -55,6 +76,15 @@ export class FlorkPetApp {
     this.parameters = { ...manifest.physics.parameters };
     this.rig = new FlorkRig(this.requireElement("rig-host"), manifest);
     await this.rig.load();
+    this.scene = new WorkshopScene(this.requireElement<SVGSVGElement>("flork__rig"));
+    this.scene.mount();
+    const character = new CharacterRig(this.requireElement("rig-host"));
+    const attachments = new AttachmentPoints(character, this.scene);
+    this.animationDirector = new AnimationDirector({
+      character,
+      attachments,
+      scene: this.scene,
+    });
     this.rigReady = true;
     this.limbs = new DampedSpringLimbSolver(
       toLimbRig(manifest),
@@ -63,6 +93,18 @@ export class FlorkPetApp {
       manifest.physics.torso.pivot,
     );
     this.bodySpring = new BodySpringSolver(this.parameters, manifest.physics.torso);
+    this.scene.applyLayout(CANONICAL_BASELINE);
+    this.bossStateController = new BossStateController({
+      scene: this.scene, character, attachments, director: this.animationDirector,
+      baseline: CANONICAL_BASELINE,
+      getCharacterTransform: () => ({ ...this.characterTransform }),
+      setCharacterTransform: (transform) => {
+        this.characterTransform = { ...transform };
+        // Update the scene matrices before solving a state's grip anchors.
+        this.rig.render(this.bodyOffset, this.limbs.snapshots(), this.bodySpring.pose(), transform);
+      },
+    });
+    this.rig.render(this.bodyOffset, this.limbs.snapshots(), this.bodySpring.pose(), this.characterTransform);
 
     if (import.meta.env.DEV) {
       document.body.classList.add("dev-mode");
@@ -78,6 +120,46 @@ export class FlorkPetApp {
         },
       );
     }
+    if (import.meta.env.DEV) {
+      this.layoutEditor = new SceneLayoutEditor({
+        root: this.requireElement("layout-editor-panel"),
+        scene: this.scene,
+        shell: this.shell,
+        getCharacterTransform: () => ({ ...this.characterTransform }),
+        setCharacterTransform: (t) => {
+          this.characterTransform = { ...t };
+        },
+        onLayoutChange: (layout) => {
+          this.characterTransform = { ...layout.objects.character };
+          this.bossStateController.setBaseline(layout);
+        },
+        onEditModeToggle: (enabled) => {
+          this.isLayoutEditMode = enabled;
+          this.passthrough.setDragging(enabled);
+        },
+      });
+      await this.layoutEditor.loadInitialLayout(CANONICAL_BASELINE);
+
+      this.animationPlayground = new AnimationPlayground(
+        this.requireElement("animation-playground"),
+        this.animationDirector,
+        {
+          onToggleLayoutEditor: () => {
+            if (this.bossStateController.currentState !== "custom") this.bossStateController.reset();
+            if (this.layoutEditor) {
+              this.layoutEditor.setEditMode(!this.layoutEditor.isInEditMode());
+            }
+          },
+          bossStateController: this.bossStateController,
+        },
+      );
+    }
+    const requestedState = new URLSearchParams(location.search).get("state");
+    if (import.meta.env.DEV && requestedState) {
+      this.bossStateController.apply(requestedState);
+    } else {
+      this.animationDirector.play("idle");
+    }
 
     new DragPointerController(
       this.requireElement("pet-surface"),
@@ -86,6 +168,7 @@ export class FlorkPetApp {
       {
         getBodyOffset: () => ({ ...this.bodyOffset }),
         onDragStart: (bodyOffset) => {
+          if (this.isLayoutEditMode) return;
           this.dragging = true;
           this.passthrough.setDragging(true);
           this.bodyOffset = bodyOffset;
@@ -155,14 +238,19 @@ export class FlorkPetApp {
   }
 
   /**
-   * 窗口内必须保持可交互的 UI 区域：titlebar（含关闭按钮和窗口拖拽）与 dev 调参面板。
+   * 窗口内必须保持可交互的 UI 区域：titlebar、dev 调参面板和动画 Playground。
    * dev 面板在启动后才显示，所以按秒重测，避免首次采样早于面板布局时缓存空矩形。
    */
   private uiHitRects(): DOMRect[] {
     const now = performance.now();
     if (this.uiRects === null || now - this.uiRectsMeasuredAt >= 1000) {
       this.uiRectsMeasuredAt = now;
-      this.uiRects = [this.requireElement("titlebar"), this.requireElement("dev-panel")]
+      this.uiRects = [
+        this.requireElement("titlebar"),
+        this.requireElement("dev-panel"),
+        this.requireElement("animation-playground"),
+        this.requireElement("layout-editor-panel"),
+      ]
         .map((element) => element.getBoundingClientRect())
         .filter((rect) => rect.width > 0 && rect.height > 0);
     }
@@ -216,7 +304,9 @@ export class FlorkPetApp {
 
     const snapshots = this.limbs.snapshots();
     const bodyPose = this.bodySpring.pose();
-    this.rig.render(this.bodyOffset, snapshots, bodyPose);
+    this.rig.render(this.bodyOffset, snapshots, bodyPose, this.characterTransform);
+    this.animationDirector.tick();
+    this.animationPlayground?.update(this.animationDirector.snapshot());
 
     const now = performance.now();
     if (this.panel && now - this.lastMetricUpdate >= 80) {
@@ -235,7 +325,7 @@ export class FlorkPetApp {
     }
   }
 
-  private requireElement<T extends HTMLElement = HTMLElement>(id: string): T {
+  private requireElement<T extends Element = HTMLElement>(id: string): T {
     const element = document.querySelector(`#${id}`);
     if (!element) throw new Error(`FlorkPet shell is missing #${id}`);
     return element as T;

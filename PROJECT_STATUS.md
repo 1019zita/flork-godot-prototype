@@ -1,18 +1,70 @@
 # FlorkPet Project Status
 
-> 更新日期：2026-10-12
+> 更新日期：2026-12-13
 > 分支：`prototype/physics-feel`
 
 ## 总体状态
 
 | 项目 | 状态 |
 |---|---|
-| 当前阶段 | Phase 1 实现完成，可自动执行验收项全部通过；待人工项 |
-| 正式 Phase 1 | 已启动（用户确认） |
-| 默认 physics | Soft，已由用户人工确认 |
-| 当前 gate | Tauri 2 通过除 D-02/D-03 外的全部验收项；125%/150% 缩放待人工执行 |
-| 最近提交 | `2599d24`（Phase 1 文档）；验收记录更新见 ADR-001 §5 |
+| 当前阶段 | 2026-12-13：表现力架构已改为 Living Rig（ADR-002），纵切可运行，桌面窗口入口为 `living.html`，待用户实机验收；此前：Phase 3.1B 已交付画切线链 + 切石链 + 组合预览；现有四条连续动作链共享 chain-kit/chain-fx；此前 8 状态包、姿态修正、素材修复均完成；Phase 1 人工 DPI 项与 Phase 2 资源 pipeline 仍未关闭 |
+| 正式 Phase 1 | 已启动；自动项及用户确认项已通过，D-02/D-03 仍待人工 |
+| 当前 gate | Living Rig：tsc + 86/86 测试 + 多入口 build 通过，浏览器逐段截图核对；桌面实机验收待用户（`TASK-ARCH-LIVING-002`）。此前动作链：动作链：77/77 测试、build 通过；三新链逐关键帧实拍验收（渐进画线、机器可见、开窗换石底对齐、零跳变）；Playground 独立+组合播放、暂停/循环/单步/速度齐备；接口见 docs/animation/CHAIN_INTERFACE.md |
+| 最近提交 | `2599d24`（Phase 1 文档）；姿态修正轮与此前 Phase 2 代码文档均未提交 |
 | 发布状态 | 不可发布；没有 installer、autostart、updater 或 release soak |
+| 锚点资产状态 | Anchor 01 仍为9个第一批资产，已清稿6/9；第二批样稿已新增10个，第一批文件未改动；`handdrawn_v2` 已交付37项新增手绘透明PNG |
+
+## 表现力架构重构：Living Rig（2026-12-13）
+
+- 决策：[ADR-002](docs/decisions/ADR-002-living-rig.md) / DEC-010。角色不再由逐帧 PNG 或手写时间轴驱动，而是“姿态向量 → 纯函数几何”，配合二阶动力学、约束求解、协程动作和行为调度，在 Canvas2D 上实时渲染。
+- 入口：桌面窗口加载 `living.html`；旧版 `index.html`（SVG/GSAP 动作链）与 Godot 逐帧谱系保留未改，去留待用户决定（`TASK-ARCH-LIVING-003`）。
+- 已验证：tsc 通过；86/86 测试通过（新增 16 项不变量测试）；多入口 build 通过；浏览器预览逐段截图核对。
+- 风险：透明窗口下 Canvas2D 整窗重绘的资源占用未实测；DPI 未实测；切石等摊位动作尚未迁移。
+- 工作区：本轮新增文件均在 `src/living/`、`tests/living/`、`living.html`、`docs/decisions/ADR-002-living-rig.md`，另改 `vite.config.ts` 与 `src-tauri/tauri.conf.json` 各一处；均未提交。
+
+## 动画知识基础设施
+
+- 已交付五个 Flork 项目级 Skill、五个官方 GSAP Skill、`docs/animation/`、`ACTION_SPEC.md`、来源/License 记录和 OMP 发现报告。
+- fresh OMP launch 已发现全部10个项目 Skill；只读 `animation-director` 的 `autoloadSkills` 已验证加载同一组10个 Skill。
+- `.omp/config.yml` 仅设置项目级 `skills.enablePiProject: true`；未修改全局 OMP config，未重新安装 `gsap@3.15.0`。
+- 本专项只修改知识、路由、项目状态和发现配置；没有修改 Workshop Scene、老板 SVG、37 个 PNG、GSAP runtime 或 Playground。
+- Standalone `omp read skill://...` 仍有已记录的 project-skill 解析不一致；正常 fresh launch discovery gate PASS，见 [OMP_SKILL_DISCOVERY_REPORT.md](docs/animation/OMP_SKILL_DISCOVERY_REPORT.md)。
+
+
+## Phase 2.1 空间与动作重构事实
+
+- 空间契约与语义锚点经可见轮廓测量确定并由 `src/animation/spatial-foundation.ts` 导出：地面接触 `120.8`、桌面工作面 `[60.73, 80.00]`、原石静止接触 `(88.0, 74.07)`。
+- 分层与遮挡结构重构：在单一 SVG 树内建立 `flork__root`（桌后双腿与躯干）→ `workshop__table_layer`（桌子与桌布）→ `workshop__props_layer`（桌面陈列道具）→ `flork__arms_root`（探在桌前的手臂）→ `workshop__held_layer`（手持道具层），消除跨容器层级割裂，老板自然立于桌后，遮挡关系与工作面比例正确。
+- 手臂真关节拆分：肩腕中点拆分上臂与前臂，圆头端点保证静止状态与原图手绘线条 100% 吻合，同时支持肘部真实屈曲与肩肘腕协同弧线。
+- 道具接触模型：实现完整的 `Reach → Contact → Grasp → Lift → Hold` 与 `Move → Lower → Contact → Release → Settle` 状态机，接触前石头静止，抓取瞬间空间无缝衔接（位移为 0），放置时触桌后再解绑，无瞬移、无悬浮、无穿透。
+- Enhanced Playground：提供 Scrubber 进度拖拽与时间显示、`0.25× / 0.5× / 1×` 速度切换、骨骼与抓取点 Overlay 开关、道具显式状态指示。
+- 自动化测试套件扩展至 7 个测试文件、25/25 单元测试通过，涵盖空间约束、连续性与生命周期。
+
+## Phase 2.2 角色柔性 Rig 与布局编辑器事实
+
+- Tauri 单实例：引入 `tauri-plugin-single-instance = "2"`，第二实例启动时通过 Windows API 聚焦现有窗口并恢复最小化，进程计数保持为 1，杜绝重复重叠窗口。
+- 交互式场景布局编辑器：实现 `src/devtools/scene-layout-editor/scene-layout-editor.ts`，支持 Flork 角色、桌子、原石、手电筒、记号笔、电子秤的直观拖拽、等比例缩放手柄、精确数值微调、对象选中边界与锚点、地面线/桌面线/工作面辅助线、Reset All、Undo/Redo 历史栈。
+- 空间约束与配置持久化：子锚点随父对象 Transform 联动，Pickup/Place 自动取更新后的对象坐标；新增 `load_scene_layout` / `save_scene_layout` 命令保存版本化配置到磁盘（浏览器环境回退 localStorage）。
+- 编辑模式与窗口拖拽隔离：进入布局编辑模式时锁定交互防止穿透，并暂时屏蔽窗口拖拽事件，退出编辑模式后完全恢复正常桌宠交互与穿透。
+- 柔性三次贝塞尔角色 Rig：实现 `src/animation/curve-deformation.ts`，由 GSAP 控制曲线锚点与控制点，肩肘腕形成 C1 切线连续的复合三次贝塞尔曲线，彻底消除了分段旋转时的三角形阴影与折断感；躯干采用二次脊柱曲率柔性弯曲模型，前倾与后仰自然无断点，静止状态与原始 Inkscape 手绘线条 100% 吻合。
+- 动作重调：基于柔性 Rig 重新打磨 Idle（呼吸起伏）、Reach（柔和延伸）、Pickup（前倾抓取与后仰提重）、Hold（平稳持握）、Place（触桌释放）。
+- 测试全通过：单元测试扩展至 9 个测试文件、36/36 测试全部通过，构建通过，实机 Tauri 透明窗口与桌面截图已归档。
+
+## Phase 2 老板正式状态包
+
+- `TASK-P2-BOSS-STATES-001` 已完成：8个可复用静态关键姿态，保持用户Save母版的摊位尺寸和陈列关系；不等同于完整切割/抛光动画或 Phase 3 状态机。
+- 输出：`states/<id>/scene.json`、`preview.png`、`README.md`；使用入口 `states/README.md`，工程与视觉证据 `states/QA.md`。
+- 原生Tauri中逐个完整场景round-trip、抓握CTM、动作互斥、母版恢复和布局历史已验证；生产renderer smoke未泄漏开发UI。
+- 原始SVG哈希不变，37/37 handdrawn_v2 PNG与原有qc哈希一致；无新增美术、无覆盖用户磁盘保存。
+- 原生开发实例保留供查看；下一步只按用户具体视觉反馈局部修订，不自动启动后续阶段。
+
+
+## Phase 2 姿态动作学修正事实（2026-11-07）
+
+- `curve-deformation.ts`：脊柱曲率只累积到颈部（`NECK_WEIGHT_H=0.6`），头肩块刚性跟随，头部轮廓不随动作卷曲/压缩；面部 tilt 衰减至 `0.3×bend`。`bend=0` 仍逐点还原原始路径，动画与状态共用同一函数。
+- 6个状态（waiting/checking/cutting/marking/polishing/failed）手臂路线重排为自然侧折叠，消除"肘部向内反铰链"；opened_green/closing 的举手与托腮因肘点在轮廓外保持不变。
+- 新增守卫测试：8状态逐臂"自然侧折叠或肘点在轮廓外" + 头部形状稳定 + 面部衰减断言；46/46 通过。
+- 8份 scene.json 与 preview.png 已按新姿态再生成；哈希验证 SVG 与 37 PNG 不变；证据见 `states/QA.md` §6。
 
 ## 已验证事实
 
@@ -24,6 +76,21 @@
 - 系统托盘退出：菜单项 `退出 FlorkPet` 激活后进程计数归零。
 - 资源基线：idle CPU 0.4–0.5%、拖动 0.2–1.9%；florkpet private 8.1–8.2 MB；WebView2 子进程 WS 126–130.5 MB，无持续增长。
 - `pnpm test` 12/12、`pnpm build`、`cargo fmt --check`、`cargo check`、`pnpm tauri build` 全部通过。
+- 第一批“赌石摊老板”锚点素材已完成：统一512×512画布、透明RGBA、8 px主线、白色主体与少量翡翠绿点缀；9个PNG均检测到透明与不透明像素，manifest路径完整。
+- 三个返工锚点已改为闭合、低细节的圆润轮廓：两个石头移除 low-poly 折线，切割机移除交叉构造线；三项PNG均通过512×512 RGBA与透明通道检查。
+- 围裙与两个气泡的语义线清理已完成：围裙移除顶部绿色弧线，气泡移除无语义弧线与孤立点，出绿气泡仅保留明确 sparkle。
+- 第二批首轮10项已完成：统一512×512透明RGBA、8 px圆润黑线、闭合SVG路径；manifest扩展至19个资产，未新增语义不明装饰线。
+
+- `handdrawn_v2` 已完成四张新增手绘总图的37项逐物提取；输出含独立RGBA PNG、透明棋盘格总览、CSV/MD清单和提取报告。
+- 手绘资产 smoke check：37/37唯一文件、RGBA、Alpha 0/255、四边透明、透明RGB清零；四张原图哈希与提取时一致。`bubble_cutting`、`raw_stone_open_green`、`table_gray_cloth` 的人工复核边界已写入报告，不能按自动检查替代人工确认。
+
+- Phase 2 首轮场景在现有 `760 × 700` 透明 Tauri 窗口内实际运行：灰布桌、老板、原石、手电筒、记号笔和电子秤可见。
+- `Idle` 持续循环；`Reach`、`Pickup`、`Place`、`Reset` 可由 dev Playground 触发。Pickup 绑定状态为 `raw_stone → hand_right`，Place 后为 `none`，原石恢复桌面 home transform。
+- `AnimationDirector` 在连续触发动作时先取消旧 timeline；smoke 后最终 `RESET`、无 binding、右臂 animation transform 清空，浏览器 console 无错误。
+- production preview 中 Playground、physics tuning 与 rig debug overlay 均隐藏。
+- 原始 `老板本体/flork.svg` SHA-256 仍为 `2E9FDFBFF6E96869A2E1BC4700FB71F1B99AE406D882F6B8020BF020FA69B7FA`。
+
+- 动画知识层完成但尚未转入 Phase 2.1 runtime 修复；下一步必须按 [PHASE_2_1_PLAN.md](docs/animation/PHASE_2_1_PLAN.md) 先测量 scene anchors、修复 prop continuity/occlusion，再决定 elbow strategy。
 
 ## 尚未验证
 

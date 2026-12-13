@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 看料手电筒</title>
+  <g fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M119 241h205l38 38-38 38H119c-19 0-34-15-34-34v-8c0-19 15-34 34-34z"/>
+    <path d="M324 226h45l26 53-26 53h-45"/>
+    <path d="M144 241v76" fill="none"/>
+    <path d="M188 241v76" fill="none"/>
+    <path d="M96 262h30M96 296h30" fill="none"/>
+    <path d="M369 242l59-24M373 279h70M369 316l59 24" fill="none"/>
+  </g>
+  <path d="M350 241h20l18 38-18 38h-20z" fill="#b8e9a7" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M425 221l32-13M432 279h39M425 337l32 13" fill="none" stroke="#62c370" stroke-width="7" stroke-linecap="round"/>
+</svg>

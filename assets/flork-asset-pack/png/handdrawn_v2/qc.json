@@ -1,0 +1,1446 @@
+[
+  {
+    "filename": "apron_handdrawn.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      20,
+      25,
+      350,
+      325
+    ],
+    "keep": [
+      [
+        180,
+        170
+      ]
+    ],
+    "use": "老板身份配件；作为角色身体前层围裙",
+    "width": 404,
+    "height": 358,
+    "native_content_width": 322,
+    "native_content_height": 286,
+    "padding_x": 41,
+    "padding_y": 36,
+    "source_content_bbox": [
+      25,
+      39,
+      347,
+      325
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 87368,
+    "alpha_opaque_pixels": 54270,
+    "alpha_partial_pixels": 2994,
+    "roi_clearance": 0,
+    "probe_checks": [],
+    "output_sha256": "b84518bebf32f9d6359524f9e916cca2f3a952e1e99f0f821b3467e044fe0678"
+  },
+  {
+    "filename": "small_stool.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      385,
+      35,
+      675,
+      300
+    ],
+    "keep": [
+      [
+        520,
+        175
+      ]
+    ],
+    "use": "桌面/摊位小板凳道具",
+    "width": 290,
+    "height": 223,
+    "native_content_width": 232,
+    "native_content_height": 177,
+    "padding_x": 29,
+    "padding_y": 23,
+    "source_content_bbox": [
+      412,
+      113,
+      644,
+      290
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 34862,
+    "alpha_opaque_pixels": 27970,
+    "alpha_partial_pixels": 1838,
+    "roi_clearance": 10,
+    "probe_checks": [],
+    "output_sha256": "a4ce903c1076d6dc8f20d922de384b0185d5a277c78afa8abe13273dfd4c4e26"
+  },
+  {
+    "filename": "hand_fan.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      730,
+      25,
+      1030,
+      325
+    ],
+    "keep": [
+      [
+        875,
+        150
+      ]
+    ],
+    "use": "老板手持降温或交互道具",
+    "width": 314,
+    "height": 318,
+    "native_content_width": 250,
+    "native_content_height": 254,
+    "padding_x": 32,
+    "padding_y": 32,
+    "source_content_bbox": [
+      752,
+      52,
+      1002,
+      306
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 58684,
+    "alpha_opaque_pixels": 39586,
+    "alpha_partial_pixels": 1582,
+    "roi_clearance": 19,
+    "probe_checks": [],
+    "output_sha256": "c7fb2b11293e100fc15d11abcaed1e9a95686b9348001cc15677c65fec7e64e4"
+  },
+  {
+    "filename": "flashlight_handdrawn.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      1050,
+      60,
+      1415,
+      315
+    ],
+    "keep": [
+      [
+        1200,
+        180
+      ]
+    ],
+    "use": "看料/照明手持道具",
+    "width": 347,
+    "height": 249,
+    "native_content_width": 277,
+    "native_content_height": 199,
+    "padding_x": 35,
+    "padding_y": 25,
+    "source_content_bbox": [
+      1069,
+      106,
+      1346,
+      305
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 61589,
+    "alpha_opaque_pixels": 23156,
+    "alpha_partial_pixels": 1658,
+    "roi_clearance": 10,
+    "probe_checks": [],
+    "output_sha256": "308cbca1e802f130a15ad5e536c332a62c0ae342db46a8d3f7e5ad6a22093c73"
+  },
+  {
+    "filename": "magnifier.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      25,
+      410,
+      350,
+      710
+    ],
+    "keep": [
+      [
+        170,
+        535
+      ]
+    ],
+    "use": "观察玉石细节的手持道具",
+    "width": 266,
+    "height": 304,
+    "native_content_width": 212,
+    "native_content_height": 242,
+    "padding_x": 27,
+    "padding_y": 31,
+    "source_content_bbox": [
+      66,
+      434,
+      278,
+      676
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 51654,
+    "alpha_opaque_pixels": 27741,
+    "alpha_partial_pixels": 1469,
+    "roi_clearance": 24,
+    "probe_checks": [],
+    "output_sha256": "4a510a77f10f8c58d6ca8c6197c6e37b3576d3ecbdb42fe7c297831532a2fdd5"
+  },
+  {
+    "filename": "marker_pen.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      390,
+      400,
+      700,
+      700
+    ],
+    "keep": [
+      [
+        520,
+        520
+      ],
+      [
+        585,
+        570
+      ]
+    ],
+    "use": "在原石上画记号的经营道具；笔帽保留",
+    "width": 317,
+    "height": 239,
+    "native_content_width": 253,
+    "native_content_height": 191,
+    "padding_x": 32,
+    "padding_y": 24,
+    "source_content_bbox": [
+      390,
+      438,
+      643,
+      629
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 53592,
+    "alpha_opaque_pixels": 20468,
+    "alpha_partial_pixels": 1703,
+    "roi_clearance": 0,
+    "probe_checks": [],
+    "output_sha256": "16dca077a4e6913ea19773b229565025cb92ba5fea444249a10dc65551ebdc82"
+  },
+  {
+    "filename": "spray_bottle.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      720,
+      395,
+      1040,
+      710
+    ],
+    "keep": [
+      [
+        870,
+        555
+      ]
+    ],
+    "use": "喷水观察原石表面的经营道具",
+    "width": 208,
+    "height": 320,
+    "native_content_width": 166,
+    "native_content_height": 256,
+    "padding_x": 21,
+    "padding_y": 32,
+    "source_content_bbox": [
+      741,
+      416,
+      907,
+      672
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 34788,
+    "alpha_opaque_pixels": 29898,
+    "alpha_partial_pixels": 1874,
+    "roi_clearance": 21,
+    "probe_checks": [],
+    "output_sha256": "ccab3cade812c0bd28ffd076df5e4760de48801b4a65bc70161086cf17d3076b"
+  },
+  {
+    "filename": "stone_cutter_handdrawn.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      1020,
+      390,
+      1420,
+      720
+    ],
+    "keep": [
+      [
+        1200,
+        550
+      ]
+    ],
+    "use": "切石机；桌面切割场景道具",
+    "width": 435,
+    "height": 287,
+    "native_content_width": 347,
+    "native_content_height": 229,
+    "padding_x": 44,
+    "padding_y": 29,
+    "source_content_bbox": [
+      1038,
+      427,
+      1385,
+      656
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 67091,
+    "alpha_opaque_pixels": 55706,
+    "alpha_partial_pixels": 2048,
+    "roi_clearance": 18,
+    "probe_checks": [],
+    "output_sha256": "a94c72652bb66c5eb0c418fcf3360dcba25c5c62664222002fec167b5de61850"
+  },
+  {
+    "filename": "work_glove.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      25,
+      750,
+      330,
+      1025
+    ],
+    "keep": [
+      [
+        160,
+        880
+      ]
+    ],
+    "use": "安全操作原石的工作手套",
+    "width": 327,
+    "height": 269,
+    "native_content_width": 261,
+    "native_content_height": 215,
+    "padding_x": 33,
+    "padding_y": 27,
+    "source_content_bbox": [
+      35,
+      788,
+      296,
+      1003
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 48216,
+    "alpha_opaque_pixels": 38097,
+    "alpha_partial_pixels": 1650,
+    "roi_clearance": 10,
+    "probe_checks": [],
+    "output_sha256": "b41a8b0e295cea2a15429dcbbfa9b677addca88946a8e111351f3c551ee6b1d4"
+  },
+  {
+    "filename": "digital_scale.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      335,
+      775,
+      720,
+      1035
+    ],
+    "keep": [
+      [
+        520,
+        900
+      ]
+    ],
+    "use": "称量原石/玉石的桌面道具",
+    "width": 396,
+    "height": 234,
+    "native_content_width": 316,
+    "native_content_height": 186,
+    "padding_x": 40,
+    "padding_y": 24,
+    "source_content_bbox": [
+      353,
+      818,
+      669,
+      1004
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 44760,
+    "alpha_opaque_pixels": 46108,
+    "alpha_partial_pixels": 1796,
+    "roi_clearance": 18,
+    "probe_checks": [],
+    "output_sha256": "1b2df49c0bdb9a664b38bade233e4b59a3b222d7ab9c272973ed2e099f4996cb"
+  },
+  {
+    "filename": "jade_tray.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      725,
+      765,
+      1115,
+      1030
+    ],
+    "keep": [
+      [
+        900,
+        900
+      ]
+    ],
+    "use": "陈列玉石成品和小颗粒的展示托盘",
+    "width": 456,
+    "height": 237,
+    "native_content_width": 364,
+    "native_content_height": 189,
+    "padding_x": 46,
+    "padding_y": 24,
+    "source_content_bbox": [
+      725,
+      819,
+      1089,
+      1008
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 50152,
+    "alpha_opaque_pixels": 56084,
+    "alpha_partial_pixels": 1836,
+    "roi_clearance": 0,
+    "probe_checks": [],
+    "output_sha256": "752aa73d2ae596c4a9d0303d5b839cf618dfd719a8ce9807f49d8cb54add2ea5",
+    "repaired": "2026-11-07 re-extracted from source grid image to fix outline gaps and blob artifacts; content box re-aligned to previous footprint"
+  },
+  {
+    "filename": "payment_sign.png",
+    "category": "tools_and_business",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_35_44-1.png",
+    "crop": [
+      1110,
+      755,
+      1420,
+      1035
+    ],
+    "keep": [
+      [
+        1250,
+        880
+      ]
+    ],
+    "use": "摊位收款提示牌",
+    "width": 338,
+    "height": 278,
+    "native_content_width": 270,
+    "native_content_height": 222,
+    "padding_x": 34,
+    "padding_y": 28,
+    "source_content_bbox": [
+      1138,
+      782,
+      1408,
+      1004
+    ],
+    "source_sha256": "73c1433bd366a9f384835af92bbda02eaffd85a3b2f2a6a665f4ce92bc40b785",
+    "alpha_zero_pixels": 45141,
+    "alpha_opaque_pixels": 46931,
+    "alpha_partial_pixels": 1892,
+    "roi_clearance": 12,
+    "probe_checks": [],
+    "output_sha256": "d0f4d4dde6caf848eefc59081cee0b9dba3c2abcde090b311d93c8075107f0fa"
+  },
+  {
+    "filename": "raw_stone_gray_handdrawn.png",
+    "category": "raw_stone",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      25,
+      45,
+      365,
+      345
+    ],
+    "keep": [
+      [
+        180,
+        190
+      ]
+    ],
+    "use": "灰皮原石；普通未开窗状态",
+    "width": 367,
+    "height": 278,
+    "native_content_width": 293,
+    "native_content_height": 222,
+    "padding_x": 37,
+    "padding_y": 28,
+    "source_content_bbox": [
+      37,
+      90,
+      330,
+      312
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 53755,
+    "alpha_opaque_pixels": 46345,
+    "alpha_partial_pixels": 1926,
+    "roi_clearance": 12,
+    "probe_checks": [],
+    "output_sha256": "2b2ce7a05c40c1b578fa09fd489ef6b7bdaf26ea65f70c90fff3ebb2d9792455"
+  },
+  {
+    "filename": "raw_stone_open_green.png",
+    "category": "raw_stone",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      365,
+      40,
+      735,
+      355
+    ],
+    "keep": [
+      [
+        520,
+        180
+      ],
+      [
+        650,
+        270
+      ]
+    ],
+    "use": "开窗露绿原石；保留主石与源图同标签的切开片段",
+    "width": 403,
+    "height": 305,
+    "native_content_width": 321,
+    "native_content_height": 243,
+    "padding_x": 41,
+    "padding_y": 31,
+    "source_content_bbox": [
+      382,
+      77,
+      703,
+      320
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 67220,
+    "alpha_opaque_pixels": 53635,
+    "alpha_partial_pixels": 2060,
+    "roi_clearance": 17,
+    "probe_checks": [],
+    "output_sha256": "0e102f8b8255efea08a6175d82b20b162b8f04d9f8328fd18629e7ac26f72e6a"
+  },
+  {
+    "filename": "jade_polished_imperial_green.png",
+    "category": "polished_jade_cabochon",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      735,
+      35,
+      1060,
+      330
+    ],
+    "keep": [
+      [
+        875,
+        170
+      ]
+    ],
+    "use": "帝王绿抛光椭圆玉石；陈列或手持商品",
+    "width": 348,
+    "height": 253,
+    "native_content_width": 278,
+    "native_content_height": 201,
+    "padding_x": 35,
+    "padding_y": 26,
+    "source_content_bbox": [
+      757,
+      107,
+      1035,
+      308
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 44403,
+    "alpha_opaque_pixels": 41978,
+    "alpha_partial_pixels": 1663,
+    "roi_clearance": 22,
+    "probe_checks": [],
+    "output_sha256": "b3177cca0c0c289f68e976bfc506dec6ebbbb50c058921b184191a2142e4fadc"
+  },
+  {
+    "filename": "jade_polished_white.png",
+    "category": "polished_jade_cabochon",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      1080,
+      45,
+      1425,
+      335
+    ],
+    "keep": [
+      [
+        1240,
+        180
+      ]
+    ],
+    "use": "糯白/白玉抛光椭圆玉石",
+    "width": 353,
+    "height": 250,
+    "native_content_width": 281,
+    "native_content_height": 200,
+    "padding_x": 36,
+    "padding_y": 25,
+    "source_content_bbox": [
+      1105,
+      108,
+      1386,
+      308
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 44861,
+    "alpha_opaque_pixels": 41781,
+    "alpha_partial_pixels": 1608,
+    "roi_clearance": 25,
+    "probe_checks": [],
+    "output_sha256": "47af5d243f9e4d1f213000cf84e9b15c8062c3f58f5da56fcd59e808922db2b3"
+  },
+  {
+    "filename": "jade_polished_light_green.png",
+    "category": "polished_jade_cabochon",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      25,
+      400,
+      350,
+      690
+    ],
+    "keep": [
+      [
+        175,
+        535
+      ]
+    ],
+    "use": "浅绿色抛光椭圆玉石",
+    "width": 316,
+    "height": 223,
+    "native_content_width": 252,
+    "native_content_height": 177,
+    "padding_x": 32,
+    "padding_y": 23,
+    "source_content_bbox": [
+      71,
+      455,
+      323,
+      632
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 35547,
+    "alpha_opaque_pixels": 33559,
+    "alpha_partial_pixels": 1362,
+    "roi_clearance": 27,
+    "probe_checks": [],
+    "output_sha256": "35addfc6f893e514db191abdf67c6215c1c01285e7e3dc30db5d69cf7b0a88e5"
+  },
+  {
+    "filename": "jade_polished_purple.png",
+    "category": "polished_jade_cabochon",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      365,
+      400,
+      710,
+      690
+    ],
+    "keep": [
+      [
+        520,
+        535
+      ]
+    ],
+    "use": "紫罗兰抛光椭圆玉石",
+    "width": 329,
+    "height": 226,
+    "native_content_width": 263,
+    "native_content_height": 180,
+    "padding_x": 33,
+    "padding_y": 23,
+    "source_content_bbox": [
+      400,
+      452,
+      663,
+      632
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 37549,
+    "alpha_opaque_pixels": 35405,
+    "alpha_partial_pixels": 1400,
+    "roi_clearance": 35,
+    "probe_checks": [],
+    "output_sha256": "32f313aaec8c1ffc9358350313dea1c1cbd4a15b66d232a16aa2e7559bcf2ba0"
+  },
+  {
+    "filename": "jade_polished_yellow.png",
+    "category": "polished_jade_cabochon",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      720,
+      390,
+      1045,
+      700
+    ],
+    "keep": [
+      [
+        875,
+        535
+      ]
+    ],
+    "use": "黄翡抛光椭圆玉石",
+    "width": 329,
+    "height": 223,
+    "native_content_width": 263,
+    "native_content_height": 177,
+    "padding_x": 33,
+    "padding_y": 23,
+    "source_content_bbox": [
+      741,
+      454,
+      1004,
+      631
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 37172,
+    "alpha_opaque_pixels": 34796,
+    "alpha_partial_pixels": 1399,
+    "roi_clearance": 21,
+    "probe_checks": [],
+    "output_sha256": "876a5113f6e57c49470d3027bc946bf2e5114671166e7edeceef9218d8b6eabd"
+  },
+  {
+    "filename": "jade_polished_floating_flower.png",
+    "category": "polished_jade_cabochon",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      1070,
+      395,
+      1425,
+      700
+    ],
+    "keep": [
+      [
+        1240,
+        540
+      ]
+    ],
+    "use": "飘花抛光椭圆玉石；保留花纹与高光",
+    "width": 343,
+    "height": 229,
+    "native_content_width": 273,
+    "native_content_height": 183,
+    "padding_x": 35,
+    "padding_y": 23,
+    "source_content_bbox": [
+      1089,
+      446,
+      1362,
+      629
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 39256,
+    "alpha_opaque_pixels": 37899,
+    "alpha_partial_pixels": 1392,
+    "roi_clearance": 19,
+    "probe_checks": [],
+    "output_sha256": "194aaab5c38f517b43eb978afdf09b2711223252a76401f68e2d7582f9711e4f"
+  },
+  {
+    "filename": "jade_pebbles.png",
+    "category": "other_jade_products",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      25,
+      750,
+      335,
+      970
+    ],
+    "keep": [
+      [
+        120,
+        860
+      ],
+      [
+        210,
+        805
+      ],
+      [
+        275,
+        860
+      ],
+      [
+        170,
+        920
+      ]
+    ],
+    "use": "玉石小颗粒；整体作为一组可撒落/陈列",
+    "width": 308,
+    "height": 206,
+    "native_content_width": 246,
+    "native_content_height": 164,
+    "padding_x": 31,
+    "padding_y": 21,
+    "source_content_bbox": [
+      51,
+      795,
+      297,
+      959
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 42270,
+    "alpha_opaque_pixels": 19377,
+    "alpha_partial_pixels": 1801,
+    "roi_clearance": 11,
+    "probe_checks": [],
+    "output_sha256": "d8d0c0c07102af1917f855bb3970aa5d646942a18996417565842693ed046837"
+  },
+  {
+    "filename": "jade_bangle.png",
+    "category": "other_jade_products",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      345,
+      750,
+      710,
+      980
+    ],
+    "keep": [
+      [
+        520,
+        850
+      ]
+    ],
+    "use": "玉镯；展示盘或手持商品",
+    "width": 376,
+    "height": 248,
+    "native_content_width": 300,
+    "native_content_height": 198,
+    "padding_x": 38,
+    "padding_y": 25,
+    "source_content_bbox": [
+      359,
+      782,
+      659,
+      980
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 46080,
+    "alpha_opaque_pixels": 45500,
+    "alpha_partial_pixels": 1668,
+    "roi_clearance": 0,
+    "probe_checks": [],
+    "output_sha256": "88a492f946db9278bfb0d9db50287a57c439627cfb9995eb54f7b8fb004d8368"
+  },
+  {
+    "filename": "jade_pendant.png",
+    "category": "other_jade_products",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      720,
+      745,
+      1050,
+      1005
+    ],
+    "keep": [
+      [
+        870,
+        850
+      ],
+      [
+        875,
+        785
+      ]
+    ],
+    "use": "玉坠；保留挂绳与吊坠本体",
+    "width": 323,
+    "height": 309,
+    "native_content_width": 257,
+    "native_content_height": 247,
+    "padding_x": 33,
+    "padding_y": 31,
+    "source_content_bbox": [
+      736,
+      745,
+      993,
+      992
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 64055,
+    "alpha_opaque_pixels": 33893,
+    "alpha_partial_pixels": 1859,
+    "roi_clearance": 0,
+    "probe_checks": [],
+    "output_sha256": "e42645040e0923c91c778264a33e3a386c522ae60a9632f9a76a9ab8d37b4a7d"
+  },
+  {
+    "filename": "jade_bead_bracelet.png",
+    "category": "other_jade_products",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_11-2.png",
+    "crop": [
+      1060,
+      745,
+      1425,
+      1005
+    ],
+    "keep": [
+      [
+        1240,
+        865
+      ]
+    ],
+    "use": "翡翠手串；可独立缩放旋转陈列",
+    "width": 396,
+    "height": 245,
+    "native_content_width": 316,
+    "native_content_height": 195,
+    "padding_x": 40,
+    "padding_y": 25,
+    "source_content_bbox": [
+      1069,
+      777,
+      1385,
+      972
+    ],
+    "source_sha256": "de7b730326f5325011f706a1b231bca272badb2d316dfadfb32b2e061f1cb5c3",
+    "alpha_zero_pixels": 52584,
+    "alpha_opaque_pixels": 42688,
+    "alpha_partial_pixels": 1748,
+    "roi_clearance": 9,
+    "probe_checks": [],
+    "output_sha256": "f34953d5c7699a2d1af307fb9d9ff3afb99afb8e3a60eeef393a07cec261b23f"
+  },
+  {
+    "filename": "bubble_waiting_handdrawn.png",
+    "category": "speech_bubble",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      15,
+      55,
+      365,
+      345
+    ],
+    "keep": [
+      [
+        180,
+        180
+      ]
+    ],
+    "closing": 15,
+    "use": "waiting 状态气泡；保留气泡内部文字与沙漏图形",
+    "width": 406,
+    "height": 330,
+    "native_content_width": 324,
+    "native_content_height": 264,
+    "padding_x": 41,
+    "padding_y": 33,
+    "source_content_bbox": [
+      28,
+      68,
+      352,
+      332
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 69503,
+    "alpha_opaque_pixels": 62584,
+    "alpha_partial_pixels": 1893,
+    "roi_clearance": 13,
+    "probe_checks": [],
+    "output_sha256": "5f9f1fc7f1d9ae019f106a6947c52a4f4ff268b3b89156f00cc0423d1d1dca9f",
+    "repaired": "2026-11-07 re-extracted from source grid image to fix outline gaps and blob artifacts; content box re-aligned to previous footprint"
+  },
+  {
+    "filename": "bubble_looks_good.png",
+    "category": "speech_bubble",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      360,
+      55,
+      730,
+      345
+    ],
+    "keep": [
+      [
+        535,
+        180
+      ]
+    ],
+    "closing": 15,
+    "use": "looks good 状态气泡；保留气泡内部文字与点赞图形",
+    "width": 430,
+    "height": 330,
+    "native_content_width": 344,
+    "native_content_height": 264,
+    "padding_x": 43,
+    "padding_y": 33,
+    "source_content_bbox": [
+      373,
+      68,
+      717,
+      332
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 72328,
+    "alpha_opaque_pixels": 67579,
+    "alpha_partial_pixels": 1993,
+    "roi_clearance": 13,
+    "probe_checks": [],
+    "output_sha256": "28f8d7571cc32423eb264cc8d8ff3da5c4e918c3ffdfd606efb870124fca6cac",
+    "repaired": "2026-11-07 re-extracted from source grid image to fix outline gaps and blob artifacts; content box re-aligned to previous footprint"
+  },
+  {
+    "filename": "bubble_cutting.png",
+    "category": "speech_bubble",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      725,
+      55,
+      1075,
+      345
+    ],
+    "keep": [
+      [
+        1000,
+        260
+      ]
+    ],
+    "closing": 15,
+    "use": "cutting 状态气泡；保留气泡内部文字与切石机图形",
+    "width": 400,
+    "height": 325,
+    "native_content_width": 320,
+    "native_content_height": 259,
+    "padding_x": 40,
+    "padding_y": 33,
+    "source_content_bbox": [
+      738,
+      73,
+      1058,
+      332
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 77699,
+    "alpha_opaque_pixels": 48845,
+    "alpha_partial_pixels": 3456,
+    "roi_clearance": 13,
+    "probe_checks": [],
+    "output_sha256": "aaf1323125647ca376f85abc6957c6cdd507a4e1d7f7fc7e4d2e1b19904dd67a",
+    "repaired": "2026-11-07 re-extracted from source grid image to fix outline gaps and blob artifacts; content box re-aligned to previous footprint"
+  },
+  {
+    "filename": "bubble_opened_green.png",
+    "category": "speech_bubble",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      1080,
+      25,
+      1445,
+      355
+    ],
+    "keep": [
+      [
+        1260,
+        170
+      ]
+    ],
+    "closing": 15,
+    "use": "opened green 状态气泡；保留气泡内部文字与开窗石图形",
+    "width": 425,
+    "height": 363,
+    "native_content_width": 339,
+    "native_content_height": 289,
+    "padding_x": 43,
+    "padding_y": 37,
+    "source_content_bbox": [
+      1093,
+      45,
+      1432,
+      334
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 91200,
+    "alpha_opaque_pixels": 60035,
+    "alpha_partial_pixels": 3040,
+    "roi_clearance": 13,
+    "probe_checks": [],
+    "output_sha256": "7ef8645bc09b25bd5d1a1deb11bf35db7d05a1d3c667030c0596213fd20acf99",
+    "repaired": "2026-11-07 re-extracted from source grid image to fix outline gaps and blob artifacts; content box re-aligned to previous footprint"
+  },
+  {
+    "filename": "bubble_oops.png",
+    "category": "speech_bubble",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      15,
+      405,
+      365,
+      725
+    ],
+    "keep": [
+      [
+        180,
+        555
+      ]
+    ],
+    "closing": 15,
+    "use": "oops 状态气泡；保留气泡内部文字与碎石图形",
+    "width": 388,
+    "height": 349,
+    "native_content_width": 310,
+    "native_content_height": 279,
+    "padding_x": 39,
+    "padding_y": 35,
+    "source_content_bbox": [
+      28,
+      433,
+      338,
+      712
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 65930,
+    "alpha_opaque_pixels": 67600,
+    "alpha_partial_pixels": 1882,
+    "roi_clearance": 13,
+    "probe_checks": [],
+    "output_sha256": "88168a7f9f60eae9c79ebfdb3f45348dd14b9e9db1510cb2dca61640de246f4c",
+    "repaired": "2026-11-07 re-extracted from source grid image to fix outline gaps and blob artifacts; content box re-aligned to previous footprint"
+  },
+  {
+    "filename": "sign_browse_freely.png",
+    "category": "stall_sign",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      350,
+      385,
+      705,
+      740
+    ],
+    "keep": [
+      [
+        520,
+        545
+      ]
+    ],
+    "use": "摊位招牌；招客与自由浏览",
+    "width": 413,
+    "height": 358,
+    "native_content_width": 329,
+    "native_content_height": 286,
+    "padding_x": 42,
+    "padding_y": 36,
+    "source_content_bbox": [
+      350,
+      436,
+      679,
+      722
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 74074,
+    "alpha_opaque_pixels": 71227,
+    "alpha_partial_pixels": 2553,
+    "roi_clearance": 0,
+    "probe_checks": [],
+    "output_sha256": "db447d132a764fe2b24c6739513c217f0721955c38e5d5c6d689a708be8b6881"
+  },
+  {
+    "filename": "sign_one_cut_rich_or_broke.png",
+    "category": "stall_sign",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      690,
+      385,
+      1080,
+      740
+    ],
+    "keep": [
+      [
+        875,
+        555
+      ]
+    ],
+    "use": "摊位招牌；保留内部英文标语与石头图形",
+    "width": 449,
+    "height": 343,
+    "native_content_width": 359,
+    "native_content_height": 273,
+    "padding_x": 45,
+    "padding_y": 35,
+    "source_content_bbox": [
+      702,
+      431,
+      1061,
+      704
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 68300,
+    "alpha_opaque_pixels": 83363,
+    "alpha_partial_pixels": 2344,
+    "roi_clearance": 12,
+    "probe_checks": [],
+    "output_sha256": "bfe799540d431d95cb7081d883fdb06b4349117d239502fec5e73c828460c44f"
+  },
+  {
+    "filename": "sign_goal_imperial_green.png",
+    "category": "stall_sign",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      1080,
+      370,
+      1445,
+      745
+    ],
+    "keep": [
+      [
+        1260,
+        550
+      ]
+    ],
+    "use": "摊位招牌；帝王绿目标提示",
+    "width": 424,
+    "height": 373,
+    "native_content_width": 338,
+    "native_content_height": 297,
+    "padding_x": 43,
+    "padding_y": 38,
+    "source_content_bbox": [
+      1090,
+      420,
+      1428,
+      717
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 79870,
+    "alpha_opaque_pixels": 75675,
+    "alpha_partial_pixels": 2607,
+    "roi_clearance": 10,
+    "probe_checks": [],
+    "output_sha256": "b41276ea266197f68f478ebe92d4e72d34f8178b58054c9882c3786d34892a1d"
+  },
+  {
+    "filename": "effect_green_sparkle.png",
+    "category": "effect",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      60,
+      780,
+      360,
+      1035
+    ],
+    "keep": [
+      [
+        155,
+        900
+      ],
+      [
+        240,
+        835
+      ],
+      [
+        220,
+        955
+      ]
+    ],
+    "use": "绿色闪光；独立成功/高价值特效",
+    "width": 219,
+    "height": 214,
+    "native_content_width": 175,
+    "native_content_height": 170,
+    "padding_x": 22,
+    "padding_y": 22,
+    "source_content_bbox": [
+      101,
+      822,
+      276,
+      992
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 37849,
+    "alpha_opaque_pixels": 7584,
+    "alpha_partial_pixels": 1433,
+    "roi_clearance": 41,
+    "probe_checks": [],
+    "output_sha256": "0aa6538a07c3c16ad44cfcac623df0688dc574e4e1d40f6a3c39573cd9a30c84"
+  },
+  {
+    "filename": "effect_sweat_drop.png",
+    "category": "effect",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      420,
+      780,
+      700,
+      1035
+    ],
+    "keep": [
+      [
+        500,
+        880
+      ],
+      [
+        575,
+        900
+      ],
+      [
+        520,
+        940
+      ]
+    ],
+    "use": "汗滴；独立紧张/炎热特效",
+    "width": 179,
+    "height": 198,
+    "native_content_width": 143,
+    "native_content_height": 158,
+    "padding_x": 18,
+    "padding_y": 20,
+    "source_content_bbox": [
+      459,
+      831,
+      602,
+      989
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 27082,
+    "alpha_opaque_pixels": 7235,
+    "alpha_partial_pixels": 1125,
+    "roi_clearance": 39,
+    "probe_checks": [],
+    "output_sha256": "c281f677174e9307fa9ebf7cb2a2aaa26e2000ac81fa6a95e0370db1755dcaae"
+  },
+  {
+    "filename": "effect_stone_dust.png",
+    "category": "effect",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      750,
+      775,
+      1035,
+      1030
+    ],
+    "keep": [
+      [
+        830,
+        875
+      ],
+      [
+        910,
+        925
+      ],
+      [
+        810,
+        970
+      ],
+      [
+        955,
+        905
+      ]
+    ],
+    "use": "碎石屑；切石与失败反应特效",
+    "width": 235,
+    "height": 163,
+    "native_content_width": 187,
+    "native_content_height": 129,
+    "padding_x": 24,
+    "padding_y": 17,
+    "source_content_bbox": [
+      777,
+      860,
+      964,
+      989
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 31926,
+    "alpha_opaque_pixels": 5321,
+    "alpha_partial_pixels": 1058,
+    "roi_clearance": 27,
+    "probe_checks": [],
+    "output_sha256": "01117c1fc53a216482a40f8745d5822ba5a2f45a6a94f2d9e15046d53bbc9d36"
+  },
+  {
+    "filename": "effect_dark_cloud.png",
+    "category": "effect",
+    "source": "assets/flork-asset-pack/png/ChatGPT 图像 2026年11月3日 19_36_15-3.png",
+    "crop": [
+      1070,
+      775,
+      1445,
+      1035
+    ],
+    "keep": [
+      [
+        1250,
+        890
+      ],
+      [
+        1190,
+        970
+      ]
+    ],
+    "use": "小乌云与雨线；失败/低落状态特效",
+    "width": 278,
+    "height": 207,
+    "native_content_width": 222,
+    "native_content_height": 165,
+    "padding_x": 28,
+    "padding_y": 21,
+    "source_content_bbox": [
+      1123,
+      822,
+      1345,
+      987
+    ],
+    "source_sha256": "c22172117e9c75dad00751c00f523329c50153d92aea6f1fe14f2ba5ba11b8e2",
+    "alpha_zero_pixels": 38072,
+    "alpha_opaque_pixels": 18289,
+    "alpha_partial_pixels": 1185,
+    "roi_clearance": 47,
+    "probe_checks": [],
+    "output_sha256": "fc2b06da2a8018de35717fa094a1ed1c24e85303600247b3e6b6762dea7ed0c1"
+  },
+  {
+    "filename": "table_gray_cloth.png",
+    "category": "furniture",
+    "source": "assets/flork-asset-pack/png/可爱手绘灰布桌",
+    "crop": [
+      25,
+      320,
+      1230,
+      1000
+    ],
+    "keep": [
+      [
+        620,
+        520
+      ],
+      [
+        220,
+        875
+      ],
+      [
+        1035,
+        875
+      ]
+    ],
+    "use": "完整灰色桌布长方形桌子；桌面、自然下垂桌布、桌腿",
+    "width": 1427,
+    "height": 747,
+    "native_content_width": 1141,
+    "native_content_height": 597,
+    "padding_x": 143,
+    "padding_y": 75,
+    "source_content_bbox": [
+      52,
+      358,
+      1193,
+      955
+    ],
+    "source_sha256": "eab91a29914e69796c364cd24464144f4d2b4c1f7ed05932424d14f97d2b3c9b",
+    "alpha_zero_pixels": 561031,
+    "alpha_opaque_pixels": 498439,
+    "alpha_partial_pixels": 6499,
+    "roi_clearance": 27,
+    "probe_checks": [],
+    "output_sha256": "c26d2de86612d0b8d80df379c0384c1d10205efb09c65386a57a5470c0d05550"
+  }
+]

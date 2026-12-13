@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 135.46667 135.46667"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="walk02.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="true"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     showguides="true"
+     inkscape:zoom="0.98973765"
+     inkscape:cx="420.3134"
+     inkscape:cy="399.60084"
+     inkscape:window-width="1278"
+     inkscape:window-height="1334"
+     inkscape:window-x="1260"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer6">
+    <sodipodi:guide
+       position="67.733335,222.61519"
+       orientation="-1,0"
+       id="guide4"
+       inkscape:locked="false"
+       inkscape:label=""
+       inkscape:color="rgb(0,134,229)" />
+    <sodipodi:guide
+       position="33.950496,116.94584"
+       orientation="0,1"
+       id="guide5"
+       inkscape:locked="false"
+       inkscape:label=""
+       inkscape:color="rgb(0,134,229)" />
+    <sodipodi:guide
+       position="41.970298,19.05"
+       orientation="0,1"
+       id="guide6"
+       inkscape:locked="false"
+       inkscape:label=""
+       inkscape:color="rgb(0,134,229)" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1" />
+  <g
+     inkscape:groupmode="layer"
+     id="layer9"
+     inkscape:label="08_EFFECTS" />
+  <g
+     inkscape:groupmode="layer"
+     id="layer8"
+     inkscape:label="07_PROPS" />
+  <g
+     inkscape:groupmode="layer"
+     id="layer7"
+     inkscape:label="06_LEG_R">
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:1.5875;stroke-dasharray:none"
+       d="m 73.773481,93.154907 -11.893184,22.247143 5.696209,4.43285 -5.579645,-1.97097 0.469557,-2.34449 z"
+       id="path12" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer6"
+     inkscape:label="05_LEG_L">
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:1.71231;stroke-dasharray:none"
+       d="m 64.714869,93.020917 10.981403,26.018443 5.030448,-3.50381 -3.575746,4.57309 -2.019448,-1.3701 z"
+       id="path11" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer4"
+     inkscape:label="04_ARM_R">
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:1.5875;stroke-dasharray:none"
+       d="m 96.237626,45.712873 14.435644,26.465346 -1.06931,5.613863 0.53466,-5.079209 2.67326,3.475246 -2.94059,-3.742573 5.34653,0.534654 -4.54455,-1.069308 z"
+       id="path10" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer5"
+     inkscape:label="03_ARM_L">
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:1.5875;stroke-dasharray:none"
+       d="m 43.841586,44.643565 -15.504951,31.544554 2.138614,6.148518 -2.673268,-6.148518 v 6.415842 -5.346533 l -3.475248,2.138614 3.475248,-2.138614 z"
+       id="path9" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer2"
+     inkscape:label="01_BODY">
+    <path
+       style="fill:#ffffff;stroke:#000000;stroke-width:1.5875;stroke-dasharray:none"
+       d="m 40.633664,92.227724 c 0,0 -0.225239,-39.005568 6.683169,-55.871288 2.93874,-7.174443 9.88836,-13.834436 17.376239,-16.841584 8.600135,-3.453832 19.172133,-3.646235 27.80198,-0.267327 3.991457,1.562805 6.801574,5.070658 8.287128,8.821783 1.18118,2.982545 0,9.623761 0,9.623761 l -5.881187,-0.267324 2.673266,55.60396 z"
+       id="path6"
+       sodipodi:nodetypes="csssscccc" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer3"
+     inkscape:label="02_FACE">
+    <ellipse
+       style="fill:#000000;stroke:#000000;stroke-width:1.5875;stroke-dasharray:none"
+       id="path8"
+       cx="91.55941"
+       cy="31.410892"
+       rx="1.2029704"
+       ry="0.93564361" />
+    <ellipse
+       style="fill:#000000;stroke:#000000;stroke-width:1.5875;stroke-dasharray:none"
+       id="path7"
+       cx="69.237625"
+       cy="31.678219"
+       rx="1.3366337"
+       ry="0.93564361" />
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:1.5875;stroke-dasharray:none"
+       d="M 94.633666,37.158418 56.940594,36.891091 Z"
+       id="path13" />
+  </g>
+  <g
+     inkscape:label="00_GUIDES"
+     inkscape:groupmode="layer"
+     id="layer1" />
+</svg>

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "objects": {
+    "character": {
+      "x": -1.73,
+      "y": -0.86,
+      "scale": 1,
+      "rotation": 0
+    },
+    "table": {
+      "x": 70,
+      "y": 98.52,
+      "scale": 1.42,
+      "rotation": 0
+    },
+    "raw_stone": {
+      "x": 71.78,
+      "y": 64.35,
+      "scale": 1,
+      "rotation": 0
+    },
+    "digital_scale": {
+      "x": 26.32,
+      "y": 73.57,
+      "scale": 1,
+      "rotation": 0
+    },
+    "marker": {
+      "x": 95.57,
+      "y": 63.93,
+      "scale": 1,
+      "rotation": 12
+    },
+    "flashlight": {
+      "x": 114,
+      "y": 67,
+      "scale": 1,
+      "rotation": 0
+    }
+  }
+}

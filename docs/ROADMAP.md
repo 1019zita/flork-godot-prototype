@@ -1,8 +1,8 @@
 # FlorkPet 开发路线图
 
-> 状态：Phase 0 与 Prototype P 已完成；Prototype Consolidation 已完成，现暂停。
+> 状态：Phase 0 与 Prototype P 已完成；Prototype Consolidation 已完成；Phase 1 gate 尚有人工 DPI 项，Phase 2 首轮 runtime 实施已完成。
 >
-> 正式 Phase 1–4 尚未开始。
+> 正式 Phase 1 尚未全部签署；Phase 2 的可重复资源转换 pipeline 与 Phase 3 正式状态机仍未完成。
 >
 > 原则：每个 Phase 都必须独立验收；“代码已写完”不等于通过。
 
@@ -216,6 +216,15 @@ prototype/physics-feel/
 - 为各部件定义稳定 ID、pivot、anchor、rest pose 和 hit shape。
 - 建立 rig loader、SVG DOM binding、transform layer/channel。
 - 对当前走动 4 帧做来源盘点，但不默认采用逐帧动画。
+
+### 首轮 runtime 实施结果（已完成，Phase 2 仍未整体关闭）
+
+- [x] 在现有 Tauri 桌宠窗口中接入统一 viewBox 的 Workshop Scene：灰布桌、老板、原石和基础经营工具。
+- [x] 建立 runtime SVG 工作副本的 animation group、joint anchor 和 hand attachment 层；原始 `老板本体/flork.svg` 保持只读。
+- [x] 建立 `CharacterRig`、`JointController`、`AnimationDirector`、`AnimationRegistry`、`AttachmentPoints` 和 `WorkshopScene`。
+- [x] 建立 GSAP `Idle / Reach / Pickup / Place`、取消、Reset、唯一 active timeline 和开发 Playground。
+- [x] 验证原石从桌面到手部绑定、随手部移动、解除绑定后回桌面；验证快速连续触发后无姿态漂移。
+- [ ] 建立可重复 SVG/manifest/PNG 转换、schema 校验和 provenance 检查 pipeline。
 
 **验收条件**
 
@@ -555,4 +564,4 @@ prototype/physics-feel/
 
 ## 当前停点
 
-Prototype Consolidation 完成并提交后暂停。下一动作由用户确认；不得自动开始正式 Phase 1，也不得增加 idle、walking、stall、cut、particles 或 AI。
+本次用户已明确启动 Phase 2 首轮 Workshop Scene 与 Animation Runtime，已完成的 Idle/Reach/Pickup/Place 不应重复实现。下一次恢复前先读取 `ACTIVE_TASKS.md` 与 `CHECKPOINT.md`；剩余可执行项是 Phase 1 人工 DPI gate、Phase 2 资源转换 pipeline 和后续正式 Phase 3 状态机。未获得新的明确指令时，不自动扩展到 walking、stall、cut、particles 或 AI。

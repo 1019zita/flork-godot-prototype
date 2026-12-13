@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 赌石摊老板小围裙</title>
+  <g fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M181 137C157 114 126 108 105 127L136 169L149 161L126 131C142 129 157 136 174 151Z"/>
+    <path d="M331 137C355 114 386 108 407 127L376 169L363 161L386 131C370 129 355 136 338 151Z"/>
+    <path d="M176 143C172 197 161 242 144 286L125 410C167 435 323 435 365 410L346 286C329 242 318 197 314 143C283 165 207 165 176 143Z"/>
+    <path d="M188 252H324V357H188Z"/>
+  </g>
+</svg>

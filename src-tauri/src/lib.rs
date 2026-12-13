@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 const CALIBRATION_FILE: &str = "rig-calibration.json";
 const MAIN_WINDOW: &str = "main";
+const LAYOUT_FILE: &str = "scene-layout.json";
 const TRAY_EXIT_ID: &str = "florkpet-exit";
 
 /// 穿透态下窗口收不到任何鼠标消息，光标位置只能由后端轮询提供（ADR-001 §4.1）。
@@ -53,6 +54,37 @@ fn save_rig_calibration(
 
     let path = config_dir.join(CALIBRATION_FILE);
     let contents = serde_json::to_string_pretty(&calibration).map_err(|error| error.to_string())?;
+    fs::write(&path, contents).map_err(|error| error.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+fn load_scene_layout(app: tauri::AppHandle) -> Result<Option<serde_json::Value>, String> {
+    let path = app
+        .path()
+        .app_config_dir()
+        .map_err(|error| error.to_string())?
+        .join(LAYOUT_FILE);
+
+    if !path.exists() {
+        return Ok(None);
+    }
+
+    let contents = fs::read_to_string(&path).map_err(|error| error.to_string())?;
+    let value = serde_json::from_str(&contents).map_err(|error| error.to_string())?;
+    Ok(Some(value))
+}
+
+#[tauri::command]
+fn save_scene_layout(app: tauri::AppHandle, layout: serde_json::Value) -> Result<String, String> {
+    let config_dir = app
+        .path()
+        .app_config_dir()
+        .map_err(|error| error.to_string())?;
+    fs::create_dir_all(&config_dir).map_err(|error| error.to_string())?;
+
+    let path = config_dir.join(LAYOUT_FILE);
+    let contents = serde_json::to_string_pretty(&layout).map_err(|error| error.to_string())?;
     fs::write(&path, contents).map_err(|error| error.to_string())?;
     Ok(path.to_string_lossy().into_owned())
 }
@@ -133,9 +165,18 @@ fn start_cursor_feed(_app: AppHandle) {}
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .invoke_handler(tauri::generate_handler![
             load_rig_calibration,
-            save_rig_calibration
+            save_rig_calibration,
+            load_scene_layout,
+            save_scene_layout
         ])
         .setup(|app| {
             install_tray(app.handle())?;

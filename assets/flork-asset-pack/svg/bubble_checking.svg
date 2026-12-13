@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">我看看气泡</title>
+  <path d="M76 146C76 119 98 97 125 97H387C414 97 436 119 436 146V288C436 315 414 337 387 337H255L177 413L194 337H125C98 337 76 315 76 288Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <text x="256" y="228" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="46" font-weight="800" fill="#0b0b0b">我看看……</text>
+</svg>

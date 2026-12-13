@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">普通灰皮原石</title>
+  <path d="M126 318C111 286 117 247 136 215C157 180 190 157 226 147C262 137 302 145 335 166C368 187 391 217 397 250C404 285 394 321 373 349C351 377 317 394 278 402C238 411 197 404 163 385C144 374 131 350 126 318Z" fill="#c9c9c9" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M164 282C175 268 191 266 204 276C195 292 179 299 163 294C159 291 159 286 164 282Z" fill="#a5a5a5"/>
+  <path d="M299 335C311 323 328 322 341 333C333 347 316 353 301 348C297 345 296 340 299 335Z" fill="#9a9a9a"/>
+</svg>

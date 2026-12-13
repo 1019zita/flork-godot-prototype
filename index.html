@@ -13,7 +13,8 @@
       <button id="close-window" type="button" aria-label="退出 FlorkPet">×</button>
     </header>
 
-    <main id="pet-surface" aria-label="Flork physics playground">
+    <main id="pet-surface" aria-label="Flork workshop scene">
+      <div id="workshop-host" aria-hidden="true"></div>
       <div id="rig-host"></div>
     </main>
 
@@ -55,6 +56,97 @@
         <div><dt>torso bend</dt><dd id="metric-torso-bend">—</dd></div>
       </dl>
       <p id="panel-status" role="status">Starting…</p>
+    </aside>
+
+    <aside id="animation-playground" aria-label="Animation Playground">
+      <h1>Animation Playground</h1>
+      <div class="animation-buttons">
+        <button type="button" data-animation="idle">Idle</button>
+        <button type="button" data-animation="reach">Reach</button>
+        <button type="button" data-animation="pickup">Pickup</button>
+        <button type="button" data-animation="place">Place</button>
+        <button type="button" data-animation="chain_inspect_flashlight">手电看料链</button>
+        <button type="button" data-animation="chain_cutting_stone">画线切石链</button>
+        <button type="button" data-animation="chain_mark_then_cut">画线+切石</button>
+        <button type="button" data-animation="reset">Reset</button>
+      </div>
+
+      <div class="boss-state-row">
+        <label for="boss-state-select">State</label>
+        <select id="boss-state-select"></select>
+      </div>
+      <div class="boss-state-actions">
+        <button type="button" id="boss-state-save" disabled>Save State</button>
+        <button type="button" id="boss-state-restore" disabled>Restore Saved</button>
+        <button type="button" id="boss-state-export" disabled>Export JSON</button>
+      </div>
+      <p id="boss-state-description" class="boss-state-desc"></p>
+      <p id="boss-state-status" class="boss-state-status" role="status"></p>
+
+      <div class="timeline-controls">
+        <label for="animation-scrubber">Scrub <span id="animation-time">0.00s</span></label>
+        <input type="range" id="animation-scrubber" min="0" max="1" step="0.005" value="0" />
+      </div>
+
+      <div class="speed-row">
+        <span>Speed</span>
+        <button type="button" data-speed="0.25">0.25×</button>
+        <button type="button" data-speed="0.5">0.5×</button>
+        <button type="button" data-speed="1" class="is-active">1×</button>
+      </div>
+
+      <div class="speed-row chain-row">
+        <button type="button" id="chain-pause">⏸ 暂停</button>
+        <button type="button" id="chain-loop" class="is-active">循环：开</button>
+        <button type="button" id="chain-step-prev">⏮ 姿势</button>
+        <button type="button" id="chain-step-next">姿势 ⏭</button>
+      </div>
+
+      <div class="overlay-row">
+        <label class="toggle"><input id="toggle-anchor-overlay" type="checkbox" /> Anchors / Curve</label>
+        <button type="button" id="btn-toggle-layout-editor">📐 Layout</button>
+      </div>
+
+      <dl class="metrics">
+        <div><dt>state</dt><dd id="animation-state">RESET</dd></div>
+        <div><dt>action</dt><dd id="animation-action">RESET</dd></div>
+        <div><dt>prop</dt><dd id="animation-prop-state">RESTING</dd></div>
+        <div><dt>progress</dt><dd id="animation-progress">0%</dd></div>
+        <div><dt>binding</dt><dd id="animation-binding">none</dd></div>
+      </dl>
+    </aside>
+
+    <aside id="layout-editor-panel" aria-label="Scene Layout Editor">
+      <div class="panel-header">
+        <h1>Scene Layout</h1>
+        <button type="button" id="layout-btn-close">×</button>
+      </div>
+
+      <div class="layout-field-row">
+        <label for="layout-object-select">Object</label>
+        <select id="layout-object-select"></select>
+      </div>
+
+      <div class="layout-grid-inputs">
+        <label>X <input type="number" id="layout-input-x" step="0.5" /></label>
+        <label>Y <input type="number" id="layout-input-y" step="0.5" /></label>
+        <label>Scale <input type="number" id="layout-input-scale" step="0.05" min="0.1" /></label>
+        <label>Rot <input type="number" id="layout-input-rot" step="1" /></label>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="layout-btn-reset-obj">Reset Obj</button>
+        <button type="button" id="layout-btn-undo">Undo</button>
+        <button type="button" id="layout-btn-redo">Redo</button>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="layout-btn-reset-all">Reset All</button>
+        <button type="button" id="layout-btn-save">Save All</button>
+        <button type="button" id="layout-btn-export">Export</button>
+      </div>
+
+      <p id="layout-status" role="status">Ready</p>
     </aside>
 
     <p id="fatal-error" hidden></p>

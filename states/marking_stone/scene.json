@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "id": "marking_stone",
+  "label": "画切线 / Marking Stone",
+  "description": "右手握记号笔，笔尖触到母版原石上沿；左手从身前自然扶住原石左侧。保留电子秤，暂时隐藏无关手电筒。",
+  "baseline": "states/baseline.scene-layout.json",
+  "character": {
+    "x": 69.27,
+    "y": 67.64,
+    "scale": 1,
+    "rotation": 0
+  },
+  "pose": {
+    "torsoBend": 8,
+    "armRightShoulder": -24,
+    "armRightElbow": 142,
+    "armLeftShoulder": -24,
+    "armLeftElbow": -84
+  },
+  "objects": {
+    "table": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/table_gray_cloth.png",
+      "transform": {
+        "x": 70,
+        "y": 98.52,
+        "scale": 1.42,
+        "rotation": 0
+      },
+      "visible": true,
+      "layer": "table"
+    },
+    "raw_stone": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/raw_stone_gray_handdrawn.png",
+      "transform": {
+        "x": 71.78,
+        "y": 64.35,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": true,
+      "layer": "props"
+    },
+    "digital_scale": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/digital_scale.png",
+      "transform": {
+        "x": 26.32,
+        "y": 73.57,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": true,
+      "layer": "props"
+    },
+    "marker": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/marker_body.png",
+      "transform": {
+        "x": 87.28794419034263,
+        "y": 55.746394327376734,
+        "scale": 1,
+        "rotation": 10
+      },
+      "visible": true,
+      "layer": "held",
+      "grip": {
+        "hand": "hand_right",
+        "anchor": {
+          "x": 2.6,
+          "y": -2.18
+        }
+      }
+    },
+    "marker_cap": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/marker_cap.png",
+      "transform": {
+        "x": 104.65,
+        "y": 68.73,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": true,
+      "layer": "props"
+    },
+    "flashlight": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/flashlight_handdrawn.png",
+      "transform": {
+        "x": 114,
+        "y": 67,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "small_stool": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/small_stool.png",
+      "transform": {
+        "x": 42,
+        "y": 113,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "rear"
+    },
+    "hand_fan": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/hand_fan.png",
+      "transform": {
+        "x": 52,
+        "y": 52,
+        "scale": 1,
+        "rotation": -14
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "magnifier": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/magnifier.png",
+      "transform": {
+        "x": 82,
+        "y": 58,
+        "scale": 1,
+        "rotation": 18
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "stone_cutter": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/stone_cutter_handdrawn.png",
+      "transform": {
+        "x": 118,
+        "y": 69,
+        "scale": 2,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "raw_stone_open_green": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/raw_stone_open_green.png",
+      "transform": {
+        "x": 88,
+        "y": 64,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "jade_tray": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/jade_tray.png",
+      "transform": {
+        "x": 40,
+        "y": 71.5,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "jade_polished_imperial": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/jade_polished_imperial_green.png",
+      "transform": {
+        "x": 40,
+        "y": 62,
+        "scale": 0.85,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "jade_polished_light_green": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/jade_polished_light_green.png",
+      "transform": {
+        "x": 55,
+        "y": 63,
+        "scale": 0.8,
+        "rotation": -8
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "jade_pebbles": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/jade_pebbles.png",
+      "transform": {
+        "x": 100,
+        "y": 72.5,
+        "scale": 0.9,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "bubble_waiting": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/bubble_waiting_handdrawn.png",
+      "transform": {
+        "x": 100,
+        "y": 6,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "bubble_looks_good": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/bubble_looks_good.png",
+      "transform": {
+        "x": 100,
+        "y": 6,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "bubble_cutting": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/bubble_cutting.png",
+      "transform": {
+        "x": 100,
+        "y": 6,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "bubble_opened_green": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/bubble_opened_green.png",
+      "transform": {
+        "x": 100,
+        "y": 6,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "bubble_oops": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/bubble_oops.png",
+      "transform": {
+        "x": 100,
+        "y": 6,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "fx_stone_dust": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/effect_stone_dust.png",
+      "transform": {
+        "x": 122,
+        "y": 56,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "fx_sweat_drop": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/effect_sweat_drop.png",
+      "transform": {
+        "x": 104.5,
+        "y": 24,
+        "scale": 1,
+        "rotation": 12
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "fx_green_sparkle": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/effect_green_sparkle.png",
+      "transform": {
+        "x": 96,
+        "y": 30,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    },
+    "fx_dark_cloud": {
+      "asset": "assets/flork-asset-pack/png/handdrawn_v2/effect_dark_cloud.png",
+      "transform": {
+        "x": 96,
+        "y": 28,
+        "scale": 1,
+        "rotation": 0
+      },
+      "visible": false,
+      "layer": "props"
+    }
+  }
+}

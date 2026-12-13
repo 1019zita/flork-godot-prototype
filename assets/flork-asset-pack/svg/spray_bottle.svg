@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 小喷壶</title>
+  <path d="M171 220H341C353 220 362 229 362 241V369C362 382 353 391 341 391H171C159 391 150 382 150 369V241C150 229 159 220 171 220Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M224 220V174H284V220Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M208 174H294C306 174 316 184 316 196V204H356V228H294V205H208Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M356 200H390V224H356Z" fill="#b8e9a7" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+</svg>

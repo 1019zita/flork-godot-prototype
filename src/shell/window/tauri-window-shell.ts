@@ -1,3 +1,4 @@
+import type { SceneLayoutConfig } from "../../render/workshop/scene-layout";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { RigCalibration } from "../../assets/rig-manifest";
@@ -31,5 +32,12 @@ export class TauriWindowShell implements WindowShell {
 
   async saveRigCalibration(calibration: RigCalibration): Promise<string> {
     return invoke<string>("save_rig_calibration", { calibration });
+  }
+  async loadSceneLayout(): Promise<SceneLayoutConfig | null> {
+    return invoke<SceneLayoutConfig | null>("load_scene_layout");
+  }
+
+  async saveSceneLayout(layout: SceneLayoutConfig): Promise<string> {
+    return invoke<string>("save_scene_layout", { layout });
   }
 }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 小放大镜</title>
+  <path d="M315 313L395 393C403 401 403 413 395 421C387 429 375 429 367 421L287 341Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="230" cy="230" r="107" fill="#f3f3f3" stroke="#0b0b0b" stroke-width="8"/>
+</svg>

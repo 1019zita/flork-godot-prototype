@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">出绿了气泡</title>
+  <path d="M76 146c0-27 22-49 49-49h262c27 0 49 22 49 49v142c0 27-22 49-49 49H255l-78 76 17-76h-69c-27 0-49-22-49-49z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <text x="256" y="228" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="45" font-weight="900" fill="#087548">出绿了！！！</text>
+  <path d="M118 112l8-21 8 21 21 8-21 8-8 21-8-21-21-8zM395 111l7-18 7 18 18 7-18 7-7 18-7-18-18-7z" fill="#62c370" stroke="#0b0b0b" stroke-width="6" stroke-linejoin="round"/>
+</svg>

@@ -5,6 +5,15 @@ const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
+  // 两个入口：index.html 为旧版 SVG/GSAP 管线（保留作对照），living.html 为 Living Rig 新架构。
+  build: {
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        living: "living.html",
+      },
+    },
+  },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

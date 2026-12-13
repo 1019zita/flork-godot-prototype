@@ -11,97 +11,169 @@
       d="m 40.633664,92.227724 c 0,0 -0.225239,-39.005568 6.683169,-55.871288 2.93874,-7.174443 9.88836,-13.834436 17.376239,-16.841584 8.600135,-3.453832 19.172133,-3.646235 27.80198,-0.267327 3.991457,1.562805 6.801574,5.070658 8.287128,8.821783 1.18118,2.982545 0,9.623761 0,9.623761 l -5.881187,-0.267324 2.673266,55.60396 z"
     />
     <clipPath id="flork__head_clip" clipPathUnits="userSpaceOnUse">
-      <rect x="34" y="10" width="75" height="39" />
+      <rect x="0" y="0" width="180" height="49" />
     </clipPath>
     <clipPath id="flork__torso_clip" clipPathUnits="userSpaceOnUse">
-      <rect x="34" y="43" width="75" height="58" />
+      <rect x="0" y="43" width="180" height="80" />
     </clipPath>
   </defs>
 
+  <!-- 1. Background / Character Body & Legs (Standing behind table on the ground) -->
   <g id="flork__root">
-    <g id="flork__leg_right__slot">
-      <g id="flork__leg_right__animation">
-        <g id="flork__leg_right__physics">
-          <g id="flork__leg_right" data-source-label="06_LEG_R">
-            <path
-              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
-              d="m 83.673269,93.831685 4.277228,24.861385 h 7.217823 l -5.613863,1.87129 -1.069306,-2.13861 z"
-            />
+    <g id="flork__animation">
+      <g id="flork__leg_right__slot">
+        <g id="flork__leg_right__animation">
+          <g id="flork__joint_anchor_hip_right" transform="translate(83.673269 93.831685)">
+            <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+          </g>
+          <g id="flork__leg_right__physics">
+            <g id="flork__leg_right" data-source-label="06_LEG_R">
+              <path
+                id="flork__leg_right__path"
+                style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+                d="m 83.673269,93.831685 4.277228,24.861385 h 7.217823 l -5.613863,1.87129 -1.069306,-2.13861 z"
+              />
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g id="flork__leg_left__slot">
-      <g id="flork__leg_left__animation">
-        <g id="flork__leg_left__physics">
-          <g id="flork__leg_left" data-source-label="05_LEG_L">
-            <path
-              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
-              d="M 56.138616,93.297031 50.79208,119.22772 h 5.613863 l -5.079209,1.60397 -0.801981,-2.13862 z"
-            />
+      <g id="flork__leg_left__slot">
+        <g id="flork__leg_left__animation">
+          <g id="flork__joint_anchor_hip_left" transform="translate(56.138616 93.297031)">
+            <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+          </g>
+          <g id="flork__leg_left__physics">
+            <g id="flork__leg_left" data-source-label="05_LEG_L">
+              <path
+                id="flork__leg_left__path"
+                style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+                d="M 56.138616,93.297031 50.79208,119.22772 h 5.613863 l -5.079209,1.60397 -0.801981,-2.13862 z"
+              />
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g id="flork__arm_right__slot">
-      <g id="flork__arm_right__animation">
-        <g id="flork__arm_right__physics">
-          <g id="flork__arm_right" data-source-label="04_ARM_R">
-            <path
-              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
-              d="m 96.237626,45.712873 14.435644,26.465346 -1.06931,5.613863 0.53466,-5.079209 2.67326,3.475246 -2.94059,-3.742573 5.34653,0.534654 -4.54455,-1.069308 z"
+      <g id="flork__body__animation">
+        <g id="flork__body" data-source-label="01_BODY">
+          <g id="flork__torso" clip-path="url(#flork__torso_clip)">
+            <use
+              id="flork__torso_use"
+              href="#flork__body_shape"
+              style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
+            />
+          </g>
+          <g id="flork__head" clip-path="url(#flork__head_clip)">
+            <use
+              id="flork__head_use"
+              href="#flork__body_shape"
+              style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
             />
           </g>
         </g>
+        <g id="flork__face" data-source-label="02_FACE">
+          <ellipse
+            style="fill:#000;stroke:#000;stroke-width:1.5875"
+            cx="91.55941"
+            cy="31.410892"
+            rx="1.2029704"
+            ry="0.93564361"
+          />
+          <ellipse
+            style="fill:#000;stroke:#000;stroke-width:1.5875"
+            cx="69.237625"
+            cy="31.678219"
+            rx="1.3366337"
+            ry="0.93564361"
+          />
+          <path
+            style="fill:#000;stroke:#000;stroke-width:1.5875"
+            d="M 94.633666,37.158418 56.940594,36.891091 Z"
+          />
+        </g>
       </g>
     </g>
+  </g>
+
+  <!-- 2. Stationary Workshop Table Layer (Occludes character legs and waist) -->
+  <g id="workshop__table_layer" />
+
+  <!-- 3. Stationary Tabletop Props Layer (Resting on tabletop work surface) -->
+  <g id="workshop__props_layer" />
+
+  <!-- 4. Foreground Arms Root (Follows bodyOffset and character layout, extends over tabletop) -->
+  <g id="flork__arms_root">
     <g id="flork__arm_left__slot">
       <g id="flork__arm_left__animation">
-        <g id="flork__arm_left__physics">
-          <g id="flork__arm_left" data-source-label="03_ARM_L">
-            <path
-              style="fill:#000;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
-              d="m 43.841586,44.643565 -15.504951,31.544554 2.138614,6.148518 -2.673268,-6.148518 v 6.415842 -5.346533 l -3.475248,2.138614 3.475248,-2.138614 z"
-            />
+        <g id="flork__arm_left__upper">
+          <g id="flork__joint_anchor_shoulder_left" transform="translate(43.841586 44.643565)">
+            <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+          </g>
+          <g id="flork__arm_left__forearm">
+            <g id="flork__joint_anchor_elbow_left" transform="translate(36.089106 60.415842)">
+              <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+            </g>
+            <g id="flork__arm_left__hand">
+              <g id="flork__joint_anchor_wrist_left" transform="translate(28.336635 76.188119)">
+                <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+              </g>
+              <g id="flork__arm_left__physics">
+                <g id="flork__arm_left" data-source-label="03_ARM_L">
+                  <!-- Continuous Bezier arm path -->
+                  <path
+                    id="flork__arm_left__curve_path"
+                    style="fill:none;stroke:#000;stroke-width:1.5875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+                    d="m 43.841586,44.643565 -15.504951,31.544554 2.138614,6.148518 -2.673268,-6.148518 v 6.415842 -5.346533 l -3.475248,2.138614 3.475248,-2.138614 z"
+                  />
+                </g>
+              </g>
+              <g id="flork__hand_attachment_left" transform="translate(27.801981 82.603961)">
+                <circle cx="0" cy="0" r="1" class="flork__attachment_anchor" />
+              </g>
+            </g>
           </g>
         </g>
       </g>
     </g>
 
-    <g id="flork__body" data-source-label="01_BODY">
-      <g id="flork__torso" clip-path="url(#flork__torso_clip)">
-        <use
-          href="#flork__body_shape"
-          style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
-        />
-      </g>
-      <g id="flork__head" clip-path="url(#flork__head_clip)">
-        <use
-          href="#flork__body_shape"
-          style="fill:#fff;stroke:#000;stroke-width:1.5875;stroke-dasharray:none"
-        />
+    <g id="flork__arm_right__slot">
+      <g id="flork__arm_right__animation">
+        <g id="flork__arm_right__upper">
+          <g id="flork__joint_anchor_shoulder_right" transform="translate(96.237626 45.712873)">
+            <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+          </g>
+          <g id="flork__arm_right__forearm">
+            <g id="flork__joint_anchor_elbow_right" transform="translate(103.455448 58.945546)">
+              <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+            </g>
+            <g id="flork__arm_right__hand">
+              <g id="flork__joint_anchor_wrist_right" transform="translate(110.67327 72.178219)">
+                <circle cx="0" cy="0" r="1" class="flork__joint_anchor" />
+              </g>
+              <g id="flork__arm_right__physics">
+                <g id="flork__arm_right" data-source-label="04_ARM_R">
+                  <!-- Continuous Bezier arm path -->
+                  <path
+                    id="flork__arm_right__curve_path"
+                    style="fill:none;stroke:#000;stroke-width:1.5875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+                    d="m 96.237626,45.712873 14.435644,26.465346 -1.06931,5.613863 0.53466,-5.079209 2.67326,3.475246 -2.94059,-3.742573 5.34653,0.534654 -4.54455,-1.069308 z"
+                  />
+                </g>
+              </g>
+              <g id="flork__hand_attachment_right" transform="translate(112.81188 76.188119)">
+                <circle cx="0" cy="0" r="1" class="flork__attachment_anchor" />
+              </g>
+            </g>
+          </g>
+        </g>
       </g>
     </g>
-    <g id="flork__face" data-source-label="02_FACE">
-      <ellipse
-        style="fill:#000;stroke:#000;stroke-width:1.5875"
-        cx="91.55941"
-        cy="31.410892"
-        rx="1.2029704"
-        ry="0.93564361"
-      />
-      <ellipse
-        style="fill:#000;stroke:#000;stroke-width:1.5875"
-        cx="69.237625"
-        cy="31.678219"
-        rx="1.3366337"
-        ry="0.93564361"
-      />
-      <path
-        style="fill:#000;stroke:#000;stroke-width:1.5875"
-        d="M 94.633666,37.158418 56.940594,36.891091 Z"
-      />
-    </g>
+
+    <!-- Held Prop Layer (Active when a prop is picked up and held) -->
+    <g id="workshop__held_layer" />
   </g>
-  <g id="flork__debug_overlay" />
+
+  <!-- 5. Debug Overlay (Shown only in dev mode) -->
+  <g id="flork__debug_overlay">
+    <g id="flork__bezier_handles_overlay" />
+  </g>
 </svg>

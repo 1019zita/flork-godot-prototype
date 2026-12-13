@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">随便看看小招牌</title>
+  <g fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M157 370v61M355 370v61" fill="none"/>
+    <path d="M128 132h256c15 0 27 12 27 27v175c0 15-12 27-27 27H128c-15 0-27-12-27-27V159c0-15 12-27 27-27z"/>
+    <path d="M128 132c-8 35-8 69 0 103M384 132c8 35 8 69 0 103" fill="none"/>
+  </g>
+  <path d="M180 190c35-23 117-23 152 0" fill="none" stroke="#62c370" stroke-width="7" stroke-linecap="round"/>
+  <text x="256" y="278" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="47" font-weight="800" fill="#0b0b0b">随便看看</text>
+  <path d="M211 316c30 15 60 15 90 0" fill="none" stroke="#0b0b0b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M242 346l14-16 14 16-14 16z" fill="#b8e9a7" stroke="#0b0b0b" stroke-width="6"/>
+</svg>

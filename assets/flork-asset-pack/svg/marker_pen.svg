@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Flork 原石记号笔</title>
+  <path d="M119 238H332C341 238 348 245 348 254V280C348 289 341 296 332 296H119C110 296 103 289 103 280V254C103 245 110 238 119 238Z" fill="#fff" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M332 238H372L389 267L372 296H332Z" fill="#62c370" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M103 252L72 267L103 282Z" fill="#0b0b0b" stroke="#0b0b0b" stroke-width="8" stroke-linejoin="round"/>
+</svg>
