@@ -1,7 +1,7 @@
 import { Dyn1, Dyn2, SPRING, type SpringSpec } from "../core/dynamics";
-import { add, approach, clamp, cross, mix, rotate, smoothstep, sub, type Vec2 } from "../core/math";
+import { add, approach, clamp, cross, distance, mix, rotate, smoothstep, sub, type Vec2 } from "../core/math";
 import { noise1, Rng } from "../core/random";
-import { BodyDeformer } from "../rig/body";
+import { BodyDeformer, NEUTRAL_SHAPE } from "../rig/body";
 import { ARMS, GROUND_OFFSET, LEGS, SIDES, type Side } from "../rig/flork-model";
 import { chooseBend } from "../rig/limbs";
 import { restPose, type Pose } from "../rig/pose";
@@ -54,19 +54,39 @@ const CHANNEL_SPRING: Record<Channel, SpringSpec> = {
   crouch: { f: 2.4, z: 0.5, r: 0 },
 };
 
+/**
+ * 手要在桌子哪一层：`over` 桌面上/桌子前面，`under` 桌布后面（桌下货架）。
+ * 平面上看不出深度：桌下货架的把手在屏幕上正好落在桌面那一条里，光凭坐标会被当成“桌面上”。
+ * 所以深度由目标显式声明，缺省才按位置推断。
+ */
+export type HandLayer = "over" | "under";
+
 /** 手的目标：自动（表情手势或休息位）、世界点（可随时间变化）、或相对身体的局部点。 */
 export type HandGoal =
   | { kind: "auto" }
-  | { kind: "world"; at: () => Vec2 }
-  | { kind: "local"; at: Vec2 };
+  /** `pinned`：目标是固定的世界点（不随任何道具移动）。走路前空手的钉点目标会被放开。 */
+  | { kind: "world"; at: () => Vec2; pinned?: boolean; layer?: HandLayer }
+  | { kind: "local"; at: Vec2; layer?: HandLayer };
 
 export type MotorMode = "ground" | "held" | "air";
 
 export interface MotorEnvironment {
   /** 脚底所在的地面高度（世界 y）。 */
   floorY: number;
+  /** 地面高度随位置变化时（全屏：摊位后排与屏幕底边不在同一高度）。缺省处处为 `floorY`。 */
+  floorAt?: (x: number) => number;
+  /** 空中（被抛出时）的左右墙；缺省与行走范围相同。 */
+  airMinX?: number;
+  airMaxX?: number;
   /** 天花板（世界 y）：头顶碰到就弹回。缺省 0。 */
   ceilingY?: number;
+  /** 抛出速度上限（世界单位/秒）。缺省按小窗口限速。 */
+  maxThrow?: number;
+  /**
+   * 屏幕边缘（全屏）：飞在空中时整个身体（翻转、侧倒时的腿也算）都不出这个范围，撞上就弹回。
+   * 设置后取代按根点算的 `airMinX/airMaxX/ceilingY`。
+   */
+  edges?: { left: number; right: number; top: number };
   minX: number;
   maxX: number;
   /** 休息时手放在哪里（例如摊位桌面）；返回 null 则自然下垂。 */
@@ -94,6 +114,25 @@ interface FootState {
 }
 
 export const GRAVITY = 620;
+
+/**
+ * 弯腰查表：身体弯曲角 → 肩点（局部坐标，面朝 +x）。
+ * 身体是沿脊柱分布的弯曲（不是绕某一点的刚体转动），所以直接用同一个形变器离线算出来，
+ * 运行时只查表插值——“要弯多少腰手才够得着”变成一次一维搜索，而不是慢慢积分出来。
+ */
+const LEAN_MIN = -0.7;
+const LEAN_STEP = 0.02;
+const LEAN_SHOULDERS: Record<Side, Vec2[]> = (() => {
+  const deformer = new BodyDeformer();
+  const table: Record<Side, Vec2[]> = { L: [], R: [] };
+  for (let i = 0; LEAN_MIN + i * LEAN_STEP <= -LEAN_MIN + 1e-9; i += 1) {
+    deformer.setup({ ...NEUTRAL_SHAPE, lean: LEAN_MIN + i * LEAN_STEP });
+    for (const side of SIDES) table[side].push(deformer.map(ARMS[side].shoulder));
+  }
+  return table;
+})();
+/** 动作允许的最大弯腰（弧度）。 */
+const REACH_LEAN_MAX = 0.42;
 const WALK_SPEED = 44;
 const WALK_ACCEL = 240;
 const GROUND_FRICTION = 260;
@@ -144,6 +183,17 @@ export class CharacterMotor {
   private nextBlink = 1.5;
   private blinkClock = -1;
   private talkAmount = 0;
+
+  /** 坐着：身体底边中点落在这个世界点上（凳面）。null 为站着。 */
+  private seat: Vec2 | null = null;
+  /** 跳上/跳下凳子的弧线（跳的过程中脚悬空）。 */
+  private hop: { from: Vec2; to: Vec2; t: number; duration: number; height: number; onto: "seat" | "floor" } | null = null;
+  /** 坐着时要去的地方：先跳下来再走。 */
+  private pendingWalk: number | null = null;
+  /** 坐着时两腿悠荡的幅度（0 静止 → 1 欢快地踢腿）。 */
+  legSwing = 0.3;
+  /** 步速倍数：1 走，~1.7 小跑（步频跟着加快、步子迈大、身体更前倾）。 */
+  pace = 1;
 
   private grabLocal: Vec2 = { x: 0, y: -60 };
   private pivot: Vec2 = { x: 0, y: 0 };
@@ -306,6 +356,11 @@ export class CharacterMotor {
     };
   }
 
+  /** x 处的地面高度。 */
+  floorAt(x: number): number {
+    return this.env.floorAt?.(x) ?? this.env.floorY;
+  }
+
   /** 局部点（面朝 +x、相对身体底边）→ 世界。 */
   localToWorld(local: Vec2): Vec2 {
     const p = rotate({ x: local.x * this.mirror * this.scale, y: local.y * this.scale }, this.rot);
@@ -313,25 +368,122 @@ export class CharacterMotor {
   }
 
   walkTo(x: number): void {
-    this.walkTarget = clamp(x, this.env.minX, this.env.maxX);
+    const target = clamp(x, this.env.minX, this.env.maxX);
+    // 坐在凳子上：先跳下来，落地后再走。
+    if (this.seat || this.hop?.onto === "seat") {
+      this.pendingWalk = target;
+      this.getUp(Math.sign(target - this.root.x) || this.mirror);
+      return;
+    }
+    if (this.hop) {
+      this.pendingWalk = target;
+      return;
+    }
+    this.walkTarget = target;
   }
 
   stopWalking(): void {
     this.walkTarget = null;
+    this.pendingWalk = null;
   }
 
   get walking(): boolean {
-    return this.walkTarget !== null;
+    return this.walkTarget !== null || this.pendingWalk !== null;
+  }
+
+  // ------------------------------------------------------------------
+  // 坐凳子
+  // ------------------------------------------------------------------
+
+  /** 坐着（含正在跳上去）。 */
+  get sitting(): boolean {
+    return this.seat !== null || this.hop?.onto === "seat";
+  }
+
+  /** 已经稳稳坐在凳子上。 */
+  get seated(): boolean {
+    return this.seat !== null && this.hop === null;
+  }
+
+  /** 直接坐在凳面 `at` 上（启动时的初始状态，不跳）。 */
+  seatAt(at: Vec2): void {
+    this.mode = "ground";
+    this.walkTarget = null;
+    this.pendingWalk = null;
+    this.hop = null;
+    this.seat = { ...at };
+    this.root = { ...at };
+    this.vel = { x: 0, y: 0 };
+  }
+
+  /** 跳上凳子：身体底边落到 `at`（凳面）。只能从地面上跳。 */
+  sitOn(at: Vec2): void {
+    if (this.mode !== "ground" || this.seat) return;
+    this.walkTarget = null;
+    this.pendingWalk = null;
+    this.vel = { x: 0, y: 0 };
+    this.hop = { from: { ...this.root }, to: { ...at }, t: 0, duration: 0.42, height: 10 * this.scale, onto: "seat" };
+    for (const side of SIDES) this.feet[side].air.reset(this.geometry.legs[side].end);
+  }
+
+  /** 从凳子上跳下来，落在凳子 `dir` 一侧（缺省面朝方向）。 */
+  getUp(dir = this.mirror): void {
+    const from = this.seat ?? this.hop?.to;
+    if (!from || this.hop?.onto === "floor") return;
+    const x = clamp(from.x + (dir >= 0 ? 1 : -1) * 15 * this.scale, this.env.minX, this.env.maxX);
+    const to = { x, y: this.floorAt(x) - GROUND_OFFSET * this.scale };
+    const start = this.hop ? { ...this.root } : { ...from };
+    this.seat = null;
+    this.hop = { from: start, to, t: 0, duration: 0.36, height: 6 * this.scale, onto: "floor" };
+    this.face(dir);
   }
 
   // ------------------------------------------------------------------
   // 拎起 / 抛出
   // ------------------------------------------------------------------
 
+  /**
+   * 整体水平平移（世界坐标）：全屏时拖动摊位而人不在摊位上，世界整体移动了，
+   * 人要留在屏幕原处，就反向平移他的全部状态（根、脚、手、抓点、目标点）。
+   */
+  shiftX(dx: number): void {
+    if (dx === 0) return;
+    const mv = (p: Vec2): void => {
+      p.x += dx;
+    };
+    mv(this.root);
+    mv(this.pivot);
+    mv(this.pivotTarget);
+    if (this.walkTarget !== null) this.walkTarget += dx;
+    if (this.pendingWalk !== null) this.pendingWalk += dx;
+    if (this.seat) mv(this.seat);
+    if (this.hop) {
+      mv(this.hop.from);
+      mv(this.hop.to);
+    }
+    for (const side of SIDES) {
+      const foot = this.feet[side];
+      mv(foot.planted);
+      mv(foot.from);
+      mv(foot.to);
+      foot.air.reset({ x: foot.air.value.x + dx, y: foot.air.value.y }, foot.air.velocity);
+      const hand = this.hands[side];
+      hand.reset({ x: hand.value.x + dx, y: hand.value.y }, hand.velocity);
+      mv(this.handTargets[side]);
+      mv(this.handGoalPoints[side]);
+      mv(this.pose.feet[side]);
+      mv(this.pose.hands[side]);
+    }
+    this.compose();
+  }
+
   /** 在世界点 `at` 抓住角色（通常是头）。 */
   grab(at: Vec2): void {
     this.mode = "held";
     this.walkTarget = null;
+    this.pendingWalk = null;
+    this.seat = null;
+    this.hop = null;
     this.grabLocal = rotate(sub(at, this.root), -this.rot);
     this.pivot = { ...at };
     this.pivotTarget = { ...at };
@@ -357,7 +509,8 @@ export class CharacterMotor {
     const vx = v.x - this.rotVel * r.y;
     const vy = v.y + this.rotVel * r.x;
     const throwSpeed = Math.hypot(vx, vy);
-    const k = throwSpeed > MAX_THROW ? MAX_THROW / throwSpeed : 1;
+    const cap = this.env.maxThrow ?? MAX_THROW;
+    const k = throwSpeed > cap ? cap / throwSpeed : 1;
     this.vel = { x: vx * k, y: vy * k };
     this.rotVel = clamp(this.rotVel, -8, 8);
   }
@@ -422,11 +575,11 @@ export class CharacterMotor {
     if (this.mode === "held") {
       target.squash -= 0.1;
     } else if (this.mode === "ground" && this.walkTarget !== null) {
-      target.lean += 0.07 * clamp(this.vel.x / WALK_SPEED, -1, 1);
+      target.lean += 0.07 * clamp(this.vel.x / WALK_SPEED, -1.6, 1.6);
     }
 
-    // 6) 够不着就弯腰：积分控制，直到目标进入臂展；手回到自动目标后慢慢回正。
-    this.updateReachLean(dt);
+    // 6) 够不着就弯腰、太近就直起身：按当前手目标直接求所需弯腰角，再限速逼近。
+    this.updateReachLean(dt, target.lean);
     target.lean += this.reachLean;
 
     // 7) 动作覆盖与偏置。
@@ -500,13 +653,25 @@ export class CharacterMotor {
   }
 
   private stepGround(dt: number): void {
+    if (this.hop) {
+      this.stepHop(dt);
+      return;
+    }
+    if (this.seat) {
+      // 坐着：身体底边就在凳面上（呼吸、表情照常，弯腰/转身照常）。
+      this.vel = { x: 0, y: 0 };
+      this.root = { x: this.seat.x, y: this.seat.y + this.ch.crouch.y * 0.35 };
+      this.rotVel += (-this.rot * 90 - this.rotVel * 16) * dt;
+      this.rot += this.rotVel * dt;
+      return;
+    }
     if (this.walkTarget !== null) {
       const dx = this.walkTarget - this.root.x;
       if (Math.abs(dx) < 0.6 && Math.abs(this.vel.x) < 6) {
         this.walkTarget = null;
       } else {
-        const want = Math.sign(dx) * Math.min(WALK_SPEED, Math.abs(dx) * 3.2);
-        this.vel.x = approach(this.vel.x, want, WALK_ACCEL * dt);
+        const want = Math.sign(dx) * Math.min(WALK_SPEED * this.pace, Math.abs(dx) * 3.2);
+        this.vel.x = approach(this.vel.x, want, WALK_ACCEL * this.pace * dt);
         if (Math.abs(dx) > 2) this.face(Math.sign(dx));
       }
     } else {
@@ -520,10 +685,45 @@ export class CharacterMotor {
       const foot = this.feet[side];
       if (foot.stepping) walkBob = -Math.sin(Math.PI * foot.t) * 1.2 * this.scale;
     }
-    this.root.y = this.env.floorY - GROUND_OFFSET * this.scale + this.ch.crouch.y + walkBob;
+    this.root.y = this.floorAt(this.root.x) - GROUND_OFFSET * this.scale + this.ch.crouch.y + walkBob;
     // 空中残留的旋转在地面回正。
     this.rotVel += (-this.rot * 90 - this.rotVel * 16) * dt;
     this.rot += this.rotVel * dt;
+  }
+
+  /** 跳上/跳下凳子：沿一段小弧线过去，落下时压扁一下。 */
+  private stepHop(dt: number): void {
+    const hop = this.hop;
+    if (!hop) return;
+    hop.t = Math.min(1, hop.t + dt / hop.duration);
+    const e = smoothstep(0, 1, hop.t);
+    this.vel = { x: 0, y: 0 };
+    this.root = {
+      x: hop.from.x + (hop.to.x - hop.from.x) * e,
+      y: hop.from.y + (hop.to.y - hop.from.y) * e - Math.sin(Math.PI * hop.t) * hop.height,
+    };
+    this.rotVel += (-this.rot * 90 - this.rotVel * 16) * dt;
+    this.rot += this.rotVel * dt;
+    if (hop.t < 1) return;
+    this.hop = null;
+    if (hop.onto === "seat") {
+      this.seat = { ...hop.to };
+      this.ch.squash.kick(2.4);
+      return;
+    }
+    // 落到地上：脚踩实，接着去要去的地方。
+    this.ch.squash.kick(3);
+    this.ch.crouch.kick(14);
+    for (const side of SIDES) {
+      const foot = this.feet[side];
+      const end = this.geometry.legs[side].end;
+      foot.planted = { x: end.x, y: this.floorAt(end.x) };
+      foot.stepping = false;
+    }
+    if (this.pendingWalk !== null) {
+      this.walkTarget = this.pendingWalk;
+      this.pendingWalk = null;
+    }
   }
 
   private stepHeld(dt: number): void {
@@ -548,8 +748,9 @@ export class CharacterMotor {
     this.root = sub(this.pivot, rotate(this.grabLocal, this.rot));
     // 拎着往下按时脚不能穿过地面：整体上移（抓点也跟着，相当于被地面顶住）。
     const feetY = this.root.y + GROUND_OFFSET * this.scale * Math.cos(this.rot);
-    if (feetY > this.env.floorY) {
-      const push = feetY - this.env.floorY;
+    const floor = this.floorAt(this.root.x);
+    if (feetY > floor) {
+      const push = feetY - floor;
       this.root.y -= push;
       this.pivot.y -= push;
       this.pivotVel.y = Math.min(0, this.pivotVel.y);
@@ -558,43 +759,75 @@ export class CharacterMotor {
     this.ch.squash.kick(clamp(this.pivotAcc.y * 0.00045, -0.6, 0.6));
   }
 
+  /** 身体（轮廓 + 腿）相对根点的范围，取自上一帧几何（含拉伸与旋转）。 */
+  private bodyExtent(): { x0: number; y0: number; x1: number; y1: number } {
+    const g = this.geometry;
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const pts of [g.contour, g.legs.L.points, g.legs.R.points]) {
+      for (const p of pts) {
+        x0 = Math.min(x0, p.x);
+        y0 = Math.min(y0, p.y);
+        x1 = Math.max(x1, p.x);
+        y1 = Math.max(y1, p.y);
+      }
+    }
+    return { x0: x0 - this.root.x, y0: y0 - this.root.y, x1: x1 - this.root.x, y1: y1 - this.root.y };
+  }
+
   private stepAir(dt: number): void {
-    // 头顶相对根点的偏移取自上一帧几何（含拉伸与旋转），比按身高估算准确。
-    const headTopOffset = this.geometry.head.top.y - this.root.y;
+    const ext = this.bodyExtent();
+    const prevX = this.root.x;
     this.vel.y += GRAVITY * dt;
     this.vel.x *= 1 - 0.18 * dt;
     this.root = add(this.root, { x: this.vel.x * dt, y: this.vel.y * dt });
     this.rotVel += (-this.rot * 14 - this.rotVel * 1.6) * dt;
     this.rot += this.rotVel * dt;
-    const ceiling = (this.env.ceilingY ?? 0) + 4;
-    const headY = this.root.y + headTopOffset;
-    if (headY < ceiling && this.vel.y < 0) {
-      this.root.y += ceiling - headY;
-      this.vel.y = Math.abs(this.vel.y) * 0.35;
-      this.ch.squash.kick(2.5);
+    const edges = this.env.edges;
+    // 天花板（屏幕顶）是硬边界：往上撞到就弹回；下落中翻跟头把腿或头甩上去也不能出屏。
+    const ceiling = (edges?.top ?? this.env.ceilingY ?? 0) + 4;
+    if (this.root.y + ext.y0 < ceiling) {
+      this.root.y = ceiling - ext.y0;
+      if (this.vel.y < 0) {
+        this.vel.y = Math.abs(this.vel.y) * 0.35;
+        this.ch.squash.kick(2.5);
+      }
     }
-    if (this.root.x < this.env.minX) {
-      this.root.x = this.env.minX;
+    // 左右墙：全屏时按整个身体算（侧着飞也不出屏），旧的摊位小窗按根点算。
+    const wallL = edges ? edges.left + 2 - ext.x0 : (this.env.airMinX ?? this.env.minX);
+    const wallR = edges ? edges.right - 2 - ext.x1 : (this.env.airMaxX ?? this.env.maxX);
+    if (this.root.x < wallL) {
+      this.root.x = wallL;
       this.vel.x = Math.abs(this.vel.x) * 0.45;
-    } else if (this.root.x > this.env.maxX) {
-      this.root.x = this.env.maxX;
+    } else if (this.root.x > wallR) {
+      this.root.x = wallR;
       this.vel.x = -Math.abs(this.vel.x) * 0.45;
     }
     const feetY = this.root.y + GROUND_OFFSET * this.scale * Math.cos(this.rot);
-    if (feetY >= this.env.floorY && this.vel.y > 0) this.land();
+    const floor = this.floorAt(this.root.x);
+    if (feetY > floor + 5 && this.floorAt(prevX) > floor + 2) {
+      // 贴着屏幕地面横着飞进摊位：撞上的是桌子侧面，弹回去，而不是瞬移到桌子后排的地面上。
+      this.root.x = prevX;
+      this.vel.x = -this.vel.x * 0.4;
+      this.ch.squash.kick(1.5);
+    } else if (feetY >= floor && this.vel.y > 0) {
+      this.land();
+    }
   }
 
   private land(): void {
     const impact = this.vel.y;
     this.mode = "ground";
-    this.root.y = this.env.floorY - GROUND_OFFSET * this.scale;
+    this.root.y = this.floorAt(this.root.x) - GROUND_OFFSET * this.scale;
     this.vel = { x: this.vel.x * 0.35, y: 0 };
     this.ch.squash.kick(clamp(impact * 0.011, 0.5, 7));
     this.ch.crouch.kick(clamp(impact * 0.06, 2, 40));
     for (const side of SIDES) {
       const foot = this.feet[side];
       const end = this.geometry.legs[side].end;
-      foot.planted = { x: end.x, y: this.env.floorY };
+      foot.planted = { x: end.x, y: this.floorAt(end.x) };
       foot.stepping = false;
     }
     this.events.landed?.(impact, { ...this.root });
@@ -646,36 +879,69 @@ export class CharacterMotor {
     }
   }
 
-  private updateReachLean(dt: number): void {
-    let need = 0;
-    let active = false;
+  /** 身体总弯曲角为 `lean`（世界，+ 向 +x）时某侧肩点的世界坐标。 */
+  private shoulderAtLean(side: Side, lean: number): Vec2 {
+    const mirror = this.mirror;
+    const table = LEAN_SHOULDERS[side];
+    const f = clamp((lean * mirror - LEAN_MIN) / LEAN_STEP, 0, table.length - 1.001);
+    const i = Math.floor(f);
+    const p = mix(table[i], table[i + 1], f - i);
+    const s = this.scale;
+    return add(this.root, rotate({ x: p.x * mirror * s, y: p.y * s }, this.rot));
+  }
+
+  /**
+   * 弯腰量 = 让所有正在用的手目标都落进“舒适臂展”（0.5–0.9 臂长）所需的最小附加弯曲。
+   * 每帧对 [-0.42, 0.42] 做一维搜索（查表，几十次乘加），结果限速逼近：
+   * 目标远了马上弯下去，目标近了马上直起来——旧的积分器在目标变近后要好几秒才回正，
+   * 期间肩膀压得太低，手反而够不到桌上的东西。
+   */
+  private updateReachLean(dt: number, baseLean: number): void {
+    let desired = 0;
     if (this.mode === "ground") {
-      for (const side of SIDES) {
-        if (this.handGoals[side].kind === "auto") continue;
-        active = true;
-        const goal = this.handGoalPoints[side];
-        const shoulder = this.geometry.shoulders[side];
-        const dx = goal.x - shoulder.x;
-        const excess = Math.hypot(dx, goal.y - shoulder.y) - ARMS[side].length * this.scale * 0.94;
-        if (excess > 0) need += Math.sign(dx) * excess;
-        else if (excess < -7) need -= this.reachLean * 6;
+      const active = SIDES.filter((side) => this.handGoals[side].kind !== "auto");
+      if (active.length > 0) {
+        let bestCost = Number.POSITIVE_INFINITY;
+        for (let k = -REACH_LEAN_MAX; k <= REACH_LEAN_MAX + 1e-9; k += 0.02) {
+          let violation = 0;
+          for (const side of active) {
+            const reach = ARMS[side].length * this.scale;
+            const d = distance(this.shoulderAtLean(side, baseLean + k), this.handGoalPoints[side]);
+            violation += Math.max(0, d - reach * 0.9) + Math.max(0, reach * 0.5 - d);
+          }
+          const cost = violation * 100 + Math.abs(k);
+          if (cost < bestCost) {
+            bestCost = cost;
+            desired = k;
+          }
+        }
       }
     }
-    if (active) this.reachLean = clamp(this.reachLean + clamp(need * 0.05, -0.5, 0.5) * dt, -0.42, 0.42);
-    else this.reachLean = approach(this.reachLean, 0, 0.35 * dt);
+    this.reachLean = approach(this.reachLean, desired, 1.4 * dt);
   }
 
   private stepFeet(dt: number): void {
     const mirror = this.mirror;
-    if (this.mode !== "ground") {
+    if (this.mode !== "ground" || this.hop || this.seat) {
+      const sittingStill = this.seat !== null && this.hop === null;
       for (const side of SIDES) {
         const foot = this.feet[side];
         const hip = this.geometry.hips[side];
-        const swing = noise1(this.time * 2.3 + (side === "L" ? 0 : 5), 31) * 4;
-        const hang = { x: hip.x + LEGS[side].restFoot.x * 0.25 * mirror + swing, y: hip.y + LEGS[side].length * this.scale * 0.96 };
-        this.pose.feet[side] = foot.air.step(dt, hang);
-        this.pose.footAngle[side] = mirror > 0 ? 0.9 : Math.PI - 0.9;
-        this.pose.legBend[side] = mirror;
+        let target: Vec2;
+        if (sittingStill) {
+          // 坐在凳子上：腿从凳沿往前下方伸着、几乎伸直（膝盖朝前），左右交替悠荡，脚尖悬空不着地。
+          const phase = side === "L" ? 0 : Math.PI;
+          const swing = Math.sin(this.time * 2.6 + phase) * 5 * this.legSwing + noise1(this.time * 0.7 + (side === "L" ? 0 : 4), 41) * 1.2;
+          const len = LEGS[side].length * this.scale;
+          target = { x: hip.x + (11 + swing) * mirror * this.scale, y: hip.y + len * 0.86 - Math.abs(swing) * 0.35 * this.scale };
+        } else {
+          const swing = noise1(this.time * 2.3 + (side === "L" ? 0 : 5), 31) * 4;
+          target = { x: hip.x + LEGS[side].restFoot.x * 0.25 * mirror + swing, y: hip.y + LEGS[side].length * this.scale * 0.96 };
+        }
+        this.pose.feet[side] = foot.air.step(dt, target);
+        const toe = sittingStill ? 0.55 : 0.9;
+        this.pose.footAngle[side] = mirror > 0 ? toe : Math.PI - toe;
+        this.pose.legBend[side] = this.kneeSide(side);
       }
       return;
     }
@@ -691,10 +957,10 @@ export class CharacterMotor {
         if (Math.abs(foot.planted.x - desired.x) > threshold) {
           foot.stepping = true;
           foot.from = { ...foot.planted };
-          const lead = clamp(this.vel.x * 0.13, -6, 6);
-          foot.to = { x: desired.x + lead, y: this.env.floorY };
+          const lead = clamp(this.vel.x * 0.13, -6 * this.pace, 6 * this.pace);
+          foot.to = { x: desired.x + lead, y: this.floorAt(desired.x + lead) };
           foot.t = 0;
-          foot.duration = walking ? 0.17 : 0.2;
+          foot.duration = walking ? 0.17 / Math.sqrt(this.pace) : 0.2;
           break;
         }
       }
@@ -712,17 +978,28 @@ export class CharacterMotor {
           this.events.step?.(side, foot.planted);
         }
       } else {
-        foot.planted.y = this.env.floorY;
+        foot.planted.y = this.floorAt(foot.planted.x);
         this.pose.feet[side] = { ...foot.planted };
       }
       foot.air.reset(this.pose.feet[side]);
       this.pose.footAngle[side] = mirror > 0 ? 0 : Math.PI;
-      this.pose.legBend[side] = mirror;
+      this.pose.legBend[side] = this.kneeSide(side);
     }
   }
 
+  /**
+   * 膝盖朝嘴所在的一侧（身体前方）鼓起，像人的膝盖。“前方”按面朝方向和整体旋转算，
+   * 所以站、走、坐、悬空、倒挂时腿搭在身上，膝盖都在嘴那一侧；腿几乎朝正前方伸时带滞回，不来回翻。
+   * （以前站立和走路固定取 `+mirror`，腿朝下时膝盖朝后，成了反关节。）
+   */
+  private kneeSide(side: Side): number {
+    const forward = rotate({ x: this.mirror, y: 0 }, this.rot);
+    return chooseBend(this.pose.legBend[side], this.geometry.hips[side], this.pose.feet[side], forward);
+  }
+
   private desiredFoot(side: Side): Vec2 {
-    return { x: this.root.x + LEGS[side].restFoot.x * this.mirror * this.scale, y: this.env.floorY };
+    const x = this.root.x + LEGS[side].restFoot.x * this.mirror * this.scale;
+    return { x, y: this.floorAt(x) };
   }
 
   private footOffset(side: Side): number {

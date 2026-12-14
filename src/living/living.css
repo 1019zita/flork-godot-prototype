@@ -21,14 +21,15 @@ body.gallery {
 #living-host {
   position: fixed;
   inset: 0;
+  touch-action: none;
 }
 
+/* 画布只铺在有内容的地方（位置和尺寸由 living-app 按内容逐帧设置，见 follow-canvas.ts）。 */
 #living-host canvas.stage {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
 }
 
 body.browser-preview #living-host {
@@ -52,6 +53,29 @@ body.browser-preview #living-host {
   font-size: 12px;
   color: #222;
   z-index: 10;
+}
+
+#living-dev .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #444;
+}
+
+#living-dev.collapsed {
+  width: auto;
+  padding: 6px 8px;
+}
+
+#living-dev.collapsed .bar {
+  margin-bottom: 0;
+}
+
+#living-dev.collapsed .body {
+  display: none;
 }
 
 #living-dev h2 {

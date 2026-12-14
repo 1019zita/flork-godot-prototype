@@ -14,15 +14,21 @@ export interface Sprite {
   readonly mask: Uint8Array;
   readonly maskWidth: number;
   readonly maskHeight: number;
+  /** 不透明像素的包围盒（图像像素）：道具连同手越过桌沿时按它判断有没有完全露出来。 */
+  readonly bbox: { x0: number; y0: number; x1: number; y1: number };
 }
 
 const MASK_STEP = 4;
 
 export async function loadSprite(url: string): Promise<Sprite> {
   const image = new Image();
-  image.decoding = "async";
-  image.src = url;
-  await image.decode();
+  // 只等加载完成（onload），不等 image.decode()：页面隐藏/窗口最小化时 Chromium 会推迟解码，
+  // decode() 的 promise 可能一直不返回，整个应用就卡在启动。drawImage 会按需同步解码。
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error(`sprite failed to load: ${url}`));
+    image.src = url;
+  });
   const width = image.naturalWidth;
   const height = image.naturalHeight;
   const maskWidth = Math.max(1, Math.ceil(width / MASK_STEP));
@@ -37,7 +43,21 @@ export async function loadSprite(url: string): Promise<Sprite> {
     const data = ctx.getImageData(0, 0, maskWidth, maskHeight).data;
     for (let i = 0; i < mask.length; i += 1) mask[i] = data[i * 4 + 3];
   }
-  return { url, image, width, height, mask, maskWidth, maskHeight };
+  let x0 = maskWidth;
+  let y0 = maskHeight;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < maskHeight; y += 1) {
+    for (let x = 0; x < maskWidth; x += 1) {
+      if (mask[y * maskWidth + x] < 90) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  const bbox = x1 < 0 ? { x0: 0, y0: 0, x1: width, y1: height } : { x0: x0 * MASK_STEP, y0: y0 * MASK_STEP, x1: Math.min(width, (x1 + 1) * MASK_STEP), y1: Math.min(height, (y1 + 1) * MASK_STEP) };
+  return { url, image, width, height, mask, maskWidth, maskHeight, bbox };
 }
 
 /** 图像像素坐标处的不透明度（0–1）。 */

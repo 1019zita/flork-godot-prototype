@@ -3,11 +3,12 @@ import { add, type Vec2 } from "../core/math";
 import type { Rng } from "../core/random";
 import type { Side } from "../rig/flork-model";
 import type { Effects } from "../scene/effects";
+import { appraise } from "../jade/material";
 import type { Prop } from "../scene/props";
 import { LAYOUT, type StallScene } from "../scene/stall-scene";
 import { until, type Script, type Wait } from "./actions";
 import type { ExpressionId } from "./expressions";
-import type { Channel, CharacterMotor } from "./motor";
+import type { Channel, CharacterMotor, HandLayer } from "./motor";
 
 /** 动作脚本能接触到的一切。脚本只“下目标、等条件”，从不逐帧写坐标。 */
 export interface ActorContext {
@@ -35,10 +36,11 @@ export function* reach(
   ctx: ActorContext,
   side: Side,
   target: Point,
-  options: { spring?: SpringSpec; tolerance?: number; speed?: number; timeout?: number } = {},
+  options: { spring?: SpringSpec; tolerance?: number; speed?: number; timeout?: number; layer?: HandLayer } = {},
 ): Generator<Wait, boolean, number> {
+  const pinned = typeof target !== "function";
   const at = typeof target === "function" ? target : () => target;
-  ctx.motor.setHandGoal(side, { kind: "world", at }, options.spring ?? SPRING.reach);
+  ctx.motor.setHandGoal(side, { kind: "world", at, pinned, layer: options.layer }, options.spring ?? SPRING.reach);
   yield null;
   const tolerance = options.tolerance ?? 1.5;
   const speed = options.speed ?? 25;
@@ -54,16 +56,18 @@ export function* reach(
  */
 const MAGNIFIER_CARRY: Vec2 = { x: 52, y: -44 };
 
-/** 手保持在身体局部的某个位置（随身体移动），不等待。 */
-export function holdLocal(ctx: ActorContext, side: Side, local: Vec2, spring: SpringSpec = SPRING.hold): void {
-  ctx.motor.setHandGoal(side, { kind: "local", at: local }, spring);
+/** 手保持在身体局部的某个位置（随身体移动），不等待。`layer` 见 {@link HandLayer}。 */
+export function holdLocal(ctx: ActorContext, side: Side, local: Vec2, spring: SpringSpec = SPRING.hold, layer?: HandLayer): void {
+  ctx.motor.setHandGoal(side, { kind: "local", at: local, layer }, spring);
 }
 
 /** 抓起道具：手先张开伸到握点，到达后握紧并附着。没够到就返回 false（动作据此放弃，而不是让道具瞬移到手上）。 */
 export function* grab(ctx: ActorContext, side: Side, prop: Prop): Generator<Wait, boolean, number> {
   const { motor } = ctx;
   motor.override(spreadOf(side), 0.8);
-  const arrived = yield* reach(ctx, side, () => prop.pos, { tolerance: 0.7, speed: 14, timeout: 3.5 });
+  // 收在桌下的东西：手从桌布后面伸下去拿（不会先翻到桌面前面再“穿”下去）。
+  const layer = prop.stowed ? "under" : undefined;
+  const arrived = yield* reach(ctx, side, () => prop.pos, { tolerance: 0.7, speed: 14, timeout: 3.5, layer });
   motor.override(spreadOf(side), null);
   if (!arrived) return false;
   motor.override(gripOf(side), 1);
@@ -78,16 +82,29 @@ export function* place(ctx: ActorContext, side: Side, prop: Prop): Script {
   const { motor } = ctx;
   prop.aimAt = null;
   prop.aim = prop.restForward(Math.sign(prop.fx) || 1);
-  yield* reach(ctx, side, prop.spec.home, { tolerance: 0.8, speed: 14, timeout: 3.5 });
+  yield* reach(ctx, side, prop.rest, { tolerance: 0.8, speed: 14, timeout: 3.5 });
   motor.override(gripOf(side), 0);
   prop.detach();
   yield 0.12;
-  yield* reach(ctx, side, add(prop.spec.home, { x: 6 * motor.mirror, y: -11 }), { tolerance: 3, timeout: 0.7 });
+  yield* reach(ctx, side, add(prop.rest, { x: 6 * motor.mirror, y: -11 }), { tolerance: 3, timeout: 0.7 });
   motor.override(gripOf(side), null);
+  // 手抬离后自然垂回（不然手一直钉在桌面上方的世界点，接下来一走路身体就被拽弯）。
+  motor.releaseHand(side);
 }
 
-/** 走到 x（到达或超时返回）。 */
+/**
+ * 走到 x（到达或超时返回）。超时至少够按步速走完这段路：全屏时人可能在屏幕另一头，
+ * 各个动作给的超时是按摊位里的距离定的。
+ */
 export function* walkTo(ctx: ActorContext, x: number, timeout = 8): Script {
+  timeout = Math.max(timeout, Math.abs(x - ctx.motor.root.x) / 38 + 1.5);
+  // 空手钉在固定世界点上就不能走路：先放开。跟随道具的目标（如扶着另一只手拿的机器）保留。
+  for (const side of ["L", "R"] as const) {
+    const goal = ctx.motor.handGoal(side);
+    if (goal.kind !== "world" || !goal.pinned) continue;
+    if (ctx.scene.allProps().some((p) => p.holder === side)) continue;
+    ctx.motor.releaseHand(side);
+  }
   ctx.motor.walkTo(x);
   yield null;
   yield* until(() => !ctx.motor.walking, timeout);
@@ -99,12 +116,21 @@ export function expr(ctx: ActorContext, id: ExpressionId): void {
 }
 
 /** 所有动作共用的收尾：松手、道具归位、表情复原。被打断时同样执行。 */
-function cleanup(ctx: ActorContext): void {
+export function cleanup(ctx: ActorContext): void {
   const { motor, scene } = ctx;
-  for (const prop of Object.values(scene.props)) {
+  for (const prop of scene.allProps()) {
     prop.on = false;
+    prop.aim = null;
+    prop.aimAt = null;
     if (prop.holder) prop.detach();
   }
+  for (const piece of scene.pieces) {
+    piece.squeeze = 1;
+    piece.grinding = null;
+    piece.cutting = null;
+  }
+  scene.gloved.L = false;
+  scene.gloved.R = false;
   motor.releaseHand("L");
   motor.releaseHand("R");
   motor.lockFacing(null);
@@ -123,14 +149,14 @@ function cleanup(ctx: ActorContext): void {
 export function* inspectWithFlashlight(ctx: ActorContext): Script {
   const { motor, scene, effects, rng } = ctx;
   const light = scene.props.flashlight;
-  const stone = scene.props.stone;
-  if (!light.resting) return;
+  const stone = scene.stone;
+  if (!light.resting || !stone || stone.held) return;
   try {
     motor.lockFacing(1);
     expr(ctx, "curious");
     motor.lookAt(stone.point("center"));
     // 站到能舒展手臂打光的位置（离石头约一个半身位），而不是固定坐标。
-    yield* walkTo(ctx, stone.spec.home.x - 78);
+    yield* walkTo(ctx, stone.rest.x - 78);
     yield 0.3;
     motor.lookAt(light.pos);
     yield 0.3;
@@ -160,7 +186,8 @@ export function* inspectWithFlashlight(ctx: ActorContext): Script {
       sweep.x = x;
       yield 0.55;
     }
-    const lucky = rng.chance(0.62);
+    // 反应来自这块料本身的透光（种水、颜色），不是掷骰子。
+    const lucky = appraise(stone.stone).optimism + rng.range(-0.15, 0.15) > 0.15;
     if (lucky) {
       effects.sparkle(stone.point("center"), 4);
       expr(ctx, "happy");
@@ -186,8 +213,8 @@ export function* inspectWithFlashlight(ctx: ActorContext): Script {
 export function* examineWithMagnifier(ctx: ActorContext): Script {
   const { motor, scene, effects } = ctx;
   const lens = scene.props.magnifier;
-  const stone = scene.props.stone;
-  if (!lens.resting) return;
+  const stone = scene.stone;
+  if (!lens.resting || !stone || stone.held) return;
   const lensOffset = (): Vec2 => {
     const l = lens.point("lens");
     return { x: l.x - lens.pos.x, y: l.y - lens.pos.y };
@@ -200,7 +227,7 @@ export function* examineWithMagnifier(ctx: ActorContext): Script {
     if (!(yield* grab(ctx, "R", lens))) return;
     holdLocal(ctx, "R", MAGNIFIER_CARRY);
     motor.lookAt(stone.point("center"));
-    yield* walkTo(ctx, stone.spec.home.x - 46);
+    yield* walkTo(ctx, stone.rest.x - 46);
     // 镜片中心对准石头：手的目标 = 镜片目标 − 镜片相对握点的偏移。
     lens.aim = -0.95;
     const overStone = (): Vec2 => {
@@ -426,9 +453,119 @@ export function* landed(ctx: ActorContext, impact: number): Script {
       expr(ctx, "neutral");
     }
     motor.setMark("sweat", null);
-    yield* walkTo(ctx, LAYOUT.homeX);
-    motor.face(1);
+    if (!ctx.scene.atStall(motor.root.x)) {
+      // 被扔到了摊位外面（全屏）：嘟囔一句，走回摊位。
+      yield* returnToStall(ctx);
+    } else {
+      yield* walkTo(ctx, LAYOUT.homeX);
+      motor.face(1);
+    }
   } finally {
+    cleanup(ctx);
+  }
+}
+
+/**
+ * 从屏幕别处走回摊位（全屏时被扔远了）：沿屏幕地面走到摊位一头，再沿坡走进桌子后面。
+ * 走得远就小跑着赶回去，回到摊位再接着干活或回凳子上坐着。
+ */
+export function* returnToStall(ctx: ActorContext): Script {
+  const { motor, scene, effects } = ctx;
+  if (scene.atStall(motor.root.x)) return;
+  try {
+    const fromLeft = motor.root.x < LAYOUT.minX;
+    const target = fromLeft ? LAYOUT.minX + 14 : LAYOUT.maxX - 14;
+    motor.lookAt(null);
+    motor.face(fromLeft ? 1 : -1);
+    const far = Math.abs(target - motor.root.x) > 120;
+    if (far) {
+      expr(ctx, "annoyed");
+      effects.say({ text: "..." }, 1.1);
+      yield 0.5;
+      motor.pace = 1.7;
+    }
+    expr(ctx, "neutral");
+    yield* walkTo(ctx, target);
+    motor.pace = 1;
+    motor.face(fromLeft ? 1 : -1);
+    yield 0.2;
+  } finally {
+    motor.pace = 1;
+    cleanup(ctx);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 凳子：坐着等客
+// ---------------------------------------------------------------------------
+
+/**
+ * 走到桌子后面的小板凳边，蓄力一跳坐上去，坐稳了再转过来朝着摊子（等客）。
+ * 坐着本身是运动层的状态（不是一段动画）：之后的小动作照常做，要干活时一走路就会先跳下来。
+ */
+export function* goSit(ctx: ActorContext): Script {
+  const { motor, scene } = ctx;
+  if (motor.sitting) return;
+  try {
+    const seat = scene.stoolSeat();
+    const dir = Math.sign(seat.x - motor.root.x) || 1;
+    const stand = seat.x - 13 * dir;
+    motor.lookAt({ x: seat.x, y: seat.y + 8 });
+    yield* walkTo(ctx, stand, 12);
+    if (Math.abs(motor.root.x - stand) > 4) return;
+    motor.face(dir);
+    yield 0.2;
+    motor.kick("squash", 2.2);
+    yield 0.14;
+    motor.sitOn(seat);
+    yield* until(() => motor.seated, 1.2);
+    motor.lookAt(null);
+    yield 0.35;
+    // 坐稳了转过来：朝着摊子和来往的客人。
+    motor.face(-1);
+    motor.legSwing = 0.3;
+    yield 0.4;
+  } finally {
+    cleanup(ctx);
+  }
+}
+
+/** 坐在凳子上晃腿、哼小曲。 */
+export function* swingLegs(ctx: ActorContext): Script {
+  const { motor, rng } = ctx;
+  if (!motor.seated) return;
+  try {
+    expr(ctx, rng.chance(0.5) ? "whistle" : "happy");
+    motor.legSwing = 1;
+    motor.lookAt(add(motor.geometry.head.center, { x: rng.range(-50, 50), y: -40 }));
+    for (let beat = 0; beat < 6; beat += 1) {
+      motor.kick("headTilt", beat % 2 === 0 ? 0.3 : -0.3);
+      motor.kick("squash", beat % 2 === 0 ? 0.6 : -0.4);
+      yield 0.48;
+    }
+  } finally {
+    motor.legSwing = 0.3;
+    cleanup(ctx);
+  }
+}
+
+/** 等客：望望摊子前面、冒个“等客中…”的气泡，再望望另一边。 */
+export function* waitForCustomers(ctx: ActorContext): Script {
+  const { motor, effects, rng } = ctx;
+  if (!motor.seated) return;
+  try {
+    const head = motor.geometry.head.center;
+    motor.lookAt({ x: head.x - rng.range(50, 130), y: head.y + 24 });
+    yield 0.9;
+    effects.say({ sprite: "bubbleWaiting" }, 2.6);
+    motor.legSwing = 0.6;
+    yield 1.6;
+    motor.lookAt({ x: head.x + rng.range(40, 120), y: head.y + 12 });
+    yield 1.1;
+    motor.lookAt(null);
+    yield 0.5;
+  } finally {
+    motor.legSwing = 0.3;
     cleanup(ctx);
   }
 }

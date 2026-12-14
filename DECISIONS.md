@@ -14,3 +14,5 @@
 | `DEC-008` | 穿透机制采用整窗 `setIgnoreCursorEvents` 切换，位置源为后端全局光标轮询；否决 WM_NCHITTEST/HTTRANSPARENT | 已确认，待实机 gate | [ADR-001 §4.1](docs/decisions/ADR-001-window-shell.md) |
 | `DEC-009` | Phase 2 首轮 clip 使用 GSAP + nested SVG animation groups；`AnimationDirector` 只保留一个 active timeline，physics 继续写独立 physics layer | 已实现；正式状态机待 Phase 3 | [ANIMATION_RUNTIME.md](docs/ANIMATION_RUNTIME.md)、[ARCHITECTURE.md §8](docs/ARCHITECTURE.md) |
 | `DEC-010` | 表现力架构改为 Living Rig：姿态向量 + 纯函数几何求解 + 二阶动力学 + 约束（软管肢体、桌沿换层、构造性道具接触）+ 协程动作 + 行为调度，Canvas2D 渲染；桌面窗口入口改为 `living.html`，旧 SVG/GSAP 入口与 Godot 逐帧谱系保留为参考 | 纵切已实现并通过自动化与浏览器验证；桌面实机验收待用户；旧管线去留待用户决定 | [ADR-002](docs/decisions/ADR-002-living-rig.md) |
+| `DEC-011` | 赌石摊营业采用玉料“单次抽样”模型：打灯、擦窗、切面、成品都是同一内部场的查询；13 个结果分支与 19 个配方是数据，工序是通用协程，营业由场景状态调度，打断后靠可重入收尾恢复 | 已实现并通过自动化与浏览器验证；用户 2026-12-13 目检认可 | [ADR-003](docs/decisions/ADR-003-jade-business.md) |
+| `DEC-012` | Living Rig 窗口改为铺满显示器工作区的全屏透明窗口（穿透机制沿用 DEC-008）：固定缩放、摊位贴任务栏并可左右拖动、屏幕地面 + 坡道、按整个身体算墙和天花板、画布只覆盖有内容的区域；坐是运动层的一种支撑方式；手的桌前/桌后层级由动作声明，整件越过桌沿才换层；腿的膝盖按身体实际前方朝嘴的一侧弯 | 已实现并通过自动化、浏览器与调试版实机检查；真实鼠标手感、DPI、多显示器待用户 | [ADR-004](docs/decisions/ADR-004-fullscreen-window-and-seat.md) |

@@ -1,9 +1,43 @@
 # FlorkPet Checkpoint
 
 > 更新日期：2026-12-13
-> 当前续接状态：`TASK-ARCH-LIVING-001` 已完成——表现力架构改为 Living Rig（参数化程序动画），纵切位于 `src/living/`，桌面窗口入口已改为 `living.html`；下一步是用户实机验收（`TASK-ARCH-LIVING-002`）和旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
+> 当前续接状态：`TASK-LIVING-JADE-008`、`TASK-LIVING-SEAT-001`、`TASK-LIVING-SCREEN-001` 已完成——切割机掏出时的图层、坐凳等客、全屏透明窗口（ADR-004）；赌石摊营业已经用户目检认可（`TASK-LIVING-JADE-007`）。下一步是用户实机手感验收（`TASK-ARCH-LIVING-002`）、可选的降帧节能（`TASK-LIVING-PERF-001`），以及旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
 
-## 最近完成点：`TASK-ARCH-LIVING-001`（2026-12-13）
+## 最近完成点：`TASK-LIVING-JADE-008`、`TASK-LIVING-SEAT-001`、`TASK-LIVING-SCREEN-001`（2026-12-13）
+
+- 决策：[ADR-004](docs/decisions/ADR-004-fullscreen-window-and-seat.md)（DEC-012）。用户已目检认可赌石摊营业（`TASK-LIVING-JADE-007` 关闭），本轮按其反馈修切割机图层、加坐凳等客、把窗口改成全屏透明。原始美术目录、资产包 PNG（凳子 `small_stool.png` 只读引用）、`references/AI-Live-Overflow` 均未修改。
+- 代码：
+  - 新增 `src/living/render/follow-canvas.ts`（画布只覆盖有内容的区域）；测试新增 `tests/living/stool.test.ts`（4 项）、`tests/living/screen.test.ts`（7 项）、`tests/living/follow-canvas.test.ts`（5 项），`jade-business.test.ts` 加切割机图层 1 项。
+  - `src-tauri/src/lib.rs`：新增并注册命令 `fit_to_work_area`（窗口铺满所在显示器的工作区）。
+  - `motor.ts`：坐姿支撑（`seatAt`/`sitOn`/`getUp`/`stepHop`、腿悬空摆动）、手目标的 `layer`、步速 `pace`、整体平移 `shiftX`、`maxThrow`、`edges`（按整个身体算墙和天花板）、不瞬移的坡道落地。
+  - `stall-scene.ts`：凳子布局与 `stoolSeat`/`hitStool`；换层规则 `heldBox`/`clearOfTable`/`routeHand`；`screen`、`floorAt` 坡道、`atStall`、实时 `environment()`；导出 `FRONT_FLOOR_Y`/`STALL_SPAN`。
+  - `action-library.ts`：`goSit`/`swingLegs`/`waitForCustomers`/`returnToStall`；`holdLocal`/`reach`/`grab` 的层级参数；`walkTo` 超时按距离放宽。`jade-actions.ts`：掏/收切割机、托盘、换料声明层级；`SHOW_WAIT`。
+  - `brain.ts`：开张坐着、营业间隙回凳子等客、起身干活、打瞌睡条件、不在摊位就回摊。
+  - `compositor.ts` / `character-painter.ts`：画凳子与 `legHalo`；`contentBounds`；影子与调试地面线用 `floorAt`。
+  - `living-app.ts`：铺满工作区并每 2 s 复查、固定缩放 2.6、摊位位置（`localStorage["florkpet.living.stall"]`）与拖动、跟随画布、整窗指针事件（含 `lostpointercapture`）、`renderFrame`、`focus`/`unfocus` 整画布调试视图。
+  - `dev-panel.ts` + `living.css`：开发面板可收起并记住；`assets.ts`：凳子贴图。
+- 证据：`npx tsc --noEmit` 通过；`npx vitest run` 17 个文件 129/129；`pnpm build`、`cargo check`、`cargo build`（debug）通过；浏览器 1600×900 逐段核对（坐凳循环、满屏抛、远处落地后回摊、拖桌子、真实鼠标拖动后刷新位置保持）；调试版实机核对（1920×1032 工作区、60 fps、穿透、画布跟随、控制台与日志无错误、资源占用实测，见 ADR-004 §4）。调试实例用完已关闭。
+- 实机调试方法（不要重新摸索）：Vite 在 1420 运行时于 `src-tauri` 执行 `cargo build`，以环境变量 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` 启动 `src-tauri/target/debug/florkpet.exe`；`http://127.0.0.1:9333/json` 取页面 websocket，用 Node 的全局 `WebSocket` 发 CDP：`Runtime.evaluate`、`Page.captureScreenshot`、`Performance.getMetrics`；`Runtime.enable` + `Log.enable` 会回放已有的控制台消息。窗口铺满桌面后用户可能正在用真鼠标玩：只做只读采样，不注入输入。用完按 PID 关掉调试实例（它开着调试端口）。
+- 不要重复的工作：换层规则、坐姿支撑、按整个身体撞墙撞顶、坡道不瞬移、拎着时画布只扩不缩都已有测试；不要退回“按根点算墙”“按目标位置推断层级”。
+- 追加 `TASK-LIVING-LEGS-001`（同日，用户反馈走路时膝盖朝后）：腿的弯曲侧改由 `CharacterMotor.kneeSide` 按身体实际前方（面朝 + 整体旋转）带滞回选择，站、走、坐、跳、拎着、倒挂都朝嘴的一侧；`restPose` 用 `kneeBend(facing)`。新增 `tests/living/knees.test.ts`（6 项）：旧规则下全部失败，只取 `-mirror` 时倒挂失败。证据：tsc 通过；vitest 18 个文件 135/135；`pnpm build` 通过；浏览器接触印样核对走路、坐凳、倒挂。见 ADR-004 §6。
+- 提交：赌石摊营业（ADR-003）、本轮三项（ADR-004）与膝盖修正已应用户要求一并提交到 `prototype/physics-feel`（未推送，提交号见 `git log`）。
+- 尚未做：真实鼠标手感、125%/150% DPI、多显示器（`TASK-ARCH-LIVING-002`）；降帧节能（`TASK-LIVING-PERF-001`）。
+
+## 历史续接点：`TASK-LIVING-JADE-001`～`006`（2026-12-13）
+
+- 决策：[ADR-003](docs/decisions/ADR-003-jade-business.md)（DEC-011）。设计依据为正式仓库 J0/J1/J4 文档；正式仓库、原始美术目录、`references/AI-Live-Overflow` 均未修改。
+- 代码：
+  - 新增 `src/living/jade/`：分支与配方目录（`catalog.ts`）、玉料单次抽样与读数（`material.ts`）、多边形切分（`geometry.ts`）、工件/切面/取料留洞（`piece.ts`）、成品形状（`products.ts`）、材质栅格化（`texture.ts`）、程序化绘制（`jade-painter.ts`）。
+  - 新增 `src/living/motion/jade-actions.ts`：看石、擦窗、切石（4 种切法）、22 种工序、展示、清扫/敲解、换料、营业调度 `nextBusinessStep`、可重入收尾 `settleCut`。
+  - 新增 `src/living/devtools/jade-gallery.ts`（`living.html?jade` 图鉴）、`src/living/devtools/contact-sheet.ts`（开发用接触印样 `__living.sheet`）。
+  - 修改：`motor.ts`（弯腰改为查表几何求解；世界钉点目标的 `pinned` 标记）、`action-library.ts`（`place` 放完放手、`walkTo` 先放开空手钉点、`cleanup` 复位）、`props.ts`（实例握点 `regrip`、`restFor`、`flipHeld`）、`stall-scene.ts`（布局、工具、`WorkState`、`forced`）、`effects.ts`（喷水/火花/碎屑/飘浮贴图、工件气泡）、`compositor.ts`（工件与托座分层、切割机托槽前沿）、`images.ts`（只等 `onload`）、`brain.ts`（营业调度、展示计时）、`dev-panel.ts`、`living-app.ts`（`?stone=` 固定分支、`advance`/`focus` 调试、营业读数）、`main.ts`、`assets.ts`。
+  - 测试：新增 `tests/living/jade-business.test.ts`（26 项）；`living-rig.test.ts` 改一处（`scene.stone`）。临时探针 `jade-probe.test.ts` 与打断探针已删除。
+- 证据：`npx tsc --noEmit` 通过；`npx vitest run` 14 个文件 112/112 通过；`pnpm build` 通过；浏览器固定步长推进 + 接触印样逐工序目检（看石、擦窗、5 种分支的切法与开面反应、19 个配方的关键工序与成品特写、废料清扫、裂料敲解）；无人干预营业 15 分钟完成 3 单半。
+- 浏览器调试方法（不要重新摸索）：`living.html?stone=<分支ID>&still&nodev`；控制台 `__living.brain.perform("jadeCut")`、`__living.advance(秒)` 冻结实时循环并按固定步长推进、`__living.focus(x, y, 倍数)`、`__living.sheet.snap(标签, x, y, 倍数)` / `.show(列数, 起始, 张数)`；配方可在切开后写 `__living.scene.work.recipe = "rcp_..."` 强制。浏览器面板隐藏时页面计时器被节流，先显示面板。
+- 不要重复的工作：弯腰求解、托盘单手展示、取料留洞、画线衬底、`settleCut` 打断恢复、`craftStep` 不依赖主料、展示计时都已修好并有测试或截图证据，不要回退。
+- 尚未做：用户目检（`TASK-LIVING-JADE-007`）；音效；雕件细节；本轮代码未提交（用户未要求提交）。
+
+## 历史续接点：`TASK-ARCH-LIVING-001`（2026-12-13）
 
 - 决策与诊断：[ADR-002](docs/decisions/ADR-002-living-rig.md)（DEC-010）。
 - 代码（全部为新增文件，未覆盖任何既有未提交代码）：

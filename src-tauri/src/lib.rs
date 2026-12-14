@@ -89,6 +89,38 @@ fn save_scene_layout(app: tauri::AppHandle, layout: serde_json::Value) -> Result
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// 全屏透明（ADR-004）：让调用它的窗口铺满所在显示器的工作区（不含任务栏）。
+///
+/// 只铺工作区而不盖住任务栏：任务栏上沿就是桌宠的“地面”，也不会被系统当成全屏应用。
+/// 已经铺好时什么都不做，前端可以定期调用它来跟上分辨率、缩放和任务栏的变化。
+/// 返回是否改动了窗口。
+#[tauri::command]
+fn fit_to_work_area(window: tauri::WebviewWindow) -> Result<bool, String> {
+    let monitor = match window.current_monitor().map_err(|error| error.to_string())? {
+        Some(monitor) => monitor,
+        None => window
+            .primary_monitor()
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| "no monitor".to_string())?,
+    };
+    let area = monitor.work_area();
+    let (x, y) = (area.position.x, area.position.y);
+    let (width, height) = (area.size.width, area.size.height);
+
+    let position = window.outer_position().map_err(|error| error.to_string())?;
+    let size = window.inner_size().map_err(|error| error.to_string())?;
+    if position.x == x && position.y == y && size.width == width && size.height == height {
+        return Ok(false);
+    }
+    window
+        .set_position(tauri::PhysicalPosition::new(x, y))
+        .map_err(|error| error.to_string())?;
+    window
+        .set_size(tauri::PhysicalSize::new(width, height))
+        .map_err(|error| error.to_string())?;
+    Ok(true)
+}
+
 /// 窗口无边框且 `skipTaskbar`，托盘菜单是唯一可靠的退出入口（ADR-001 E-01/E-02）。
 fn install_tray(app: &AppHandle) -> tauri::Result<()> {
     let exit_item = MenuItem::with_id(app, TRAY_EXIT_ID, "退出 FlorkPet", true, None::<&str>)?;
@@ -176,7 +208,8 @@ pub fn run() {
             load_rig_calibration,
             save_rig_calibration,
             load_scene_layout,
-            save_scene_layout
+            save_scene_layout,
+            fit_to_work_area
         ])
         .setup(|app| {
             install_tray(app.handle())?;

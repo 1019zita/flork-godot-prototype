@@ -94,8 +94,17 @@ export function restPose(root: Vec2 = { x: 0, y: 0 }, facing = 1, scale = 1): Po
     armBend: { L: -1, R: 1 },
     feet: { L: restFootWorld("L", root, facing, scale), R: restFootWorld("R", root, facing, scale) },
     footAngle: { L: facing >= 0 ? 0 : Math.PI, R: facing >= 0 ? 0 : Math.PI },
-    legBend: { L: 1, R: 1 },
+    legBend: { L: kneeBend(facing), R: kneeBend(facing) },
   };
+}
+
+/**
+ * 直立、腿朝下时的弯曲侧：膝盖朝嘴所在的一侧（面朝方向）鼓起，像人的膝盖。
+ * `solveHose` 让弧线鼓向 perp(髋→脚)·sign(bend)；腿朝下时 perp 指向身后，所以取 `-mirror`。
+ * 运动层（`CharacterMotor.kneeSide`）按身体实际的前方逐帧选择，这里只给静止姿态用。
+ */
+export function kneeBend(mirror: number): number {
+  return mirror < 0 ? 1 : -1;
 }
 
 export function clonePose(p: Pose): Pose {

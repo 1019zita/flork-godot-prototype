@@ -1,4 +1,5 @@
 import { mountExpressionGallery } from "./devtools/expression-gallery";
+import { mountJadeGallery } from "./devtools/jade-gallery";
 
 function showFatal(error: unknown): void {
   console.error("[living] startup failed", error);
@@ -13,6 +14,12 @@ window.addEventListener("DOMContentLoaded", () => {
   const host = document.querySelector<HTMLElement>("#living-host");
   if (!host) return;
   const params = new URLSearchParams(location.search);
+  if (params.has("jade")) {
+    document.body.classList.add("gallery");
+    host.style.position = "static";
+    mountJadeGallery(host);
+    return;
+  }
   if (params.has("gallery")) {
     document.body.classList.add("gallery");
     host.style.position = "static";

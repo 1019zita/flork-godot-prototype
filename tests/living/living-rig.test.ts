@@ -238,7 +238,7 @@ describe("actions are arrival-driven and keep contact by construction", () => {
         }
         holders.set(prop.spec.id, prop.holder);
       }
-      if (w.scene.props.stone.glow.y > 0.5) log.glowed = true;
+      if (w.scene.stone!.glow.y > 0.5) log.glowed = true;
       for (const side of SIDES) {
         if (w.scene.handOver[side] !== over[side]) {
           log.layerSwitchY.push(w.motor.handEnd(side).y);
