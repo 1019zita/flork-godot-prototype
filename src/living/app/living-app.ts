@@ -6,8 +6,9 @@ import { ContactSheet } from "../devtools/contact-sheet";
 import { DevPanel } from "../devtools/dev-panel";
 import type { ActorContext } from "../motion/action-library";
 import { CharacterMotor } from "../motion/motor";
-import { Compositor, type View } from "../render/compositor";
+import { Compositor, type Frame, type View } from "../render/compositor";
 import { FollowRect, type PixelRect } from "../render/follow-canvas";
+import { VisualSampler } from "../render/visual-signature";
 import { SpriteStore, spriteHit } from "../render/images";
 import { GROUND_OFFSET, SIDES } from "../rig/flork-model";
 import { LIVING_SPRITES } from "../scene/assets";
@@ -19,6 +20,7 @@ import { BrowserWindowShell } from "../../shell/window/browser-window-shell";
 import { PassthroughController } from "../../shell/window/passthrough-controller";
 import { TauriWindowShell } from "../../shell/window/tauri-window-shell";
 import type { WindowShell } from "../../shell/window/window-shell";
+import { FramePacer, pacingEpsilon } from "./frame-pacer";
 
 /** 固定步长：120 Hz。渲染频率与模拟解耦，慢放/掉帧都不改变运动结果。 */
 const STEP = 1 / 120;
@@ -31,8 +33,12 @@ const STALL_MARGIN = 12;
 const STALL_KEY = "florkpet.living.stall";
 /** 每隔多久核对一次窗口是否还铺满工作区（分辨率、缩放、任务栏变化）。 */
 const REFIT_MS = 2000;
+/** 省电节拍（画面静止或只在慢慢漂移时）：用定时器推进模拟，不订阅显示器刷新。 */
+const CALM_TICK_MS = 1000 / 60;
 
 type PointerTarget = "flork" | "table" | "none";
+
+const sameRect = (a: PixelRect, b: PixelRect): boolean => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
 interface PointerState {
   id: number;
@@ -85,7 +91,17 @@ export class LivingApp {
   private cursorSampleAt = 0;
   private cursorSpeed = 0;
   private pointer: PointerState | null = null;
-  private fps = 0;
+
+  /** 呈现节拍（ADR-005）：模拟照常 120 Hz，画面只在看得出变化时才重画。 */
+  private readonly pacer = new FramePacer();
+  private readonly visual = new VisualSampler();
+  /** 关掉即回到旧行为（每拍都画、始终跟显示器刷新），用于对比观感与实测占用。 */
+  pacingEnabled = true;
+  /** 省电节拍的间隔（毫秒）。 */
+  calmTickMs = CALM_TICK_MS;
+  private live = true;
+  private pending: { kind: "raf" | "timer"; id: number } | null = null;
+  private readonly pace = { since: 0, ticks: 0, presents: 0, tps: 0, pps: 0 };
 
   constructor(private readonly host: HTMLElement) {}
 
@@ -174,6 +190,7 @@ export class LivingApp {
             set: (v) => (this.compositor.painter.style.boil = v ? 0.16 : 0),
           },
           { label: "慢放 ¼", get: () => this.slowmo < 1, set: (v) => (this.slowmo = v ? 0.25 : 1) },
+          { label: "省电节拍", get: () => this.pacingEnabled, set: (v) => (this.pacingEnabled = v) },
         ],
         readout: () => this.readout(),
       });
@@ -182,51 +199,133 @@ export class LivingApp {
     if (import.meta.env.DEV) (window as unknown as { __living: LivingApp }).__living = this;
 
     this.last = performance.now();
-    requestAnimationFrame(this.frame);
+    this.pace.since = this.last;
+    this.schedule();
   }
 
   // ------------------------------------------------------------------
   // 主循环
   // ------------------------------------------------------------------
 
-  private readonly frame = (now: number): void => {
+  /**
+   * 一拍：按真实时间推进固定步长模拟，再由节拍器决定画不画。
+   * 有动静时由显示器刷新驱动（rAF，和以前一样逐帧顺滑）；画面静止或只在慢慢漂移时改由定时器驱动，
+   * 不再每帧订阅 vsync——实测每呈现一帧的固定开销才是常驻 CPU 的大头（ADR-005）。
+   */
+  private tick(now: number): void {
     const real = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
     this.last = now;
-    if (real > 0) this.fps += (1 / real - this.fps) * 0.05;
     this.acc += real * this.slowmo;
     while (this.acc >= STEP) {
       this.step(STEP);
       this.acc -= STEP;
     }
-    this.renderFrame(real);
+    const presented = this.present(real, now);
+    this.countPace(now, presented);
     this.panel?.update(now);
-    requestAnimationFrame(this.frame);
+    this.schedule();
+  }
+
+  private readonly onAnimationFrame = (now: number): void => {
+    this.pending = null;
+    this.tick(now);
   };
 
+  private readonly onTimer = (): void => {
+    this.pending = null;
+    this.tick(performance.now());
+  };
+
+  /** 预约下一拍：任何时刻只挂一个回调（rAF 或定时器二选一）。 */
+  private schedule(): void {
+    if (this.pending) return;
+    this.pending = this.live
+      ? { kind: "raf", id: requestAnimationFrame(this.onAnimationFrame) }
+      : { kind: "timer", id: window.setTimeout(this.onTimer, this.calmTickMs) };
+  }
+
+  /** 采样画面签名，问节拍器这一拍要不要画；要画就画。返回是否画了。 */
+  private present(dt: number, nowMs: number): boolean {
+    const frame = this.frameState();
+    const rect = this.layoutRect(frame, dt);
+    if (!this.pacingEnabled) {
+      this.live = true;
+      this.placeCanvas(rect);
+      this.compositor.render(this.focusView ?? this.canvasView(), frame);
+      this.pacer.reset();
+      return true;
+    }
+    const view = this.focusView ?? this.view;
+    const style = this.compositor.painter.style;
+    const pixel = this.compositor.style === "pixel";
+    this.visual.sample(frame, view, { pointer: this.pointer !== null, focus: this.focusView !== null, style: this.compositor.style, boil: style.boil });
+    const boilPx = pixel ? 0 : style.boil * this.motor.geometry.head.scale * view.scale;
+    const decision = this.pacer.decide(
+      {
+        now: nowMs / 1000,
+        boilFrame: Math.floor(this.time * style.boilFps),
+        urgent: this.focusView ? "focus" : this.visual.urgent,
+        key: this.visual.key,
+        values: this.visual.values,
+        count: this.visual.count,
+        epsilon: pacingEpsilon(boilPx),
+      },
+      // 画布要挪位置或改尺寸：改尺寸会清空画布，挪位置不重画会错位，都必须这一拍画。
+      !sameRect(rect, this.canvasRect),
+    );
+    this.live = decision.live;
+    if (!decision.present) return false;
+    this.placeCanvas(rect);
+    this.compositor.render(this.focusView ?? this.canvasView(), frame);
+    return true;
+  }
+
+  private countPace(nowMs: number, presented: boolean): void {
+    const p = this.pace;
+    p.ticks += 1;
+    if (presented) p.presents += 1;
+    const span = nowMs - p.since;
+    if (span < 1000) return;
+    p.tps = (p.ticks * 1000) / span;
+    p.pps = (p.presents * 1000) / span;
+    p.ticks = 0;
+    p.presents = 0;
+    p.since = nowMs;
+  }
+
+  /** 节拍状态（调试/实测用）：是否跟着显示器刷新、每秒拍数、每秒呈现数。 */
+  get pacing(): { live: boolean; ticksPerSecond: number; presentsPerSecond: number } {
+    return { live: this.live, ticksPerSecond: this.pace.tps, presentsPerSecond: this.pace.pps };
+  }
+
+  private frameState(): Frame {
+    return { motor: this.motor, scene: this.scene, effects: this.effects, time: this.time, debug: this.debug };
+  }
+
+  /** 本拍画布该铺在哪里（设备像素）：只铺在有内容的地方（摊位 + 角色 + 特效），跟着内容长大、回落。 */
+  private layoutRect(frame: Frame, dt: number): PixelRect {
+    if (this.focusView) return this.fullRect();
+    const v = this.view;
+    const b = this.compositor.contentBounds(frame);
+    const k = v.scale * v.dpr;
+    return this.follow.update(
+      { x0: b.x0 * k + v.ox * v.dpr, y0: b.y0 * k + v.oy * v.dpr, x1: b.x1 * k + v.ox * v.dpr, y1: b.y1 * k + v.oy * v.dpr },
+      v.width * v.dpr,
+      v.height * v.dpr,
+      dt,
+      this.motor.mode === "ground",
+    );
+  }
+
   /**
-   * 渲染一帧（实时循环每帧调用；调试时也可在控制台直接调用，窗口在后台时 rAF 会被节流）。
+   * 立刻渲染一帧（调试时可在控制台直接调用；实时循环走 `tick`，由节拍器决定画不画）。
    * `dt` 只用于画布范围的收缩滞回。
    */
   renderFrame(dt: number): void {
-    const frame = { motor: this.motor, scene: this.scene, effects: this.effects, time: this.time, debug: this.debug };
-    if (this.focusView) {
-      this.placeCanvas(this.fullRect());
-      this.compositor.render(this.focusView, frame);
-    } else {
-      // 画布只铺在本帧有内容的地方（摊位 + 角色 + 特效），跟着内容长大、回落。
-      const v = this.view;
-      const b = this.compositor.contentBounds(frame);
-      const k = v.scale * v.dpr;
-      const rect = this.follow.update(
-        { x0: b.x0 * k + v.ox * v.dpr, y0: b.y0 * k + v.oy * v.dpr, x1: b.x1 * k + v.ox * v.dpr, y1: b.y1 * k + v.oy * v.dpr },
-        v.width * v.dpr,
-        v.height * v.dpr,
-        dt,
-        this.motor.mode === "ground",
-      );
-      this.placeCanvas(rect);
-      this.compositor.render(this.canvasView(), frame);
-    }
+    const frame = this.frameState();
+    this.placeCanvas(this.layoutRect(frame, dt));
+    this.compositor.render(this.focusView ?? this.canvasView(), frame);
+    this.pacer.reset();
   }
 
   /** 画布所在位置上的渲染视图（世界 → 画布 CSS 像素）。 */
@@ -296,6 +395,7 @@ export class LivingApp {
       this.placeCanvas(this.fullRect());
       const view = this.focusView ?? this.view;
       this.compositor.render(view, { motor: this.motor, scene: this.scene, effects: this.effects, time: this.time, debug: false });
+      this.pacer.reset();
     },
   });
 
@@ -536,7 +636,7 @@ export class LivingApp {
     const r = m.handError("R");
     const l = m.handError("L");
     return [
-      `fps ${this.fps.toFixed(0)}  step 120Hz  ×${this.slowmo}`,
+      `画 ${this.pace.pps.toFixed(0)}/s  拍 ${this.pace.tps.toFixed(0)}/s  ${this.live ? "实时" : "省电"}  step 120Hz ×${this.slowmo}`,
       `state ${this.brain.state}  mode ${m.mode}`,
       `expr ${m.expression.id}  facing ${m.channel("facing").toFixed(2)}`,
       `root ${m.root.x.toFixed(1)}, ${m.root.y.toFixed(1)}  rot ${m.rot.toFixed(2)}`,

@@ -1,9 +1,25 @@
 # FlorkPet Checkpoint
 
-> 更新日期：2026-12-13
-> 当前续接状态：`TASK-LIVING-JADE-008`、`TASK-LIVING-SEAT-001`、`TASK-LIVING-SCREEN-001` 已完成——切割机掏出时的图层、坐凳等客、全屏透明窗口（ADR-004）；赌石摊营业已经用户目检认可（`TASK-LIVING-JADE-007`）。下一步是用户实机手感验收（`TASK-ARCH-LIVING-002`）、可选的降帧节能（`TASK-LIVING-PERF-001`），以及旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
+> 更新日期：2026-12-14
+> 当前续接状态：`TASK-LIVING-PERF-001` 已完成——呈现改为按画面变化节拍（ADR-005），坐着时常驻 CPU 约减半，已应用户要求提交到 `prototype/physics-feel`（未推送）。下一步是用户实机手感验收（`TASK-ARCH-LIVING-002`，可顺带用开发面板“省电节拍”开关目检观感）、是否接受观感变化以继续降占用（`TASK-LIVING-PERF-002`），以及旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
 
-## 最近完成点：`TASK-LIVING-JADE-008`、`TASK-LIVING-SEAT-001`、`TASK-LIVING-SCREEN-001`（2026-12-13）
+## 最近完成点：`TASK-LIVING-PERF-001`（2026-12-14）
+
+- 决策：[ADR-005](docs/decisions/ADR-005-frame-pacing.md)（DEC-013）。用户选择在本会话做“降低桌宠常驻 CPU：静止时降帧”。原始美术目录、资产包 PNG、`references/AI-Live-Overflow` 均未修改。
+- 代码：
+  - 新增 `src/living/app/frame-pacer.ts`（节拍规则，纯函数）、`src/living/render/visual-signature.ts`（画面签名）。
+  - `src/living/app/living-app.ts` 的主循环改为 `tick → present → schedule`：模拟照常 120 Hz，呈现由节拍器决定；动起来用 rAF，其余用 60 Hz 定时器，只挂一个回调。
+  - 开发面板加“省电节拍”开关（`pacingEnabled`），读数行改为“画 N/s 拍 N/s 实时/省电”。
+  - 测试新增 `tests/living/frame-pacer.test.ts`（11 项）和 `tests/living/support/recording-canvas.ts`（逐笔录像的假 Canvas，用于等价性检查）。
+- 证据：
+  - `npx tsc --noEmit` 通过；`npx vitest run` 19 个文件 146/146；`pnpm build` 通过。
+  - 额外浸泡 5 种子 × 300 s 自主生活，被跳过帧的偏差最大 0.749 px（ε = 0.75），0 违例。
+  - 调试版实机同会话交替 A/B：坐着节拍开 12.9 / 16.4 / 15.2%，关 40.1 / 34.0 / 32.8%；营业约省 20%；打瞌睡仍 60 fps（29.8% vs 34.8%）；控制台无错误。调试实例用完已关闭。
+- 不要重复：改前基线、每帧固定开销、画布/窗口大小、软件画布、`desynchronized` 的 A/B 都已测过（ADR-005 §1），不必再测；“实时保持”和省电拍间隔的组合差别在噪声内。
+- 提交：已应用户要求提交到 `prototype/physics-feel`（未推送，提交号见 `git log`）。
+- 尚未做：人眼 A/B 观感（浏览器预览面板这次不出帧，没能核对）；10% 目标需要改观感（`TASK-LIVING-PERF-002`，待用户决定）。
+
+## 上一完成点：`TASK-LIVING-JADE-008`、`TASK-LIVING-SEAT-001`、`TASK-LIVING-SCREEN-001`（2026-12-13）
 
 - 决策：[ADR-004](docs/decisions/ADR-004-fullscreen-window-and-seat.md)（DEC-012）。用户已目检认可赌石摊营业（`TASK-LIVING-JADE-007` 关闭），本轮按其反馈修切割机图层、加坐凳等客、把窗口改成全屏透明。原始美术目录、资产包 PNG（凳子 `small_stool.png` 只读引用）、`references/AI-Live-Overflow` 均未修改。
 - 代码：
