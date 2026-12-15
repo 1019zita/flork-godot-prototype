@@ -1,0 +1,1007 @@
+{
+  "id": "cleaning_stall",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "base_fps": 8,
+  "frame_count": 38,
+  "total_duration_ms": 5135,
+  "frame_hashes": {
+    "F001": "1f280695507178da6cddae973af09c9099755a08838461e2e80474d2f625dfb7",
+    "F002": "d2626ae4ac4d2f7a21f8479424802ecf6d8a3dc3d856ffd94ba82e6d31f33d77",
+    "F003": "941c897a3557b48af4c7eb4a9545c2546cbc191ceeb4d728a5b1a0059431b221",
+    "F004": "fe765a36c32258dbf4957131d717d321818a114041d0742f10438a26ead9a41a",
+    "F005": "a5877ad1c43b8767e4e8faff7ecefdacdc7d327b508d8d3ad00e85fc006d12e2",
+    "F006": "57661eea36c290771d30e61d44353e0dbd38e09f771703775f8d2864004df1a5",
+    "F007": "c859b41e5a3d69f25946e38434e239a70ff290381ab98bb8277aa7bb23b3999d",
+    "F008": "8b46fa285e7f9b89025d0f4ed3eaf022c8faddc328d4253b3518270bb450e4ae",
+    "F009": "594a34c76e76bed6469d207d84f42dbb3da676dc8dd8cb22f3dd8d393dffd358",
+    "F010": "8ea29752a23fb4e4269c53051a1f0393c5225c4621914783389c2cae774dc97b",
+    "F011": "feea82ea2a6d90eaec82cefb783ab5713ace8102dc21731c582b4ed43cbabf43",
+    "F012": "76b9072472f30ecf4cfa234a9ffb3333383b73860be7ee7a084c1c1082ac99c4",
+    "F013": "b0c4d28f57839c1bb58c7ba69237a61e60be704b91442cb39c54006a1e6ed010",
+    "F014": "1c8028c5c644f153dfebf48a4ed18488babea8a03046a49d5f4541c9ae285b51",
+    "F015": "56ff0b8b5559afd7333534b910cef00e6a9eb6b7ea2d3ff2ed3d0fb64caf38c4",
+    "F016": "a2fc7b89e55eb3210d51be5a878daf3711487143b2858ca1aa037db02f9f44e5",
+    "F017": "9642c3a798abd4e59b3e5db881e7c914a7c9c368e54324e6c271c3b63a2750ad",
+    "F018": "c500cecfa67aa49d74fd88d0497df3c4f944bb985eabf3ae96ab56482c5d479a",
+    "F019": "cbb83fb74698192325396b161a6331d5c938eb1c37eebc7502897295ce243b4e",
+    "F020": "fde2e7779a17e70209f51496efc9483571ad17cf752525f62b6f524a1a18f238",
+    "F021": "ddf0c76284954bb60b8cd6a8553d928c16b8c42027dcb912807444e882d52db8",
+    "F022": "154e81a5c5670172ffb3dabe8d9c855c40f959fe4e5a6634b5e9c38c17b819f9",
+    "F023": "7191ded95a75f60b318f194714da1061890c72b662292535e7e4a78cb9239e57",
+    "F024": "9b4494d708861ac153f9867e09db91219240ec959b1a9dccb77cf50c991c1cd4",
+    "F025": "f4832f83d38034a1c491972a0d56a93a2486075de3450a8cb07e26177a8b9853",
+    "F026": "cbfc9dc39baf00dbeac6386365d39617030089380708003f03d7f94a4c5d2bcf",
+    "F027": "2af9e5a2f30f7b82914c437282437d2c38864e71bfa09772b8e0821ab4fe8d12",
+    "F028": "2aff9cdc64de59d16248599298e06a8c5c83bb040e2f2602df07cc7fec13b7fd",
+    "F029": "cdbf6fad82e02f330da8a114f73159f8c7496c063420015ccd50aa61797e4a99",
+    "F030": "0e0303267444fd3350568be400117edf1e79b0706943d39263a04811564859ab",
+    "F031": "a5bca45395ebe9ec5629a18314b50b2ef2974b451e6372cbb1a81d6bf2530846",
+    "F032": "adbc6b272f56e7c9a3d4e122fdc79b8ab6afc746bd108fa4b9809a06f5e1653d",
+    "F033": "9fb57ab695c6b0682c1699e8f268e1007db3c69c82ea16ffeaa3c601a7cb9a98",
+    "F034": "989962620bae2216316620b11c9cdc1188fa60ebcde04d8474f18b4edc82bd15",
+    "F035": "483ba1b829fe59dcbeda9c4fff0c928ce873f393023716a48c7ce81cb028aa73",
+    "F036": "0b02c59c8db56c3abc5a52db4732e127baea09af387591f6c274fe050a8bce9b",
+    "F037": "3df4c57861a3cdcb01702ce2746881dbbae2db36050b612b385aaed4ccfc0d78",
+    "F038": "3df4c57861a3cdcb01702ce2746881dbbae2db36050b612b385aaed4ccfc0d78"
+  },
+  "frames": [
+    {
+      "fid": "F001",
+      "phase": "action_start",
+      "face": "glance_desk",
+      "glove_state": "stowed",
+      "waste_state": "on_table",
+      "glove_layer": "none",
+      "waste_layer": "table",
+      "glove": null,
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F002",
+      "phase": "draw_glove",
+      "face": "neutral",
+      "glove_state": "drawing",
+      "waste_state": "on_table",
+      "glove_layer": "rear",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          299,
+          104
+        ],
+        "deg": 0.0,
+        "cuff_abs": [
+          318,
+          134
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F003",
+      "phase": "draw_glove",
+      "face": "neutral",
+      "glove_state": "drawing",
+      "waste_state": "on_table",
+      "glove_layer": "rear",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          299,
+          90
+        ],
+        "deg": 0.0,
+        "cuff_abs": [
+          318,
+          120
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F004",
+      "phase": "draw_glove",
+      "face": "neutral",
+      "glove_state": "drawing",
+      "waste_state": "on_table",
+      "glove_layer": "rear",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          299,
+          78
+        ],
+        "deg": 0.0,
+        "cuff_abs": [
+          318,
+          108
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F005",
+      "phase": "don_glove",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "on_table",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          283,
+          81
+        ],
+        "deg": 12.0,
+        "cuff_abs": [
+          308,
+          114
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F006",
+      "phase": "don_glove",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "on_table",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          271,
+          78
+        ],
+        "deg": 18.0,
+        "cuff_abs": [
+          298,
+          112
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F007",
+      "phase": "don_glove",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "on_table",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          264,
+          79
+        ],
+        "deg": 24.0,
+        "cuff_abs": [
+          294,
+          114
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F008",
+      "phase": "reach_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "on_table",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          282,
+          91
+        ],
+        "deg": 42.0,
+        "cuff_abs": [
+          316,
+          126
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F009",
+      "phase": "reach_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "on_table",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          289,
+          103
+        ],
+        "deg": 60.0,
+        "cuff_abs": [
+          324,
+          134
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F010",
+      "phase": "contact_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "on_table",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          286,
+          111
+        ],
+        "deg": 72.0,
+        "cuff_abs": [
+          320,
+          138
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F011",
+      "phase": "contact_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "on_table",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          281,
+          114
+        ],
+        "deg": 78.0,
+        "cuff_abs": [
+          315,
+          138
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F012",
+      "phase": "sweep_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "sweeping",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          281,
+          113
+        ],
+        "deg": 76.0,
+        "cuff_abs": [
+          315,
+          138
+        ]
+      },
+      "dud_pos": [
+        196,
+        108
+      ],
+      "debris_pos": [
+        268,
+        122
+      ]
+    },
+    {
+      "fid": "F013",
+      "phase": "sweep_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "sweeping",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          271,
+          113
+        ],
+        "deg": 76.0,
+        "cuff_abs": [
+          305,
+          138
+        ]
+      },
+      "dud_pos": [
+        198,
+        108
+      ],
+      "debris_pos": [
+        258,
+        122
+      ]
+    },
+    {
+      "fid": "F014",
+      "phase": "sweep_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "sweeping",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          261,
+          113
+        ],
+        "deg": 76.0,
+        "cuff_abs": [
+          295,
+          138
+        ]
+      },
+      "dud_pos": [
+        200,
+        108
+      ],
+      "debris_pos": [
+        248,
+        122
+      ]
+    },
+    {
+      "fid": "F015",
+      "phase": "sweep_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "sweeping",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          251,
+          113
+        ],
+        "deg": 76.0,
+        "cuff_abs": [
+          285,
+          138
+        ]
+      },
+      "dud_pos": [
+        202,
+        108
+      ],
+      "debris_pos": [
+        238,
+        121
+      ]
+    },
+    {
+      "fid": "F016",
+      "phase": "sweep_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "sweeping",
+      "glove_layer": "fg",
+      "waste_layer": "table",
+      "glove": {
+        "pos": [
+          241,
+          113
+        ],
+        "deg": 76.0,
+        "cuff_abs": [
+          275,
+          138
+        ]
+      },
+      "dud_pos": [
+        204,
+        108
+      ],
+      "debris_pos": [
+        228,
+        121
+      ]
+    },
+    {
+      "fid": "F017",
+      "phase": "lift_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "lifting",
+      "glove_layer": "fg",
+      "waste_layer": "held",
+      "glove": {
+        "pos": [
+          226,
+          96
+        ],
+        "deg": 58.0,
+        "cuff_abs": [
+          262,
+          128
+        ]
+      },
+      "dud_pos": [
+        204,
+        102
+      ],
+      "debris_pos": [
+        228,
+        115
+      ]
+    },
+    {
+      "fid": "F018",
+      "phase": "lift_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "lifting",
+      "glove_layer": "fg",
+      "waste_layer": "held",
+      "glove": {
+        "pos": [
+          226,
+          83
+        ],
+        "deg": 44.0,
+        "cuff_abs": [
+          261,
+          117
+        ]
+      },
+      "dud_pos": [
+        203,
+        91
+      ],
+      "debris_pos": [
+        227,
+        104
+      ]
+    },
+    {
+      "fid": "F019",
+      "phase": "lift_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "lifting",
+      "glove_layer": "fg",
+      "waste_layer": "held",
+      "glove": {
+        "pos": [
+          228,
+          72
+        ],
+        "deg": 32.0,
+        "cuff_abs": [
+          260,
+          107
+        ]
+      },
+      "dud_pos": [
+        202,
+        81
+      ],
+      "debris_pos": [
+        226,
+        94
+      ]
+    },
+    {
+      "fid": "F020",
+      "phase": "dump_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "dumping_rear",
+      "glove_layer": "rear",
+      "waste_layer": "rear",
+      "glove": {
+        "pos": [
+          229,
+          79
+        ],
+        "deg": 20.0,
+        "cuff_abs": [
+          257,
+          113
+        ]
+      },
+      "dud_pos": [
+        201,
+        93
+      ],
+      "debris_pos": [
+        225,
+        106
+      ]
+    },
+    {
+      "fid": "F021",
+      "phase": "dump_waste",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "dumping_rear",
+      "glove_layer": "rear",
+      "waste_layer": "rear",
+      "glove": {
+        "pos": [
+          232,
+          99
+        ],
+        "deg": 12.0,
+        "cuff_abs": [
+          257,
+          132
+        ]
+      },
+      "dud_pos": [
+        201,
+        112
+      ],
+      "debris_pos": [
+        225,
+        125
+      ]
+    },
+    {
+      "fid": "F022",
+      "phase": "dump_waste",
+      "face": "neutral",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          202,
+          87
+        ],
+        "deg": 24.0,
+        "cuff_abs": [
+          232,
+          122
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F023",
+      "phase": "wipe_table",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          206,
+          100
+        ],
+        "deg": -18.0,
+        "cuff_abs": [
+          226,
+          134
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F024",
+      "phase": "wipe_table",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          222,
+          101
+        ],
+        "deg": -9.0,
+        "cuff_abs": [
+          242,
+          134
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F025",
+      "phase": "wipe_table",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          239,
+          104
+        ],
+        "deg": 0.0,
+        "cuff_abs": [
+          258,
+          134
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F026",
+      "phase": "wipe_table",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          250,
+          102
+        ],
+        "deg": 9.0,
+        "cuff_abs": [
+          274,
+          134
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F027",
+      "phase": "wipe_table",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          263,
+          100
+        ],
+        "deg": 18.0,
+        "cuff_abs": [
+          290,
+          134
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F028",
+      "phase": "pat_clean",
+      "face": "focus_smile",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          238,
+          101
+        ],
+        "deg": 10.0,
+        "cuff_abs": [
+          262,
+          134
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F029",
+      "phase": "pat_clean",
+      "face": "happy",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          238,
+          93
+        ],
+        "deg": 10.0,
+        "cuff_abs": [
+          262,
+          126
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F030",
+      "phase": "pat_clean",
+      "face": "happy",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          238,
+          101
+        ],
+        "deg": 10.0,
+        "cuff_abs": [
+          262,
+          134
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F031",
+      "phase": "pat_clean",
+      "face": "happy",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          242,
+          93
+        ],
+        "deg": 10.0,
+        "cuff_abs": [
+          266,
+          126
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F032",
+      "phase": "stow_glove",
+      "face": "neutral",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          272,
+          80
+        ],
+        "deg": 6.0,
+        "cuff_abs": [
+          294,
+          112
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F033",
+      "phase": "stow_glove",
+      "face": "neutral",
+      "glove_state": "held",
+      "waste_state": "cleared",
+      "glove_layer": "fg",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          295,
+          76
+        ],
+        "deg": 0.0,
+        "cuff_abs": [
+          314,
+          106
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F034",
+      "phase": "stow_glove",
+      "face": "neutral",
+      "glove_state": "drawing",
+      "waste_state": "cleared",
+      "glove_layer": "rear",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          299,
+          82
+        ],
+        "deg": 0.0,
+        "cuff_abs": [
+          318,
+          112
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F035",
+      "phase": "stow_glove",
+      "face": "neutral",
+      "glove_state": "drawing",
+      "waste_state": "cleared",
+      "glove_layer": "rear",
+      "waste_layer": "none",
+      "glove": {
+        "pos": [
+          299,
+          96
+        ],
+        "deg": 0.0,
+        "cuff_abs": [
+          318,
+          126
+        ]
+      },
+      "dud_pos": null,
+      "debris_pos": null
+    },
+    {
+      "fid": "F036",
+      "phase": "settle_idle",
+      "face": "blink_half",
+      "glove_state": "stowed",
+      "waste_state": "cleared",
+      "glove_layer": "none",
+      "waste_layer": "none"
+    },
+    {
+      "fid": "F037",
+      "phase": "settle_idle",
+      "face": "neutral",
+      "glove_state": "stowed",
+      "waste_state": "cleared",
+      "glove_layer": "none",
+      "waste_layer": "none"
+    },
+    {
+      "fid": "F038",
+      "phase": "handoff_idle",
+      "face": "neutral",
+      "glove_state": "stowed",
+      "waste_state": "cleared",
+      "glove_layer": "none",
+      "waste_layer": "none"
+    }
+  ],
+  "checks": [
+    {
+      "check": "hard_alpha_480x280",
+      "detail": "38 frames 480x280, bad=none",
+      "status": "PASS"
+    },
+    {
+      "check": "static_scene_and_feet_zero_drift",
+      "detail": "drift=none",
+      "status": "PASS"
+    },
+    {
+      "check": "torso_under_table_clean",
+      "detail": "torso pixels y>=160: none",
+      "status": "PASS"
+    },
+    {
+      "check": "no_jade_sparkle_leak",
+      "detail": "jade hits=none",
+      "status": "PASS"
+    },
+    {
+      "check": "glove_lifecycle_continuity",
+      "detail": "bad_trans=none, table=none",
+      "status": "PASS"
+    },
+    {
+      "check": "waste_lifecycle_continuity",
+      "detail": "bad_trans=none, cleared_leftover=none",
+      "status": "PASS"
+    },
+    {
+      "check": "idle_handoff_byte_identical",
+      "detail": "F038 == idle/F001.png bytes",
+      "status": "PASS"
+    },
+    {
+      "check": "manifest_registry_contract",
+      "detail": "38 frames, total=5135ms",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "stage_bindings": [
+    {
+      "stage_id": "stage_clean_stall",
+      "animation_id": "cleaning_stall",
+      "workstation_type": "cleaning",
+      "required_props": ["prop_work_glove"]
+    },
+    {
+      "stage_id": "stage_decrust_trim",
+      "animation_id": "craft_decrust_trim",
+      "workstation_type": "decrust",
+      "required_props": ["prop_decrust_tool"]
+    },
+    {
+      "stage_id": "stage_polish_fine",
+      "animation_id": "jade_polishing",
+      "workstation_type": "polishing",
+      "required_props": ["prop_polishing_wheel", "prop_polishing_pad"]
+    },
+    {
+      "stage_id": "stage_display_finish",
+      "animation_id": "craft_product_showcase",
+      "workstation_type": "display",
+      "required_props": ["prop_jade_tray"]
+    },
+    {
+      "stage_id": "stage_return_workbench",
+      "animation_id": "craft_workbench_return",
+      "workstation_type": "return_to_idle",
+      "required_props": ["prop_jade_tray"]
+    }
+  ]
+}

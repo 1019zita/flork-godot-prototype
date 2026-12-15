@@ -33,9 +33,9 @@ mouse_filter = 2
 
 [node name="HudPanel" type="PanelContainer" parent="HudLayer"]
 layout_mode = 0
-offset_left = 18.0
+offset_left = 6.0
 offset_top = 240.0
-offset_right = 462.0
+offset_right = 474.0
 offset_bottom = 272.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 

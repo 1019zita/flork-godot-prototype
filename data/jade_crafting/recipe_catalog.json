@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0",
+  "recipes": [
+    {
+      "recipe_id": "rcp_dispose_dud_scrap",
+      "display_name": "清扫废石杂渣",
+      "status": "ACTIVE",
+      "category": "disposal",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "VERIFIED",
+      "confidence": "VERIFIED",
+      "input_materials": [
+        {
+          "accepted_material_ids": [
+            "mat_waste_dud_rock",
+            "mat_cracked_defect_rock",
+            "mat_waste_table_debris",
+            "mat_waste_crust_chips"
+          ],
+          "quantity": 1
+        }
+      ],
+      "processing_stages": ["stage_clean_stall"],
+      "output_product": null,
+      "byproducts": []
+    },
+    {
+      "recipe_id": "rcp_pre_decrust_imperial",
+      "display_name": "带皮明料去皮取芯",
+      "status": "ACTIVE",
+      "category": "pre_processing",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "VERIFIED",
+      "confidence": "VERIFIED",
+      "input_materials": [
+        {
+          "accepted_material_ids": [
+            "mat_imperial_cut_boulder",
+            "mat_split_pair_imperial",
+            "mat_windowed_imperial_stone"
+          ],
+          "quantity": 1
+        }
+      ],
+      "processing_stages": ["stage_decrust_trim"],
+      "output_product": {
+        "material_id": "mat_vivid_emerald_ingot",
+        "asset_id": "proc_vivid_emerald_ingot",
+        "asset_path": "res://assets/gems/processed_stones/proc_vivid_emerald_ingot.png",
+        "quantity": 1
+      },
+      "byproducts": [
+        {
+          "material_id": "mat_jade_splinters",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "recipe_id": "rcp_cabochon_imperial",
+      "display_name": "精磨高鼓帝王绿蛋面",
+      "status": "ACTIVE",
+      "category": "cabochon_ring_bead",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "VERIFIED",
+      "confidence": "VERIFIED",
+      "input_materials": [
+        {
+          "accepted_material_ids": ["mat_vivid_emerald_ingot"],
+          "quantity": 1
+        }
+      ],
+      "processing_stages": [
+        "stage_polish_fine",
+        "stage_display_finish",
+        "stage_return_workbench"
+      ],
+      "output_product": {
+        "material_id": "mat_prod_cabochon_imperial",
+        "asset_id": "prod_cabochon_imperial",
+        "asset_path": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+        "quantity": 1
+      },
+      "byproducts": []
+    },
+    {
+      "recipe_id": "rcp_cabochon_full_from_boulder",
+      "display_name": "明料一键加工帝王绿蛋面",
+      "status": "ACTIVE",
+      "category": "cabochon_ring_bead",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "VERIFIED",
+      "confidence": "VERIFIED",
+      "input_materials": [
+        {
+          "accepted_material_ids": [
+            "mat_imperial_cut_boulder",
+            "mat_split_pair_imperial"
+          ],
+          "quantity": 1
+        }
+      ],
+      "processing_stages": [
+        "stage_decrust_trim",
+        "stage_polish_fine",
+        "stage_display_finish",
+        "stage_return_workbench"
+      ],
+      "output_product": {
+        "material_id": "mat_prod_cabochon_imperial",
+        "asset_id": "prod_cabochon_imperial",
+        "asset_path": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+        "quantity": 1
+      },
+      "byproducts": [
+        {
+          "material_id": "mat_jade_splinters",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "recipe_id": "rcp_showpiece_imperial_prism",
+      "display_name": "棱晶明料镜面精抛",
+      "status": "ACTIVE",
+      "category": "showpiece",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "VERIFIED",
+      "confidence": "VERIFIED",
+      "input_materials": [
+        {
+          "accepted_material_ids": ["mat_multifacet_jade_block"],
+          "quantity": 1
+        }
+      ],
+      "processing_stages": [
+        "stage_polish_fine",
+        "stage_display_finish",
+        "stage_return_workbench"
+      ],
+      "output_product": {
+        "material_id": "mat_prod_showpiece_prism",
+        "asset_id": "proc_showpiece_imperial_prism",
+        "asset_path": "res://assets/gems/processed_stones/proc_showpiece_imperial_prism.png",
+        "quantity": 1
+      },
+      "byproducts": []
+    },
+    {
+      "recipe_id": "rcp_bangle_deep_round",
+      "display_name": "老坑浓绿圆条手镯(待扩展)",
+      "status": "PROPOSED",
+      "category": "bangle",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "PROPOSED",
+      "confidence": "PROPOSED",
+      "input_materials": [
+        { "accepted_material_ids": ["mat_deep_oldmine_block"], "quantity": 1 }
+      ],
+      "processing_stages": [],
+      "output_product": null,
+      "byproducts": []
+    },
+    {
+      "recipe_id": "rcp_carving_cabbage",
+      "display_name": "白雾俏色翡翠白菜(待扩展)",
+      "status": "PROPOSED",
+      "category": "carving_ornament",
+      "material_match_confidence": "VERIFIED",
+      "process_chain_confidence": "PROPOSED",
+      "confidence": "PROPOSED",
+      "input_materials": [
+        { "accepted_material_ids": ["mat_white_mist_block"], "quantity": 1 }
+      ],
+      "processing_stages": [],
+      "output_product": null,
+      "byproducts": []
+    },
+    {
+      "recipe_id": "rcp_bangle_two_tone",
+      "display_name": "黄加绿巧色手镯(待解锁)",
+      "status": "UNRESOLVED",
+      "category": "bangle",
+      "material_match_confidence": "UNRESOLVED",
+      "process_chain_confidence": "UNRESOLVED",
+      "confidence": "UNRESOLVED",
+      "input_materials": [
+        { "accepted_material_ids": ["mat_two_tone_green_yellow"], "quantity": 1 }
+      ],
+      "processing_stages": [],
+      "output_product": null,
+      "byproducts": []
+    },
+    {
+      "recipe_id": "rcp_round_beads_set",
+      "display_name": "混色散珠套装(待解锁)",
+      "status": "UNRESOLVED",
+      "category": "cabochon_ring_bead",
+      "material_match_confidence": "UNRESOLVED",
+      "process_chain_confidence": "UNRESOLVED",
+      "confidence": "UNRESOLVED",
+      "input_materials": [
+        { "accepted_material_ids": ["mat_violet_jade_block"], "quantity": 1 }
+      ],
+      "processing_stages": [],
+      "output_product": null,
+      "byproducts": []
+    }
+  ]
+}

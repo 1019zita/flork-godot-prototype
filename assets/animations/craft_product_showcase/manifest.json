@@ -1,0 +1,286 @@
+{
+  "schema_version": "1.0",
+  "id": "craft_product_showcase",
+  "display_name": "成品展示",
+  "description": "红绒托盘举起展示加工成品（支持 OverlayGemSprite 动态叠层，18 帧 / 2965 ms）。",
+  "playback_mode": "one_shot",
+  "base_fps": 8,
+  "priority": 11,
+  "interruptible": false,
+  "on_complete": "craft_workbench_return",
+  "canvas_size": [
+    480,
+    280
+  ],
+  "logical_size": [
+    480,
+    280
+  ],
+  "anchor": "bottom_center",
+  "trigger": {
+    "type": "manual",
+    "hotkey": "V",
+    "ui_visible": true,
+    "order": 50
+  },
+  "frames": [
+    {
+      "file": "frames/F001.png",
+      "duration_ms": 140,
+      "phase": "action_start",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "file": "frames/F002.png",
+      "duration_ms": 125,
+      "phase": "draw_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "file": "frames/F003.png",
+      "duration_ms": 135,
+      "phase": "place_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "file": "frames/F004.png",
+      "duration_ms": 125,
+      "phase": "lift_showcase",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 128,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F005.png",
+      "duration_ms": 125,
+      "phase": "lift_showcase",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 121,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F006.png",
+      "duration_ms": 125,
+      "phase": "lift_showcase",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F007.png",
+      "duration_ms": 220,
+      "phase": "showcase_hold",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F008.png",
+      "duration_ms": 220,
+      "phase": "showcase_hold",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F009.png",
+      "duration_ms": 220,
+      "phase": "showcase_hold",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F010.png",
+      "duration_ms": 220,
+      "phase": "showcase_hold",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F011.png",
+      "duration_ms": 220,
+      "phase": "showcase_hold",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F012.png",
+      "duration_ms": 220,
+      "phase": "showcase_hold",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F013.png",
+      "duration_ms": 220,
+      "phase": "showcase_hold",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 114,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F014.png",
+      "duration_ms": 130,
+      "phase": "lower_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 119,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F015.png",
+      "duration_ms": 130,
+      "phase": "lower_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 124,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F016.png",
+      "duration_ms": 130,
+      "phase": "lower_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 128,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F017.png",
+      "duration_ms": 130,
+      "phase": "lower_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 128,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    },
+    {
+      "file": "frames/F018.png",
+      "duration_ms": 130,
+      "phase": "lower_tray",
+      "events": [
+        {
+          "type": "overlay_gem",
+          "visible": true,
+          "x": 250,
+          "y": 128,
+          "default_asset": "res://assets/gems/finished_products/prod_cabochon_imperial.png",
+          "scale": 1.6
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,16 @@
 # 新会话无缝交接指引（NEW SESSION HANDOFF）
 
 > **当前正式项目状态**：
-> - **已合入 `main`（截至 `d31bc9d`）**：
+> - **已合入 `main`（截至 PR #9 `7549ec0`，受保护权威基线 14 个动作）**：
 >   - **权威画风共用 `idle`**：`FROZEN / ACCEPTED / MAIN`（PR #8 `d31bc9d`，12 帧 / 48 层，480×280 / `4400 ms`）
 >   - **Stone Cutting V3**：`FROZEN / ACCEPTED / MAIN`（PR #1 `0819603`、PR #2 `0188097`，12 目录 / 188 帧，480×280）
 >   - **Phase J0/J1 玉石加工架构设计 & Phase J2A 试点素材**：已合入 `main`（PR #3 `58a8a86`、PR #4 `20576f7`）
 >   - **鉴石 J3-A 73 帧正式生产版**：`FROZEN / ACCEPTED / MAIN`（PR #7 `cc06841`）
-> - **当前 PR（`chore/remove-superseded-assets`）已完成（待审查／尚未合入 `main`）**：
->   - **第二阶段历史资源清理与预览补正**：移除已替代的 G0/G2、V2、鉴石原型、旧角色图及运行时旧分支，精简为 **14 个正式注册动作**，并更新 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](CANONICAL_ASSET_MIGRATION_PLAN.md)。
-> - **下一阶段方向**：完成本清理 PR 合并后，基于当前 14 个权威动作与 480×280 统一基准开展后续新动作组与玉石加工系统实现。
+>   - **第二阶段历史资源清理**：PR #9（`7549ec0`）已合入 `main`，详见 [`docs/CANONICAL_ASSET_MIGRATION_PLAN.md`](CANONICAL_ASSET_MIGRATION_PLAN.md)。
+> - **当前 PR 分支（`feat/j2b-j3-crafting-vertical-slice`，待合并入 `main`）**：
+>   - 新增 `cleaning_stall`（38 帧）与帝王绿蛋面垂直切片 4 动作（`craft_decrust_trim` 30 帧、`jade_polishing` 34 帧、`craft_product_showcase` 18 帧、`craft_workbench_return` 12 帧），正式注册动作增至 **19 个**；
+>   - 落地 `data/jade_crafting/*.json`、`scripts/crafting/`、`OverlayGemSprite` 及右键/托盘加工菜单（通过 36 项 Python 测试 + Godot 无头 `TC-01~TC-18` + 用户 2026-11-29 实机验收）。
+> - **下一阶段方向**：**4A 日常经营循环动作组**（暂不含买卖与客人交互）→ **补齐多条玉石加工结果分支与中间素材** → **状态机与连贯串联调度**。
 
 ---
 
@@ -51,21 +53,21 @@
 
 ## 四、下一阶段待开发动作组路线图（`NEXT: NEW ACTION GROUPS`）
 
-> **状态声明**：以下 5 组新动作中，`stone_inspection` 原型已合入 `main`（PR #5 / #6），73 帧正式生产序列已在当前 PR #7 实现但**仍待审查合并**；其余 4 组新动作**目前均尚未开发、尚未在磁盘创建目录**，按后续需求在独立分支中逐个立项制作与验收：
+> **状态声明**：以下动作组中，`stone_inspection` 已合入 `main`（PR #7 `cc06841`）；`cleaning_stall` 与 `jade_polishing`（连同 `craft_decrust_trim`、`craft_product_showcase`、`craft_workbench_return`）已在当前分支 `feat/j2b-j3-crafting-vertical-slice` 完成并通过用户 2026-11-29 实机验收；`greet_customer` 与摊位日常待机动作列入下一阶段 **4A 日常循环**，`celebrate_sale` 与客人交互暂缓：
 
 | 推荐批次 | 建议 `action_id` | 动作剧本核心看点 | 推荐核心调用资产 / 表情 | 当前状态 |
 | :---: | --- | --- | --- | :---: |
 | **1** | `stone_inspection` | 桌下取手电按尾帽开暖色透光像素光束照未加工原石、托起 30° 步进转石、关灯放石收手电回桌下、再取放大镜 2× 局部放大细查皮壳、`PROMISING?` 6 帧初判后收放大镜回桌下接 `idle`（无绿色见肉特效） | `neutral_closed` / `focus_smile` / `skeptical` / `confused` / `happy`（无翡翠闪光）+ `prop_flashlight` + `prop_magnifier` + `raw_medium_block` + 暖色透光光束 + `PROMISING?` 气泡 | **已验收并合入 `main`（PR #7 `cc06841`，受保护基线）** |
-| **2** | `jade_polishing` | 双手打磨椭圆牌坯/手镯，配合擦拭顿挫与表面通透增亮 | `focus_smile` + `proc_polished_oval_preform` + `prod_bangle_two_tone` + `fx_green_sparkle` | **未开发（待排期）** |
-| **3** | `greet_customer` | 摇动蒲扇并举手微笑迎客，摊位招牌 `OPEN!` 呼应 | `happy` / `talking` + `prop_hand_fan` + `sign_open` | **未开发（待排期）** |
-| **4** | `celebrate_sale` | 收款牌与翡翠成交后双手举宝微笑+亮星庆祝 | `laughing` / `happy` + `prop_payment_sign` + `bubble_sold` + `tag_plus_100` + `fx_green_sparkle` | **未开发（待排期）** |
-| **5** | `cleaning_stall` | 戴手套清理切后碎石废渣与桌布拍灰反馈 | `neutral_closed` / `focus_smile` + `prop_work_glove` + `scrap_table_debris` + `fx_stone_dust` | **未开发（待排期）** |
+| **2** | `cleaning_stall` | 桌后取工作手套戴好、聚拢废石碎渣倒回桌后废料筐、拍灰微笑、手套收回桌后无缝接 `idle` | `neutral_closed` / `focus_smile` / `happy`（无绿点）+ `prop_work_glove` + `split_pair_dud_gray` + `scrap_table_debris` + `fx_stone_dust` | **已完成并实机验收（`feat/j2b-j3-crafting-vertical-slice`）** |
+| **3** | `craft_decrust_trim` / `jade_polishing` / `craft_product_showcase` / `craft_workbench_return` | 帝王绿蛋面垂直切片 4 动作组 + `data/jade_crafting/*.json` + `scripts/crafting/*` + `OverlayGemSprite` 动态成品展示 + 右键/托盘菜单 | `focus_smile` + J2-A 磨头笔/抛光轮/抛光垫/红绒托盘 + `OverlayGemSprite` + `CraftingOrchestrator` | **已完成并实机验收（`feat/j2b-j3-crafting-vertical-slice`）** |
+| **4A** | `idle_peek_around` / `greet_customer` / `idle_lean_whistle` / `idle_stool_thinker` | 摊位日常循环主动作组（探头探脑、摇扇招揽、绕桌前左侧倚桌吹口哨、搬右凳坐后沉思） | 新增静态资源放 `assets/daily/`，不含买卖/客人 | **下一阶段优先制作** |
+| **4B** | `celebrate_sale` | 收款牌与翡翠成交后双手举宝微笑+亮星庆祝 | `laughing` / `happy` + `prop_payment_sign` + `bubble_sold` + `tag_plus_100` + `fx_green_sparkle` | **暂缓（待客人形象与交互确定）** |
 
 ---
 
 ## 五、新动作完成后的标准核验清单
 
 每当在独立分支完成一组新动作并放入 `assets/animations/<new_action_id>/` 后，按序确认：
-1. 运行自动化回归测试：`python -m unittest tests/test_flork_mouth_v4.py tests/test_stone_cutting_v3_qa.py -v`（确认未破坏既有嘴部规范、V3 188 帧与前代冻结基线）。
-2. 运行 Godot 导入与 `AnimationRegistry` 扫描：`Godot_v4.7.2-stable_win64_console.exe --path . --headless --import --quit`（`0 ERROR`）。
+1. 运行全量自动化回归测试：`python -m unittest discover -s tests -p "test_*.py" -v`（确认全部通过，包括既有嘴部规范、V3 188 帧与前代冻结基线）。
+2. 运行 Godot 导入、`AnimationRegistry` 扫描及集成测试套件：`Godot_v4.7.2-stable_win64_console.exe --path . --headless --import --quit`（`0 ERROR`）与 `--script res://tests/gdunit_crafting_suite.gd`（`ALL 18 TESTS PASSED`）。
 3. 检查热键注册、HUD 动态按钮、全帧 `480×280` 硬 Alpha 与 `on_complete` 平滑回位 `idle`。

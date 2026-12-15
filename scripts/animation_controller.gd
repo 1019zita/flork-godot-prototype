@@ -26,6 +26,7 @@ signal animation_finished(anim_id: String, reason: String)
 signal animation_event(anim_id: String, frame_index: int, event_data: Dictionary)
 
 @onready var sprite: AnimatedSprite2D = $PetSprite
+@onready var overlay_gem_sprite: Sprite2D = get_node_or_null("OverlayGemSprite")
 
 var registry: AnimationRegistry = AnimationRegistry.new()
 var current_state: int = PetState.IDLE
@@ -42,6 +43,9 @@ var _last_emitted_key: String = ""
 var _last_local_idx: int = -1
 var _loop_cycle: int = 0
 var _suppress_frame_signal: bool = false
+var _overlay_gem_override_path: String = ""
+var _overlay_gem_texture_cache: Dictionary = {}
+var rng_sample_count: int = 0
 
 
 func _ready() -> void:
@@ -85,6 +89,7 @@ func reload_animation_registry(root_dir: String = DEFAULT_ANIM_ROOT) -> bool:
 func enter_idle() -> void:
 	_sequence_queue.clear()
 	_active_chain_root_id = ""
+	clear_overlay_gem()
 	if registry.has_animation("idle"):
 		_start_animation_internal("idle", false)
 	else:
@@ -148,6 +153,7 @@ func play_sequence(anim_ids: Array[String], force: bool = false) -> bool:
 func stop_animation() -> void:
 	if current_animation_id != "idle":
 		animation_finished.emit(current_animation_id, "stopped")
+	clear_overlay_gem()
 	enter_idle()
 
 
@@ -182,10 +188,81 @@ func trigger_stone_cutting_v3() -> bool:
 	if sampled_id.is_empty():
 		return play_animation("stone_cutting_v3_base", false)
 	var followup := _get_showcase_v3_followup(sampled_id)
-	var seq := PackedStringArray(["stone_cutting_v3_base", sampled_id])
+	var seq: Array[String] = ["stone_cutting_v3_base", sampled_id]
 	if not followup.is_empty() and registry.has_animation(followup):
 		seq.append(followup)
 	return play_sequence(seq, false)
+
+
+func get_showcase_v3_weights() -> Dictionary:
+	return _showcase_v3_weights.duplicate()
+
+
+func get_debug_fixed_showcase_v3() -> String:
+	return _debug_fixed_showcase_v3_id
+
+
+func seed_showcase_v3_rng(seed_val: int) -> void:
+	_showcase_v3_rng.seed = seed_val
+	_showcase_v3_rng_seeded = true
+
+
+func set_overlay_gem_asset(res_path: String) -> void:
+	_overlay_gem_override_path = res_path.strip_edges()
+
+
+func clear_overlay_gem() -> void:
+	_overlay_gem_override_path = ""
+	if overlay_gem_sprite != null:
+		overlay_gem_sprite.visible = false
+
+
+func sample_eligible_showcase_v3(eligible_pool: Array[Dictionary]) -> Dictionary:
+	if eligible_pool.is_empty():
+		return {"ok": false, "error": "ERR_NO_ELIGIBLE_SHOWCASE"}
+
+	if not _debug_fixed_showcase_v3_id.is_empty():
+		var candidate := _debug_fixed_showcase_v3_id
+		if not candidate.begins_with("stone_cutting_v3_showcase_"):
+			candidate = "stone_cutting_v3_showcase_" + candidate
+		for entry in eligible_pool:
+			if str(entry.get("anim_id", "")) == candidate:
+				last_sampled_showcase_v3_id = candidate
+				rng_sample_count += 1
+				var hit := entry.duplicate(true)
+				hit["ok"] = true
+				return hit
+		return {"ok": false, "error": "ERR_DEBUG_SHOWCASE_NOT_ELIGIBLE"}
+
+	if not _showcase_v3_rng_seeded:
+		_showcase_v3_rng.randomize()
+		_showcase_v3_rng_seeded = true
+
+	var total_weight: float = 0.0
+	var active_entries: Array[Dictionary] = []
+	for entry in eligible_pool:
+		var ew: float = float(entry.get("weight", 0.0))
+		if ew > 0.0:
+			total_weight += ew
+			active_entries.append(entry)
+
+	if active_entries.is_empty() or total_weight <= 0.0:
+		return {"ok": false, "error": "ERR_NO_ELIGIBLE_SHOWCASE"}
+
+	rng_sample_count += 1
+	var roll: float = _showcase_v3_rng.randf() * total_weight
+	var acc: float = 0.0
+	var chosen: Dictionary = active_entries[active_entries.size() - 1]
+	for entry in active_entries:
+		acc += float(entry.get("weight", 0.0))
+		if roll <= acc:
+			chosen = entry
+			break
+
+	last_sampled_showcase_v3_id = str(chosen.get("anim_id", ""))
+	var res := chosen.duplicate(true)
+	res["ok"] = true
+	return res
 
 
 func set_showcase_v3_weights(weights: Dictionary) -> void:
@@ -450,10 +527,54 @@ func _emit_local_frame(local_idx: int) -> void:
 	for ev in evs:
 		if typeof(ev) == TYPE_DICTIONARY:
 			var ev_dict: Dictionary = ev
+			if str(ev_dict.get("type", "")) == "overlay_gem":
+				_handle_overlay_gem_event(ev_dict)
 			animation_event.emit(current_animation_id, local_idx + 1, ev_dict)
 			print("[FLORK_EVT] anim=%s frame=F%02d event=%s" % [
 				current_animation_id, local_idx + 1, str(ev_dict.get("type", ""))
 			])
+
+
+func _handle_overlay_gem_event(ev: Dictionary) -> void:
+	if overlay_gem_sprite == null:
+		return
+	var vis := bool(ev.get("visible", false))
+	if not vis:
+		overlay_gem_sprite.visible = false
+		return
+	var asset_path := _overlay_gem_override_path
+	if asset_path.is_empty():
+		asset_path = str(ev.get("default_asset", "")).strip_edges()
+	if asset_path.is_empty():
+		overlay_gem_sprite.visible = false
+		return
+	var tex := _load_overlay_texture(asset_path)
+	if tex == null:
+		overlay_gem_sprite.visible = false
+		return
+	overlay_gem_sprite.texture = tex
+	overlay_gem_sprite.position = Vector2(float(ev.get("x", 250.0)), float(ev.get("y", 114.0)))
+	var sc := float(ev.get("scale", 1.6))
+	overlay_gem_sprite.scale = Vector2(sc, sc)
+	overlay_gem_sprite.visible = true
+
+
+func _load_overlay_texture(res_path: String) -> Texture2D:
+	if _overlay_gem_texture_cache.has(res_path):
+		return _overlay_gem_texture_cache[res_path]
+	var abs_path := ProjectSettings.globalize_path(res_path)
+	if FileAccess.file_exists(abs_path):
+		var img := Image.load_from_file(abs_path)
+		if img != null and not img.is_empty():
+			var itex := ImageTexture.create_from_image(img)
+			_overlay_gem_texture_cache[res_path] = itex
+			return itex
+	if ResourceLoader.exists(res_path):
+		var loaded := ResourceLoader.load(res_path)
+		if loaded is Texture2D:
+			_overlay_gem_texture_cache[res_path] = loaded
+			return loaded
+	return null
 
 
 func _on_sprite_animation_finished() -> void:
