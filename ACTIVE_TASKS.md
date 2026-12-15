@@ -1,8 +1,9 @@
 # FlorkPet Active Tasks
 
 > 唯一未完成任务队列
-> 更新日期：2026-12-14
-> 当前项目阶段：Living Rig 改为全屏透明窗口（拎起可满屏甩、抛，摊位可左右拖动），加了坐凳等客，修了切割机掏出时的图层（ADR-004）；呈现改为按画面变化节拍，坐着时常驻 CPU 约减半（ADR-005）；已单独发布为公开仓库 `1019zita/flork-jade-stall`（v0.1.0）；赌石摊营业循环已经用户目检认可；Phase 1 人工 DPI gate 与 Phase 2 资源 pipeline 尚未关闭
+> 更新日期：2026-12-15
+> 项目已封存（2026-12-15）：用户暂不继续开发。下列未完成任务保留原状态，作为将来恢复时的起点；恢复方法见 `CHECKPOINT.md` 顶部。
+> 封存前的项目阶段：Living Rig 改为全屏透明窗口（拎起可满屏甩、抛，摊位可左右拖动），加了坐凳等客，修了切割机掏出时的图层（ADR-004）；呈现改为按画面变化节拍，坐着时常驻 CPU 约减半（ADR-005）；已单独发布为公开仓库 `1019zita/flork-jade-stall`（v0.1.0）；赌石摊营业循环已经用户目检认可；Phase 1 人工 DPI gate 与 Phase 2 资源 pipeline 尚未关闭
 
 ## 当前队列
 
@@ -62,6 +63,7 @@
 | `TASK-LIVING-PERF-002` | P3 | `[?] DECISION_REQUIRED` | 继续降常驻占用到约 10% 以下：剩余开销是 9 Hz 线条抖动 × 每帧固定合成开销，加 120 Hz 模拟 | 依赖 `TASK-LIVING-PERF-001`；需要用户决定是否接受观感变化 | 选项见 ADR-005 §5：发呆时线条抖动降频或暂停、zZz 改慢飘、或换呈现技术；用户选定后再做 |
 | `TASK-PUBLIC-REPO-001` | P2 | `[x] DONE` | 把 Living Rig 版赌石摊老板单独提取成公开仓库，开箱即用：Windows 安装包（GitHub Releases）+ 网页在线试玩（GitHub Pages）+ 源码一键运行；README 写得俏皮随意 | 用户 2026-12-14 指令；许可证按用户选择：代码 MIT、道具图 CC BY-NC 4.0；发布前按用户追加要求重做控制台（营业与闲置分页、13 个结果分支可单独看样张并指定成品）、改成隐藏入口（连点摊位前小招牌 5 下） | 已完成：仓库 https://github.com/1019zita/flork-jade-stall （首个提交 `9a2d0bb`，作者用 GitHub noreply 邮箱），Release `v0.1.0`（`FlorkPet_0.1.0_x64-setup.exe`，3.5 MB），网页 https://1019zita.github.io/flork-jade-stall/ （Actions 部署成功）；新仓库 83/83 测试、tsc、两种构建、发布版实机（窗口铺满工作区、控制台默认隐藏、连点招牌开关、无报错）通过。控制台重做、隐藏入口、指定成品已同步回本工作区（`TASK-LIVING-PANEL-001`） |
 | `TASK-LIVING-PANEL-001` | P2 | `[x] DONE` | 把公开仓库里重做的控制台和隐藏入口同步回本工作区：营业 / 闲置 / 表情 / 设置分页，13 个结果分支可单独看样张、当场换料、指定成品，发布版默认隐藏、连点摊位前小招牌 5 下打开 | 用户 2026-12-14 指令“同步回去”；只搬控制台相关改动，公开仓库专用的资产路径、注释和精简过的窗口外壳不搬 | 已完成：新增 `tap-counter.ts`、`control-panel.test.ts`（7 项），替换 `dev-panel.ts`、`jade-gallery.ts`（抽出 `sampleBranch`）、`living.css` 控制台样式，`living-app.ts` 接线（招牌连点、面板位置、换料与指定成品），`StallScene.forcedRecipe` 与加工时生效；tsc、20 个文件 153/153、`pnpm build` 通过，`living.html?dev` 无头浏览器逐项核对、连点招牌开关正常、无报错；已应用户要求提交到 `prototype/physics-feel`（未推送） |
+| `TASK-ARCHIVE-001` | P0 | `[x] DONE` | 封存：处理旧仓库遗留 PR、把只在本地的分支和文件夹推上 GitHub、旧仓库设为公开作为创作历史、删除本地所有 flork 工作树和缓存 | 用户 2026-12-15 指令：PR“能无误伤地合并就合并，不行就丢弃”；公开前已扫描全部历史无密钥，用户知悉 main 上 9 个提交带 Outlook 邮箱仍选择公开 | PR #10（J2-B/J3 加工垂直切片）main 自它创建后未变、无冲突、36 项 Python 测试通过，已合并（`010e630`）；推送 `main`（Godot 逐帧原型，含已合并的 PR #10 J2-B/J3 加工垂直切片）、`prototype/physics-feel`（Living Rig 完整开发过程与这些管理文档）、`spike/window-passthrough`、`feat/j5a-daily-loop-actions`、`fix/stone-cutting-v3-visual`、`archive/phase-a0-spec-experiment`（A0 规格实验文件夹）；旧仓库改为公开；本提交推送后删除本地全部副本与缓存。以后要改：从 GitHub 克隆 |
 
 ## 已完成专项：`TASK-P2-BOSS-STATES-001`
 

@@ -1,16 +1,16 @@
 # FlorkPet Project Status
 
-> 更新日期：2026-12-14
+> 更新日期：2026-12-15
 > 分支：`prototype/physics-feel`
 
 ## 总体状态
 
 | 项目 | 状态 |
 |---|---|
-| 当前阶段 | 2026-12-14：Living Rig 版单独发布为公开仓库 `1019zita/flork-jade-stall`（v0.1.0）；呈现改为按画面变化节拍，坐着时常驻 CPU 约减半（ADR-005）；2026-12-13：Living Rig 改为全屏透明窗口（拎起可满屏甩、抛，摊位可左右拖动），加了坐凳等客，修了切割机掏出时的图层（ADR-004），待用户实机手感验收；赌石摊营业循环（ADR-003：13 个结果分支、19 个配方）已经用户目检认可；表现力架构为 Living Rig（ADR-002），桌面窗口入口为 `living.html`；此前：Phase 3.1B 已交付画切线链 + 切石链 + 组合预览；现有四条连续动作链共享 chain-kit/chain-fx；此前 8 状态包、姿态修正、素材修复均完成；Phase 1 人工 DPI 项与 Phase 2 资源 pipeline 仍未关闭 |
+| 当前阶段 | 2026-12-15：项目封存——旧仓库 PR #10 已合并、仓库改为公开作为创作历史，本地副本全部删除，以后从 GitHub 克隆（见 CHECKPOINT）。2026-12-14：Living Rig 版单独发布为公开仓库 `1019zita/flork-jade-stall`（v0.1.0）；呈现改为按画面变化节拍，坐着时常驻 CPU 约减半（ADR-005）；2026-12-13：Living Rig 改为全屏透明窗口（拎起可满屏甩、抛，摊位可左右拖动），加了坐凳等客，修了切割机掏出时的图层（ADR-004），待用户实机手感验收；赌石摊营业循环（ADR-003：13 个结果分支、19 个配方）已经用户目检认可；表现力架构为 Living Rig（ADR-002），桌面窗口入口为 `living.html`；此前：Phase 3.1B 已交付画切线链 + 切石链 + 组合预览；现有四条连续动作链共享 chain-kit/chain-fx；此前 8 状态包、姿态修正、素材修复均完成；Phase 1 人工 DPI 项与 Phase 2 资源 pipeline 仍未关闭 |
 | 正式 Phase 1 | 已启动；自动项及用户确认项已通过，D-02/D-03 仍待人工 |
 | 当前 gate | 呈现节拍：tsc + 146/146 测试（含逐笔录像等价性）+ build 通过，调试版实机 A/B 坐着 14.8% vs 35.6%；10% 目标待用户决定是否改观感（`TASK-LIVING-PERF-002`）。全屏窗口 / 坐凳 / 图层 / 膝盖朝向：tsc + 135/135 测试 + build + cargo 通过，浏览器逐段核对，调试版实机核对；真实鼠标手感、DPI、多显示器待用户（`TASK-ARCH-LIVING-002`）。赌石摊营业：用户 2026-12-13 目检认可（`TASK-LIVING-JADE-007`）。此前动作链：动作链：77/77 测试、build 通过；三新链逐关键帧实拍验收（渐进画线、机器可见、开窗换石底对齐、零跳变）；Playground 独立+组合播放、暂停/循环/单步/速度齐备；接口见 docs/animation/CHAIN_INTERFACE.md |
-| 最近提交 | 控制台同步与公开仓库记录（`TASK-LIVING-PANEL-001`、`TASK-PUBLIC-REPO-001`）已提交（未推送，见 `git log`）；此前 `e2958db`：呈现节拍（ADR-005）；此前 `f1a7814`：赌石摊营业（ADR-003）+ 全屏窗口 / 坐凳 / 切割机图层 / 膝盖朝向（ADR-004）已一并提交（未推送，见 `git log`）；此前 `57d9a6b` 为 Living Rig 纵切，连同积压的工作区内容 |
+| 最近提交 | 封存说明（`TASK-ARCHIVE-001`）已提交并随本分支推上 GitHub；控制台同步与公开仓库记录（`TASK-LIVING-PANEL-001`、`TASK-PUBLIC-REPO-001`）已提交（未推送，见 `git log`）；此前 `e2958db`：呈现节拍（ADR-005）；此前 `f1a7814`：赌石摊营业（ADR-003）+ 全屏窗口 / 坐凳 / 切割机图层 / 膝盖朝向（ADR-004）已一并提交（未推送，见 `git log`）；此前 `57d9a6b` 为 Living Rig 纵切，连同积压的工作区内容 |
 | 发布状态 | 本工作区仍不可发布；Living Rig 版已在公开仓库发布 v0.1.0（NSIS 安装包、未签名、无 autostart / updater），网页试玩在 GitHub Pages |
 | 锚点资产状态 | Anchor 01 仍为9个第一批资产，已清稿6/9；第二批样稿已新增10个，第一批文件未改动；`handdrawn_v2` 已交付37项新增手绘透明PNG |
 

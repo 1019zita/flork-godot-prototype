@@ -1,7 +1,17 @@
 # FlorkPet Checkpoint
 
-> 更新日期：2026-12-14
-> 当前续接状态：`TASK-PUBLIC-REPO-001` 已完成——Living Rig 版已单独发布为公开仓库 https://github.com/1019zita/flork-jade-stall （v0.1.0 安装包 + 网页试玩）；发布前在新仓库里重做了控制台并改成隐藏入口，已同步回本工作区（`TASK-LIVING-PANEL-001`）并已提交到 `prototype/physics-feel`（未推送）。更早：`TASK-LIVING-PERF-001` 已完成——呈现改为按画面变化节拍（ADR-005），坐着时常驻 CPU 约减半，已应用户要求提交到 `prototype/physics-feel`（未推送）。下一步是用户实机手感验收（`TASK-ARCH-LIVING-002`，可顺带用开发面板“省电节拍”开关目检观感）、是否接受观感变化以继续降占用（`TASK-LIVING-PERF-002`），以及旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
+> 更新日期：2026-12-15
+> 当前续接状态：项目已封存（2026-12-15，`TASK-ARCHIVE-001`），本地副本已全部删除，恢复方法见下方“项目封存”。封存前：`TASK-PUBLIC-REPO-001` 已完成——Living Rig 版已单独发布为公开仓库 https://github.com/1019zita/flork-jade-stall （v0.1.0 安装包 + 网页试玩）；发布前在新仓库里重做了控制台并改成隐藏入口，已同步回本工作区（`TASK-LIVING-PANEL-001`）并已提交到 `prototype/physics-feel`（未推送）。更早：`TASK-LIVING-PERF-001` 已完成——呈现改为按画面变化节拍（ADR-005），坐着时常驻 CPU 约减半，已应用户要求提交到 `prototype/physics-feel`（未推送）。下一步是用户实机手感验收（`TASK-ARCH-LIVING-002`，可顺带用开发面板“省电节拍”开关目检观感）、是否接受观感变化以继续降占用（`TASK-LIVING-PERF-002`），以及旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
+
+## 项目封存（2026-12-15，`TASK-ARCHIVE-001`）
+
+- 用户暂不继续开发，要求：处理旧仓库遗留的 PR、旧仓库公开作为创作历史、清理本地所有 flork 工作树和缓存，“有需要修改再从 GitHub 拉下来”。
+- 东西都在哪：
+  - 干净的发布版：https://github.com/1019zita/flork-jade-stall （公开，`main`；Release v0.1.0；网页 https://1019zita.github.io/flork-jade-stall/ ）。
+  - 本仓库 https://github.com/1019zita/flork-godot-prototype （已改为公开）：`main`（Godot 逐帧原型，含已合并的 PR #10 J2-B/J3 加工垂直切片）、`prototype/physics-feel`（Living Rig 完整开发过程与这些管理文档）、`spike/window-passthrough`、`feat/j5a-daily-loop-actions`、`fix/stone-cutting-v3-visual`、`archive/phase-a0-spec-experiment`（A0 规格实验文件夹）。
+- 已做：PR #10 合并为 `010e630`（main 自 PR 创建后未变、无冲突、36 项 Python 测试通过；GDScript 测试没跑）；本地独有分支推送前扫描全部历史，无密钥、无私人邮箱写进文件；Desktop 上的 `Flork-Phase-A0-Spec-Experiment`（非 git 文件夹）存成孤立分支 `archive/phase-a0-spec-experiment`。
+- 本地删除：`Desktop/flork`（本工作区）、`flork-j2a`、`flork-j3a`、`flork-j3a0`、`flork-stone-inspection`、`Flork-Godot-Prototype`、`flork-jade-stall`、`.gemini/antigravity/worktrees/flork/*`、`Desktop/FlorkPet.lnk`，以及 FlorkPet 的 WebView2 数据、Godot 里 flork 项目的用户数据、Tauri 打包工具缓存。只在本地的 `backup/old-worktree-head`、`fix_flork_mouth_geometry`、`jade_crafting_design` 和本地 `main` 多出的 2 个提交都包含在 `prototype/physics-feel` 里，没有单独推送。
+- 恢复：`git clone https://github.com/1019zita/flork-godot-prototype.git`，`git checkout prototype/physics-feel`，按 `AGENTS.md` 先读 `ACTIVE_TASKS.md`、本文件、`PROJECT_STATUS.md`；`references/AI-Live-Overflow` 需要时再从 https://github.com/Vael-KY/AI-Live-Overflow 克隆。Living Rig 本体也可以直接从 `flork-jade-stall` 继续。
 
 ## 最近完成点：`TASK-LIVING-PANEL-001`（2026-12-14）
 
