@@ -2,7 +2,7 @@
 
 > 唯一未完成任务队列
 > 更新日期：2026-12-14
-> 当前项目阶段：Living Rig 改为全屏透明窗口（拎起可满屏甩、抛，摊位可左右拖动），加了坐凳等客，修了切割机掏出时的图层（ADR-004）；呈现改为按画面变化节拍，坐着时常驻 CPU 约减半（ADR-005）；赌石摊营业循环已经用户目检认可；Phase 1 人工 DPI gate 与 Phase 2 资源 pipeline 尚未关闭
+> 当前项目阶段：Living Rig 改为全屏透明窗口（拎起可满屏甩、抛，摊位可左右拖动），加了坐凳等客，修了切割机掏出时的图层（ADR-004）；呈现改为按画面变化节拍，坐着时常驻 CPU 约减半（ADR-005）；已单独发布为公开仓库 `1019zita/flork-jade-stall`（v0.1.0）；赌石摊营业循环已经用户目检认可；Phase 1 人工 DPI gate 与 Phase 2 资源 pipeline 尚未关闭
 
 ## 当前队列
 
@@ -60,6 +60,8 @@
 | `TASK-LIVING-LEGS-001` | P1 | `[x] DONE` | 膝盖朝向：走路时腿的弯曲方向反了，软管腿应朝嘴所在的一侧鼓起，像人的膝盖 | 用户 2026-12-13 反馈 | 已完成：弯曲侧按身体实际前方（面朝 + 整体旋转）带滞回选择，站、走、坐、跳、拎着、倒挂一致；`knees.test.ts` 6 项；见 ADR-004 §6 |
 | `TASK-LIVING-PERF-001` | P2 | `[x] DONE` | 降低常驻资源占用：原来始终 60 fps，约 30–35% 单核（GPU 进程约一半） | 依赖 `TASK-LIVING-SCREEN-001`；实测数据见 ADR-004 §4 | 已完成：模拟照常 120 Hz，呈现由 `FramePacer` + `VisualSampler` 决定，只在看得出变化时重画，动起来仍 60 fps；实机同会话交替 A/B，坐着 14.8% vs 35.6%（均值），营业约省 20%，打瞌睡仍 60 fps；`frame-pacer.test.ts` 11 项（含逐笔录像等价性），5 种子 × 300 s 浸泡 0 违例；10% 目标未完全达到；见 [ADR-005](docs/decisions/ADR-005-frame-pacing.md) |
 | `TASK-LIVING-PERF-002` | P3 | `[?] DECISION_REQUIRED` | 继续降常驻占用到约 10% 以下：剩余开销是 9 Hz 线条抖动 × 每帧固定合成开销，加 120 Hz 模拟 | 依赖 `TASK-LIVING-PERF-001`；需要用户决定是否接受观感变化 | 选项见 ADR-005 §5：发呆时线条抖动降频或暂停、zZz 改慢飘、或换呈现技术；用户选定后再做 |
+| `TASK-PUBLIC-REPO-001` | P2 | `[x] DONE` | 把 Living Rig 版赌石摊老板单独提取成公开仓库，开箱即用：Windows 安装包（GitHub Releases）+ 网页在线试玩（GitHub Pages）+ 源码一键运行；README 写得俏皮随意 | 用户 2026-12-14 指令；许可证按用户选择：代码 MIT、道具图 CC BY-NC 4.0；发布前按用户追加要求重做控制台（营业与闲置分页、13 个结果分支可单独看样张并指定成品）、改成隐藏入口（连点摊位前小招牌 5 下） | 已完成：仓库 https://github.com/1019zita/flork-jade-stall （首个提交 `9a2d0bb`，作者用 GitHub noreply 邮箱），Release `v0.1.0`（`FlorkPet_0.1.0_x64-setup.exe`，3.5 MB），网页 https://1019zita.github.io/flork-jade-stall/ （Actions 部署成功）；新仓库 83/83 测试、tsc、两种构建、发布版实机（窗口铺满工作区、控制台默认隐藏、连点招牌开关、无报错）通过。控制台重做、隐藏入口、指定成品已同步回本工作区（`TASK-LIVING-PANEL-001`） |
+| `TASK-LIVING-PANEL-001` | P2 | `[x] DONE` | 把公开仓库里重做的控制台和隐藏入口同步回本工作区：营业 / 闲置 / 表情 / 设置分页，13 个结果分支可单独看样张、当场换料、指定成品，发布版默认隐藏、连点摊位前小招牌 5 下打开 | 用户 2026-12-14 指令“同步回去”；只搬控制台相关改动，公开仓库专用的资产路径、注释和精简过的窗口外壳不搬 | 已完成：新增 `tap-counter.ts`、`control-panel.test.ts`（7 项），替换 `dev-panel.ts`、`jade-gallery.ts`（抽出 `sampleBranch`）、`living.css` 控制台样式，`living-app.ts` 接线（招牌连点、面板位置、换料与指定成品），`StallScene.forcedRecipe` 与加工时生效；tsc、20 个文件 153/153、`pnpm build` 通过，`living.html?dev` 无头浏览器逐项核对、连点招牌开关正常、无报错；已应用户要求提交到 `prototype/physics-feel`（未推送） |
 
 ## 已完成专项：`TASK-P2-BOSS-STATES-001`
 

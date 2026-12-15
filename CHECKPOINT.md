@@ -1,9 +1,26 @@
 # FlorkPet Checkpoint
 
 > 更新日期：2026-12-14
-> 当前续接状态：`TASK-LIVING-PERF-001` 已完成——呈现改为按画面变化节拍（ADR-005），坐着时常驻 CPU 约减半，已应用户要求提交到 `prototype/physics-feel`（未推送）。下一步是用户实机手感验收（`TASK-ARCH-LIVING-002`，可顺带用开发面板“省电节拍”开关目检观感）、是否接受观感变化以继续降占用（`TASK-LIVING-PERF-002`），以及旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
+> 当前续接状态：`TASK-PUBLIC-REPO-001` 已完成——Living Rig 版已单独发布为公开仓库 https://github.com/1019zita/flork-jade-stall （v0.1.0 安装包 + 网页试玩）；发布前在新仓库里重做了控制台并改成隐藏入口，已同步回本工作区（`TASK-LIVING-PANEL-001`）并已提交到 `prototype/physics-feel`（未推送）。更早：`TASK-LIVING-PERF-001` 已完成——呈现改为按画面变化节拍（ADR-005），坐着时常驻 CPU 约减半，已应用户要求提交到 `prototype/physics-feel`（未推送）。下一步是用户实机手感验收（`TASK-ARCH-LIVING-002`，可顺带用开发面板“省电节拍”开关目检观感）、是否接受观感变化以继续降占用（`TASK-LIVING-PERF-002`），以及旧管线去留决定（`TASK-ARCH-LIVING-003`）。以下更早的续接点保留为历史。
 
-## 最近完成点：`TASK-LIVING-PERF-001`（2026-12-14）
+## 最近完成点：`TASK-LIVING-PANEL-001`（2026-12-14）
+
+- 用户要求把公开仓库里的新控制台和隐藏入口“同步回去”。只搬控制台相关改动；公开仓库专用的东西不搬：道具图路径（这里仍引用 `assets/flork-asset-pack/png/handdrawn_v2/`）、指向 `docs/HOW-IT-WORKS.md` 的注释（这里保留 ADR 编号）、精简过的窗口外壳（这里旧版 `index.html` 还要用校准/布局接口）、改写过的 catalog/products 注释、`vitest.config.ts`。
+- 代码：新增 `src/living/app/tap-counter.ts`、`tests/living/control-panel.test.ts`（7 项）；替换 `src/living/devtools/dev-panel.ts`（`ControlPanel`）、`src/living/devtools/jade-gallery.ts`（抽出 `sampleBranch`，`?jade` 图鉴改用它）、`src/living/living.css` 控制台样式；`living-app.ts` 接线；`StallScene.forcedRecipe` 与 `craftStep` 选配方时生效；`living.html` 面板标签改为“Flork 控制台”。`living-app.ts` 与公开仓库只差 4 行注释。
+- 证据：tsc 通过；vitest 20 个文件 153/153；`pnpm build`（两个入口）通过；无头浏览器打开 `living.html?dev&stone=white_mist_jade`：四页都能切换，选帝王绿、指定蛋面镶金戒指生效，连点招牌 5 下关上、再 5 下打开，无报错。我开的开发服务器和无头浏览器已关闭。
+- 提交：已应用户要求连同上一轮的文档更新一起提交到 `prototype/physics-feel`（未推送，提交号见 `git log`）。
+- 尚未做：没用真实鼠标在桌面窗口里点过新控制台。
+
+## 上一完成点：`TASK-PUBLIC-REPO-001`（2026-12-14）
+
+- 新仓库：本地 `C:/Users/ASUS/Desktop/flork-jade-stall`，远端 https://github.com/1019zita/flork-jade-stall （公开）。全新历史，首个提交 `9a2d0bb`，作者 `1019zita <321445634+1019zita@users.noreply.github.com>`（不暴露私人邮箱）。
+- 内容：只带 Living Rig（`src/living`、窗口外壳、18 张道具图改放 `assets/props/`、`tests/living`、精简后的 Tauri 后端）；去掉旧版工坊的校准/布局接口与命令、gsap 依赖、`references/`、旧管线和本仓库的管理文档；`living.html` 改名为 `index.html`；新写 README（俏皮版，中英）、`docs/HOW-IT-WORKS.md`、MIT `LICENSE`、`assets/props/LICENSE.md`（CC BY-NC 4.0）；图标用角色自己的绘制代码重画；`vitest.config.ts` 放宽测试超时。
+- 发布前按用户追加要求：控制台重做为营业 / 闲置 / 表情 / 设置四页；营业页 13 个结果分支可单独看样张（原石 → 打灯 → 擦窗 → 切开 → 每种成品）、点一下当场换料、可指定成品（`StallScene.forcedRecipe`）、流程按钮高亮下一步、速度 ¼ / 1 / ×6；发布版默认隐藏，入口是连点摊位前的小招牌 5 下（`TapCounter`），网页版 `?dev` 一进来就打开。
+- 证据：新仓库 tsc、vitest 8 个文件 83/83、`pnpm build`、`pnpm build:web`、`pnpm tauri build` 通过；无头浏览器逐页核对控制台，正式构建默认隐藏、连点开关；发布版实机（1920×1032 工作区、控制台默认隐藏、连点招牌开关、控制台无报错）；GitHub Actions 网页部署成功，线上页面 200、安装包下载 200。我开的调试实例、开发服务器和无头浏览器都已关闭。
+- 不要重复：README 配图（切石动图、四张场景图、控制台截图）与图标已生成并提交在新仓库。
+- 尚未做：用户还没亲手装过安装包；Actions 有 Node 20 弃用提示（不影响部署）。
+
+## 更早完成点：`TASK-LIVING-PERF-001`（2026-12-14）
 
 - 决策：[ADR-005](docs/decisions/ADR-005-frame-pacing.md)（DEC-013）。用户选择在本会话做“降低桌宠常驻 CPU：静止时降帧”。原始美术目录、资产包 PNG、`references/AI-Live-Overflow` 均未修改。
 - 代码：
@@ -19,7 +36,7 @@
 - 提交：已应用户要求提交到 `prototype/physics-feel`（未推送，提交号见 `git log`）。
 - 尚未做：人眼 A/B 观感（浏览器预览面板这次不出帧，没能核对）；10% 目标需要改观感（`TASK-LIVING-PERF-002`，待用户决定）。
 
-## 上一完成点：`TASK-LIVING-JADE-008`、`TASK-LIVING-SEAT-001`、`TASK-LIVING-SCREEN-001`（2026-12-13）
+## 更早完成点：`TASK-LIVING-JADE-008`、`TASK-LIVING-SEAT-001`、`TASK-LIVING-SCREEN-001`（2026-12-13）
 
 - 决策：[ADR-004](docs/decisions/ADR-004-fullscreen-window-and-seat.md)（DEC-012）。用户已目检认可赌石摊营业（`TASK-LIVING-JADE-007` 关闭），本轮按其反馈修切割机图层、加坐凳等客、把窗口改成全屏透明。原始美术目录、资产包 PNG（凳子 `small_stool.png` 只读引用）、`references/AI-Live-Overflow` 均未修改。
 - 代码：

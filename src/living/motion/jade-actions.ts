@@ -944,7 +944,8 @@ export function* craftStep(ctx: ActorContext): Script {
       work.shownAt = scene.time;
       return;
     }
-    work.recipe = chooseRecipe(piece.stone, rng).id;
+    const wanted = ctx.scene.forcedRecipe;
+    work.recipe = wanted && piece.stone.result.recipes.includes(wanted) ? wanted : chooseRecipe(piece.stone, rng).id;
   }
   const recipe = RECIPES[work.recipe];
   const stage = recipe.stages[work.stageIndex];

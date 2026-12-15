@@ -248,6 +248,8 @@ export class StallScene {
   work: WorkState = freshWork();
   /** 调试：之后进的原石固定走某个结果分支。 */
   forced: ResultId | null = null;
+  /** 控制台指定的配方（只对允许它的结果分支生效）；null 表示按权重随缘。 */
+  forcedRecipe: RecipeId | null = null;
   /** 场景时钟（秒）。 */
   time = 0;
   private stoneCount = 0;

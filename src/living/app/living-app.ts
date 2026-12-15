@@ -3,7 +3,7 @@ import { Brain } from "../behavior/brain";
 import { clamp, distance, distanceToPolyline, pointInPolygon, type Vec2 } from "../core/math";
 import { Rng } from "../core/random";
 import { ContactSheet } from "../devtools/contact-sheet";
-import { DevPanel } from "../devtools/dev-panel";
+import { ControlPanel, type BusinessInfo, type PanelPlacement } from "../devtools/dev-panel";
 import type { ActorContext } from "../motion/action-library";
 import { CharacterMotor } from "../motion/motor";
 import { Compositor, type Frame, type View } from "../render/compositor";
@@ -14,13 +14,14 @@ import { GROUND_OFFSET, SIDES } from "../rig/flork-model";
 import { LIVING_SPRITES } from "../scene/assets";
 import { Effects } from "../scene/effects";
 import { FRONT_FLOOR_Y, LAYOUT, STALL_SPAN, StallScene } from "../scene/stall-scene";
-import { RECIPES, RESULT_IDS, type ResultId } from "../jade/catalog";
+import { RECIPES, RESULT_IDS, type RecipeId, type ResultId } from "../jade/catalog";
 import { JadePiece } from "../jade/piece";
 import { BrowserWindowShell } from "../../shell/window/browser-window-shell";
 import { PassthroughController } from "../../shell/window/passthrough-controller";
 import { TauriWindowShell } from "../../shell/window/tauri-window-shell";
 import type { WindowShell } from "../../shell/window/window-shell";
 import { FramePacer, pacingEpsilon } from "./frame-pacer";
+import { TapCounter } from "./tap-counter";
 
 /** 固定步长：120 Hz。渲染频率与模拟解耦，慢放/掉帧都不改变运动结果。 */
 const STEP = 1 / 120;
@@ -31,6 +32,8 @@ const BASE_SCALE = 2.6;
 const STALL_MARGIN = 12;
 /** 摊位在屏幕上的位置（0 最左 → 1 最右），跨会话记住。 */
 const STALL_KEY = "florkpet.living.stall";
+/** 控制台宽度（CSS 像素，和 living.css 一致）。 */
+const PANEL_WIDTH = 360;
 /** 每隔多久核对一次窗口是否还铺满工作区（分辨率、缩放、任务栏变化）。 */
 const REFIT_MS = 2000;
 /** 省电节拍（画面静止或只在慢慢漂移时）：用定时器推进模拟，不订阅显示器刷新。 */
@@ -51,6 +54,8 @@ interface PointerState {
   lastAt: number;
   /** 摊位水平速度（世界单位/秒）：人在摊位上会被晃得往后仰。 */
   stallVel: number;
+  /** 按在摊位前的小招牌上（连点 5 下是控制台的隐藏入口）。 */
+  onSign: boolean;
 }
 
 /**
@@ -77,7 +82,9 @@ export class LivingApp {
   private compositor!: Compositor;
   private shell!: WindowShell;
   private passthrough: PassthroughController | null = null;
-  private panel: DevPanel | null = null;
+  private panel: ControlPanel | null = null;
+  /** 控制台的隐藏入口：3 秒内连点招牌 5 下。 */
+  private readonly signTaps = new TapCounter(5, 3);
 
   private time = 0;
   private acc = 0;
@@ -167,33 +174,38 @@ export class LivingApp {
       await this.passthrough.start();
     }
 
-    const devRoot = document.querySelector<HTMLElement>("#living-dev");
-    if (devRoot && (import.meta.env.DEV || params.has("dev")) && !params.has("nodev")) {
-      this.panel = new DevPanel(devRoot, {
+    // 控制台：发布版默认不显示，入口是隐藏的（连点摊位前的小招牌 5 下）；开发模式或网址带 `?dev` 时一开始就打开。
+    const panelRoot = document.querySelector<HTMLElement>("#living-dev");
+    if (panelRoot && !params.has("nodev")) {
+      this.panel = new ControlPanel(panelRoot, {
         onExpression: (id) => {
           this.brain.runner.cancel();
           this.motor.clearOverrides();
           this.motor.setExpression(id);
         },
         onAction: (name) => this.brain.perform(name),
+        onBranch: (id) => this.chooseBranch(id),
+        onRecipe: (id) => this.chooseRecipe(id),
+        autonomy: { label: "自己忙", get: () => this.brain.autonomy, set: (v) => (this.brain.autonomy = v) },
+        speed: { get: () => this.slowmo, set: (v) => (this.slowmo = v) },
         toggles: [
-          { label: "自主行为", get: () => this.brain.autonomy, set: (v) => (this.brain.autonomy = v) },
-          { label: "调试叠加", get: () => this.debug, set: (v) => (this.debug = v) },
           {
             label: "像素风",
             get: () => this.compositor.style === "pixel",
             set: (v) => (this.compositor.style = v ? "pixel" : "ink"),
           },
           {
-            label: "线条沸腾",
+            label: "线条抖动",
             get: () => this.compositor.painter.style.boil > 0,
             set: (v) => (this.compositor.painter.style.boil = v ? 0.16 : 0),
           },
-          { label: "慢放 ¼", get: () => this.slowmo < 1, set: (v) => (this.slowmo = v ? 0.25 : 1) },
+          { label: "调试叠加", get: () => this.debug, set: (v) => (this.debug = v) },
           { label: "省电节拍", get: () => this.pacingEnabled, set: (v) => (this.pacingEnabled = v) },
         ],
+        business: () => this.businessInfo(),
         readout: () => this.readout(),
       });
+      if (import.meta.env.DEV || params.has("dev")) this.panel.show(this.panelPlacement());
     }
 
     if (import.meta.env.DEV) (window as unknown as { __living: LivingApp }).__living = this;
@@ -437,6 +449,7 @@ export class LivingApp {
     this.canvasRect = { x: -1, y: -1, w: 0, h: 0 };
     if (this.focusView) this.focusView = { ...this.focusView, dpr, width, height };
     this.applyScreen();
+    if (this.panel?.visible) this.panel.place(this.panelPlacement());
   }
 
   /** 摊位在屏幕上的水平位置 → 世界原点的水平偏移（CSS 像素）。 */
@@ -581,6 +594,7 @@ export class LivingApp {
         startOx: this.view.ox,
         lastAt: event.timeStamp,
         stallVel: 0,
+        onSign: target === "table" && this.scene.hitSign(world, 0),
       };
       this.passthrough?.setDragging(true);
     });
@@ -614,6 +628,7 @@ export class LivingApp {
       this.pointer = null;
       this.passthrough?.setDragging(false);
       if (pointer.target === "table") {
+        if (!pointer.dragging && !cancelled && pointer.onSign && this.signTaps.tap(event.timeStamp / 1000)) this.togglePanel();
         if (pointer.dragging) {
           localStorage.setItem(STALL_KEY, this.stallFrac.toFixed(4));
           // 松手：摊位停下，人往前一冲。
@@ -629,6 +644,61 @@ export class LivingApp {
     // 指针捕获意外丢失（切窗口、系统弹窗等）也要结束拖拽：否则拖拽锁一直开着，全屏窗口会挡住整个桌面的点击。
     // 正常松手时 pointerup 先到并已清空 this.pointer，这里什么也不做。
     host.addEventListener("lostpointercapture", (event) => finish(event, true));
+  }
+
+  // ------------------------------------------------------------------
+  // 控制台
+  // ------------------------------------------------------------------
+
+  private togglePanel(): void {
+    this.panel?.toggle(this.panelPlacement());
+  }
+
+  /**
+   * 控制台放在摊位旁边：左边有地方就贴着摊位左侧、底边齐地面；
+   * 摊位被拖到最左边时放到摊位上方，右边和摊位对齐。
+   */
+  private panelPlacement(): PanelPlacement {
+    const v = this.view;
+    const width = PANEL_WIDTH;
+    const x = (wx: number): number => wx * v.scale + v.ox;
+    const y = (wy: number): number => wy * v.scale + v.oy;
+    const stallLeft = x(STALL_SPAN.x0);
+    const stallRight = x(STALL_SPAN.x1);
+    if (stallLeft - 16 - width >= 8) {
+      const bottom = Math.max(8, v.height - y(FRONT_FLOOR_Y) + 8);
+      return { left: stallLeft - 16 - width, bottom, maxHeight: v.height - bottom - 8 };
+    }
+    // 摊位上方：留出 Flork 站着时头顶的空间。
+    const bottom = Math.max(8, v.height - y(LAYOUT.backEdgeY - 80) + 8);
+    return { left: clamp(stallRight - width, 8, v.width - width - 8), bottom, maxHeight: Math.max(160, v.height - bottom - 8) };
+  }
+
+  private businessInfo(): BusinessInfo {
+    const scene = this.scene;
+    const stone = scene.stone ?? scene.pieces.find((p) => !p.gone) ?? null;
+    return {
+      stone: stone ? stone.stone.result.id : null,
+      stage: scene.work.stage,
+      recipe: scene.work.recipe,
+      stageIndex: scene.work.stageIndex,
+      forced: scene.forced,
+      forcedRecipe: scene.forcedRecipe,
+    };
+  }
+
+  /** 换一块料：之后进货固定成这个结果分支（null = 随机），Flork 立刻去换。 */
+  private chooseBranch(id: ResultId | null): void {
+    this.scene.forced = id;
+    this.scene.forcedRecipe = null;
+    this.brain.perform("jadeRestock");
+  }
+
+  /** 指定做成什么：桌上这块还没开始加工就按新的来，否则从下一块开始。 */
+  private chooseRecipe(id: RecipeId | null): void {
+    const scene = this.scene;
+    scene.forcedRecipe = id;
+    if (scene.work.stage === "cut" && scene.work.stageIndex === 0) scene.work.recipe = null;
   }
 
   private readout(): string {
